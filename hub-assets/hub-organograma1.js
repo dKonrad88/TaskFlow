@@ -414,10 +414,12 @@
     });
     var desf = ultimo ? '<div class="og-desfazer"><button data-desfazer>↶ Desfazer</button>'+
       '<span>'+escapeHTML(ultimo.rotulo)+'</span></div>' : '';
-    var porCat = S.eAgrupa==='categoria';
-    var seg = '<span class="og-seg oge-seg">'+
-      '<button data-eagrupa="setor"'+(porCat?'':' class="on"')+'>Por setor</button>'+
-      '<button data-eagrupa="categoria"'+(porCat?' class="on"':'')+'>Por categoria</button></span>';
+    // ⚠️ Filtro de setor vindo do ⚙: quando há um escolhido, o editar mostra SÓ aquele bloco, sem
+    //    a faixa de categoria em volta — a faixa é organização, e não faz sentido em volta de um
+    //    resultado só. Pedido do Diego, 30/11: "quando filtrar, traga só o setor filtrado".
+    var umSo = (S.area && S.area!==VAGAS) ? as.filter(function(a){ return a.id===S.area; }) : null;
+    if(umSo && umSo.length) as = umSo;
+    var porCat = S.eAgrupa==='categoria' && !(umSo && umSo.length) && !q;
 
     // agrupado: uma faixa por Administrativo / Produção / … com a contagem, e "sem categoria" no
     // fim. ⚠️ Os blocos são os MESMOS — muda só como eles ficam empilhados.
@@ -434,12 +436,13 @@
       }).join('');
     }
 
+    var filtro = (umSo && umSo.length)
+      ? '<button class="og-chip" data-cfgarea="" title="Ver todos os setores">'+
+        escapeHTML(umSo[0].cargo||rotulo(umSo[0])||'—')+' <b>×</b></button>' : '';
     return '<div class="oge">'+
       '<div class="oge-barra">'+
         '<input class="og-busca oge-busca" data-busca placeholder="Buscar pessoa ou setor" value="'+escapeAttr(S.busca)+'">'+
-        seg +
-        '<button class="oge-novo" data-novaarea>＋ Novo setor</button>'+
-        '<button class="oge-aj'+(S.eAjuda?' on':'')+'" data-eajuda title="Como funciona">?</button>'+ desf +
+        filtro + desf +
       '</div>'+
       // ⚠️ A ajuda fica FECHADA atrás do "?", não parada na tela. Mesmo padrão da Contagem
       //    (25/11): explicação permanente é tutorial, não interface, e o Diego pede tela limpa.
@@ -496,10 +499,6 @@
       var novo=cartaoPessoa('', null); p.filhos.push(novo); _orgSave(); render(MAIN);
       var i=MAIN.querySelector('[data-enome="'+novo.id+'"]'); if(i) i.focus(); }; });
     q('[data-edel]').forEach(function(b){ b.onclick=function(){ _orgDel(b.getAttribute('data-edel')); }; });
-    q('[data-eagrupa]').forEach(function(b){ b.onclick=function(){
-      S.eAgrupa=b.getAttribute('data-eagrupa'); salvar(); render(MAIN); }; });
-    var aj=MAIN.querySelector('[data-eajuda]'); if(aj) aj.onclick=function(){
-      S.eAjuda=!S.eAjuda; salvar(); render(MAIN); };
   }
 
   // ── painéis ───────────────────────────────────────────────────────────────────────────────
@@ -632,6 +631,70 @@
     salvar(); aplicarZoom();
   }
 
+  // ══ PAINEL DE CONTROLES (o ícone ⚙) ════════════════════════════════════════════════════════
+  // ⚠️ Tudo o que era botão solto na barra foi para dentro de UM ícone: modo, agrupamento, filtro
+  //    de setor, novo setor, tela cheia e a ajuda. Pedido do Diego em 30/11 — "coloca em um ícone,
+  //    dentro, e organiza". 📌 Fora dele sobra só a BUSCA, que é o único controle que se usa
+  //    digitando e não clicando.
+  var cfgAberto = false;
+
+  function cfgHTML(){
+    var ed = _orgModo==='editar';
+    var foco = document.body.classList.contains('og-focus');
+    var marca = function(on){ return on ? '<span class="og-ok">✓</span>' : ''; };
+    var h = '<div class="og-mt">modo</div>'+
+      '<button data-cfgmodo="ver"'+(!ed?' class="hi"':'')+'>Visualizar'+marca(!ed)+'</button>';
+    if(podeEditar()) h += '<button data-cfgmodo="editar"'+(ed?' class="hi"':'')+'>Editar'+marca(ed)+'</button>';
+
+    if(ed){
+      h += '<hr><div class="og-mt">organizar por</div>'+
+        '<button data-cfgagr="setor"'+(S.eAgrupa!=='categoria'?' class="hi"':'')+'>Setor'+marca(S.eAgrupa!=='categoria')+'</button>'+
+        '<button data-cfgagr="categoria"'+(S.eAgrupa==='categoria'?' class="hi"':'')+'>Categoria'+marca(S.eAgrupa==='categoria')+'</button>';
+    }
+
+    // ⚠️ O MESMO `S.area` serve às duas telas: na árvore ele escolhe o setor desenhado, no editar
+    //    ele deixa só aquele bloco. Assim trocar de modo não perde o setor em que você estava.
+    var as = areas().slice().sort(function(x,y){
+      return (x.cargo||rotulo(x)||'').localeCompare(y.cargo||rotulo(y)||'','pt-BR'); });
+    h += '<hr><div class="og-mt">setor</div>'+
+      '<button data-cfgarea=""'+(!S.area||S.area===VAGAS?' class="hi"':'')+'>Todos os setores'+marca(!S.area||S.area===VAGAS)+'</button>'+
+      '<div class="og-cfgrol">'+as.map(function(a){
+        return '<button data-cfgarea="'+a.id+'"'+(S.area===a.id?' class="hi"':'')+'>'+
+          escapeHTML(a.cargo||rotulo(a)||'—')+'<span class="og-sub2">'+contaPessoas(a)+' pessoas</span>'+
+          marca(S.area===a.id)+'</button>'; }).join('')+'</div>';
+
+    h += '<hr>';
+    if(ed) h += '<button data-cfgnovo class="gr">＋ Novo setor</button>';
+    h += '<button data-cfgfoco>'+(foco?'Reduzir':'Tela cheia')+'</button>';
+    if(ed) h += '<button data-cfgajuda>'+(S.eAjuda?'Esconder a ajuda':'Como funciona')+'</button>';
+    return h;
+  }
+
+  function fecharCfg(){ cfgAberto=false; var e=MAIN&&MAIN.querySelector('.og-cfg'); if(e) e.remove(); }
+
+  function abrirCfg(btn){
+    cfgAberto=true;
+    var e=MAIN.querySelector('.og-cfg');
+    if(!e){ e=document.createElement('div'); e.className='og-menu og-cfg'; MAIN.appendChild(e);
+      e.onclick=function(ev){ ev.stopPropagation(); }; }
+    e.innerHTML=cfgHTML();
+    var r=btn.getBoundingClientRect();
+    e.style.top=(r.bottom+8)+'px';
+    e.style.left=Math.max(8, Math.min(r.right-250, window.innerWidth-262))+'px';
+    e.querySelectorAll('button').forEach(function(b){
+      b.onclick=function(ev){
+        ev.stopPropagation();
+        if(b.hasAttribute('data-cfgmodo')){ fecharCfg(); _orgSetModo(b.getAttribute('data-cfgmodo')); return; }
+        if(b.hasAttribute('data-cfgagr')){ S.eAgrupa=b.getAttribute('data-cfgagr'); salvar(); fecharCfg(); render(MAIN); return; }
+        if(b.hasAttribute('data-cfgarea')){ S.area=b.getAttribute('data-cfgarea'); S.busca=''; salvar(); fecharCfg(); render(MAIN); return; }
+        if(b.hasAttribute('data-cfgnovo')){ fecharCfg(); var id=novaArea(); render(MAIN);
+          var i=MAIN.querySelector('[data-esetor="'+id+'"]'); if(i) i.focus(); return; }
+        if(b.hasAttribute('data-cfgfoco')){ fecharCfg(); document.body.classList.toggle('og-focus'); render(MAIN); return; }
+        if(b.hasAttribute('data-cfgajuda')){ S.eAjuda=!S.eAjuda; salvar(); fecharCfg(); render(MAIN); return; }
+      };
+    });
+  }
+
   // ── render ────────────────────────────────────────────────────────────────────────────────
   function render(main){
     MAIN = main || document.getElementById('task-container');
@@ -650,14 +713,10 @@
     var nv = contaVagas(raiz());
     var sub = contaPessoas(raiz())+' pessoas em '+areas().length+' áreas'+
       (nv ? ' · <button class="og-sub-vaga" data-vagas role="button">● '+nv+(nv>1?' vagas abertas':' vaga aberta')+'</button>' : '');
-    var foco = document.body.classList.contains('og-focus');
-    var barra = '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
-      (podeEditar() ? '<span class="og-seg">'+
-        '<button data-modo="ver"'+(_orgModo!=='editar'?' class="on"':'')+'><i class="ti ti-eye"></i>Visualizar</button>'+
-        '<button data-modo="editar"'+(_orgModo==='editar'?' class="on"':'')+'><i class="ti ti-pencil"></i>Editar</button>'+
-      '</span>' : '')+
-      '<button class="og-btn" data-foco><i class="ti ti-arrows-'+(foco?'minimize':'maximize')+'"></i>'+(foco?'Reduzir':'Tela cheia')+'</button>'+
-      '</div>';
+    // ⚠️ UM ícone só no cabeçalho. Modo, agrupamento, filtro de setor, novo setor, tela cheia e
+    //    ajuda vivem dentro dele. Fora fica apenas a busca, que se usa digitando.
+    var barra = '<button class="og-cfgbt'+(cfgAberto?' on':'')+'" data-cfg title="Controles">'+
+      '<i class="ti ti-adjustments-horizontal"></i></button>';
 
     var head = (typeof hubHead==='function') ? hubHead('Organograma', sub, barra)
       : '<h2>Organograma</h2>'+barra;
@@ -704,15 +763,15 @@
   // o que vale nas duas telas
   function ligarComum(){
     var q=function(s){ return MAIN.querySelectorAll(s); };
-    q('[data-modo]').forEach(function(b){ b.onclick=function(){
-      if(typeof _orgSetModo==='function') _orgSetModo(b.getAttribute('data-modo')); }; });
-    var fb=MAIN.querySelector('[data-foco]'); if(fb) fb.onclick=function(){
-      document.body.classList.toggle('og-focus'); render(MAIN); };
-    var db=MAIN.querySelector('[data-desfazer]'); if(db) db.onclick=function(){ desfazer(); };
-    var na=MAIN.querySelector('[data-novaarea]'); if(na) na.onclick=function(){
-      var id=novaArea(); render(MAIN);
-      var i=MAIN.querySelector('[data-esetor="'+id+'"]'); if(i) i.focus();
+    var cb=MAIN.querySelector('[data-cfg]'); if(cb) cb.onclick=function(ev){
+      ev.stopPropagation();
+      if(cfgAberto){ fecharCfg(); cb.classList.remove('on'); return; }
+      abrirCfg(cb); cb.classList.add('on');
     };
+    // o chip "× setor" do editar usa o mesmo atributo do painel, para limpar o filtro
+    q('.oge-barra [data-cfgarea]').forEach(function(b){ b.onclick=function(){
+      S.area=b.getAttribute('data-cfgarea'); salvar(); render(MAIN); }; });
+    var db=MAIN.querySelector('[data-desfazer]'); if(db) db.onclick=function(){ desfazer(); };
     var bs=MAIN.querySelector('[data-busca]');
     if(bs) bs.oninput=function(){ S.busca=bs.value; var p=bs.selectionStart; render(MAIN);
       var n=MAIN.querySelector('[data-busca]'); if(n){ n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} } };
@@ -739,10 +798,13 @@
     window.addEventListener('resize', function(){
       if(MAIN&&MAIN.querySelector('.og-mapa')) aplicarZoom(); });
     document.addEventListener('keydown', function(e){
-      if(e.key==='Escape' && document.body.classList.contains('og-focus')){
+      if(e.key!=='Escape') return;
+      if(cfgAberto){ fecharCfg(); return; }
+      if(document.body.classList.contains('og-focus')){
         document.body.classList.remove('og-focus'); if(MAIN&&MAIN.querySelector('.og')) render(MAIN);
       }
     });
+    document.addEventListener('click', function(){ if(cfgAberto) fecharCfg(); });
   }
 
   // `instantaneo` sai para fora porque o `_orgDel` vive no index.html e precisa gravar o ponto de
