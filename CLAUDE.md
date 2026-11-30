@@ -422,6 +422,24 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-11-30 (o) — PC da Empresa — **Organograma**: editar também agrupado por categoria
+Pedido do Diego: manter o editar como está **e também** poder vê-lo por categoria. Com 20 setores
+a lista corrida fica longa demais para achar um.
+- ⭐ Alternador **Por setor / Por categoria** na barra do editar. Agrupado, os setores ficam sob
+  uma faixa por **Administrativo / Produção / Comercial / …**, com a contagem ao lado
+  ("5 setores · 27 pessoas"), e **Sem categoria** no fim.
+- 📌 **Os blocos são EXATAMENTE os mesmos** — muda só como ficam empilhados. Nenhuma linha de
+  `blocoSetor` ou `linhaHTML` foi tocada, então todo o editar continua funcionando igual dentro do
+  agrupamento, sem um segundo caminho para manter.
+- A escolha fica gravada em `org_pref_v1` (`eAgrupa`), que é preferência de quem olha — sem o
+  prefixo `taskflow_`, como o resto das preferências desta tela.
+- Reaproveita `categoriasEmOrdem()` e `rotuloCat()`, já usados pela Visão geral: a ordem das
+  categorias é a mesma nas duas telas, e vem do `macroSetores` do app.
+- ✅ Conferido em claro e escuro: alternar os dois modos (19 blocos nos dois) · **editar dentro do
+  agrupamento** (acrescentar pessoa, renomear) · **mudar a categoria reagrupa na hora** e as
+  contagens acompanham (RH saiu de Administrativo 5→4 setores e entrou em Produção 5→6) · desfazer
+  devolve a categoria · a preferência sobrevive. Sem erro no console.
+
 ### 🐞 2026-11-30 (n) — PC da Empresa — **Organograma**: o degrau na linha entre a raiz e a área
 "A linha não tá reta, tem um desnível." Era sub-pixel, e tinha **duas causas somadas**.
 - 🐞 **Causa 1 — dois jeitos de desenhar a mesma linha.** O `.og-vlin` (um `<div>` com

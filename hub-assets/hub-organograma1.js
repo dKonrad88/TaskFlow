@@ -29,7 +29,9 @@
   var GERAL = '', VAGAS = '__vagas';
 
   var MAIN = null;
-  var S = { area:GERAL, zoom:1, busca:'', fech:{} };
+  // `eAgrupa` é só do editar: 'setor' (lista corrida) ou 'categoria' (blocos sob Administrativo,
+  // Produção…). Com 20 setores a lista corrida fica longa — pedido do Diego, 30/11.
+  var S = { area:GERAL, zoom:1, busca:'', fech:{}, eAgrupa:'setor' };
 
   // ⚠️ UMA vez só. Ler a preferência a cada render atropelaria qualquer mudança de estado feita
   //    em memória entre um desenho e outro — e deixa o repintar() dependente do que está gravado.
@@ -37,10 +39,12 @@
   function lerPref(){
     if(prefLida) return; prefLida = true;
     try{ var p=JSON.parse(localStorage.getItem(LS_PREF)||'{}');
-      if(p && typeof p==='object'){ S.area=p.area||GERAL; S.zoom=p.zoom||1; S.fech=p.fech||{}; } }catch(e){}
+      if(p && typeof p==='object'){ S.area=p.area||GERAL; S.zoom=p.zoom||1; S.fech=p.fech||{};
+        S.eAgrupa=p.eAgrupa||'setor'; } }catch(e){}
   }
   function salvar(){
-    try{ localStorage.setItem(LS_PREF, JSON.stringify({area:S.area, zoom:S.zoom, fech:S.fech})); }catch(e){}
+    try{ localStorage.setItem(LS_PREF, JSON.stringify({area:S.area, zoom:S.zoom, fech:S.fech,
+      eAgrupa:S.eAgrupa})); }catch(e){}
   }
 
   // ── leitura do dado ───────────────────────────────────────────────────────────────────────
@@ -410,16 +414,36 @@
     });
     var desf = ultimo ? '<div class="og-desfazer"><button data-desfazer>↶ Desfazer</button>'+
       '<span>'+escapeHTML(ultimo.rotulo)+'</span></div>' : '';
+    var porCat = S.eAgrupa==='categoria';
+    var seg = '<span class="og-seg oge-seg">'+
+      '<button data-eagrupa="setor"'+(porCat?'':' class="on"')+'>Por setor</button>'+
+      '<button data-eagrupa="categoria"'+(porCat?' class="on"':'')+'>Por categoria</button></span>';
+
+    // agrupado: uma faixa por Administrativo / Produção / … com a contagem, e "sem categoria" no
+    // fim. ⚠️ Os blocos são os MESMOS — muda só como eles ficam empilhados.
+    var corpo;
+    if(!as.length) corpo='<div class="og-nada">Nada com esse nome.</div>';
+    else if(!porCat) corpo=as.map(blocoSetor).join('');
+    else{
+      var mapa={}; as.forEach(function(a){ var c=catDe(a)||SEM_CAT; (mapa[c]=mapa[c]||[]).push(a); });
+      corpo=categoriasEmOrdem().filter(function(c){ return mapa[c]; }).map(function(c){
+        var qtd=mapa[c].reduce(function(s,a){ return s+contaPessoas(a); },0);
+        return '<div class="oge-cat"><div class="oge-cat-t">'+escapeHTML(rotuloCat(c))+
+          '<span>'+mapa[c].length+(mapa[c].length>1?' setores':' setor')+' · '+qtd+' pessoas</span></div>'+
+          mapa[c].map(blocoSetor).join('')+'</div>';
+      }).join('');
+    }
+
     return '<div class="oge">'+
       '<div class="oge-barra">'+
         '<input class="og-busca oge-busca" data-busca placeholder="Buscar pessoa ou setor" value="'+escapeAttr(S.busca)+'">'+
+        seg +
         '<button class="oge-novo" data-novaarea>＋ Novo setor</button>'+ desf +
       '</div>'+
       '<p class="oge-ajuda">Escreva direto nos campos — salva ao sair do campo. <b>Responsável</b> é quem '+
       'responde pelo setor: se o nome já estiver na equipe, a pessoa sobe e some da lista de baixo. '+
       '<b>Responde a</b> muda de chefe ou de setor. <b>↑</b> promove alguém da equipe a responsável.</p>'+
-      (as.length ? as.map(blocoSetor).join('') : '<div class="og-nada">Nada com esse nome.</div>')+
-      '</div>';
+      corpo+'</div>';
   }
 
   function aplicarResponsavel(areaId, valor){
@@ -467,6 +491,8 @@
       var novo=cartaoPessoa('', null); p.filhos.push(novo); _orgSave(); render(MAIN);
       var i=MAIN.querySelector('[data-enome="'+novo.id+'"]'); if(i) i.focus(); }; });
     q('[data-edel]').forEach(function(b){ b.onclick=function(){ _orgDel(b.getAttribute('data-edel')); }; });
+    q('[data-eagrupa]').forEach(function(b){ b.onclick=function(){
+      S.eAgrupa=b.getAttribute('data-eagrupa'); salvar(); render(MAIN); }; });
   }
 
   // ── painéis ───────────────────────────────────────────────────────────────────────────────
