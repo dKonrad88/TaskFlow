@@ -448,6 +448,8 @@
           campo('Categoria','<select class="oge-i" data-ecat="'+n.id+'">'+opc+'</select>')+
           campo('Responde a', botaoPai(n))+
           '<div class="ogl-acoes">'+
+            '<span class="ogl-ord"><button data-emove="cima:'+n.id+'" title="Subir">↑</button>'+
+              '<button data-emove="baixo:'+n.id+'" title="Descer">↓</button></span>'+
             '<button class="oge-add" data-eadd="'+n.id+'">＋ pessoa</button>'+
             '<button class="oge-add" data-eaddsetor="'+n.id+'">＋ subsetor</button>'+
             '<button class="ogl-del" data-edel="'+n.id+'">Excluir</button>'+
@@ -458,6 +460,8 @@
           campo('Cargo','<input class="oge-i" data-ecargo="'+n.id+'" value="'+escapeAttr(n.cargo||'')+'" placeholder="cargo">')+
           campo('Responde a', botaoPai(n))+
           '<div class="ogl-acoes">'+
+            '<span class="ogl-ord"><button data-emove="cima:'+n.id+'" title="Subir">↑</button>'+
+              '<button data-emove="baixo:'+n.id+'" title="Descer">↓</button></span>'+
             '<label class="oge-br"><input type="checkbox" data-ebraco="'+n.id+'"'+(n.braco?' checked':'')+'><span>braço direito</span></label>'+
             (n.nome?'<button class="oge-add" data-esobe="'+n.id+'">↑ tornar responsável por '+escapeHTML(p?(p.cargo||p.nome||'quem está acima'):'')+'</button>':'')+
             '<button class="ogl-del" data-edel="'+n.id+'">Excluir</button>'+
@@ -474,11 +478,21 @@
     var fs=(n.filhos||[]);
     var ab=aberto(n), r=rotuloLinha(n), ed=(S.eEdit===n.id);
     var qtd=(n.tipo==='pessoa')?0:contaPessoas(n);
-    var h='<div class="ogl-l'+(ed?' on':'')+(ehVaga(n)?' vaga':'')+'" style="padding-left:'+(10+nivel*18)+'px">'+
+    // ⚠️ A cor diz o PAPEL, não o nível: empresa azul, direção verde, braço direito roxo, vaga
+    //    âmbar. ⚠️ Vaga ganha do braço quando os dois valem — a linha diz "vaga aberta", e a cor
+    //    tem de concordar com o que está escrito.
+    var cls=['ogl-l'];
+    if(ed) cls.push('on');
+    if(ehVaga(n)) cls.push('vaga'); else if(n.braco) cls.push('braco');
+    // a empresa é a raiz: não se arrasta
+    var arrasta = (n.tipo==='empresa') ? '' : ' draggable="true"';
+    var h='<div class="'+cls.join(' ')+'" data-tipo="'+(n.tipo||'pessoa')+'" data-row="'+n.id+'"'+arrasta+
+      ' style="padding-left:'+(10+nivel*18)+'px">'+
       (fs.length
         ? '<button class="ogl-tog" data-tog="'+n.id+'">'+(ab?'▾':'▸')+'</button>'
         : '<span class="ogl-tog vazio">·</span>')+
       '<span class="ogl-nome">'+escapeHTML(r.nome)+'</span>'+
+      (n.braco && !ehVaga(n) ? '<span class="ogl-br">braço</span>' : '')+
       (r.sub?'<span class="ogl-sub">'+escapeHTML(r.sub)+'</span>':'')+
       (qtd?'<span class="ogl-qtd">'+qtd+'</span>':'')+
       '<button class="ogl-ed" data-oed="'+n.id+'">'+(ed?'fechar':'editar')+'</button>'+
@@ -524,6 +538,91 @@
     if(naEquipe) return tornarResponsavel(naEquipe.id);
     var p = v ? pessoaDoCadastroPorNome(v) : null;
     return definirResponsavel(areaId, v, p?p.id:null);
+  }
+
+  // ══ ARRASTAR NO ÍNDICE ═════════════════════════════════════════════════════════════════════
+  // ⚠️ Aqui arrastar FAZ sentido, e na árvore não fazia. A diferença não é capricho: no índice o
+  //    alvo é uma LINHA, as linhas são todas iguais e empilhadas, e dá para dizer "antes", "depois"
+  //    ou "dentro" pela altura do ponteiro. Na árvore os alvos eram cartões espalhados em duas
+  //    dimensões, e o mesmo gesto significava três coisas diferentes conforme onde caísse.
+  // 📌 Reparentar continua existindo também no campo "Responde a": arrastar não serve no celular.
+  var arrastandoL = null;
+
+  // Quem pode morar onde. Sem isto o arrastar deixaria pôr um setor dentro de uma pessoa, que não
+  // é estrutura — é engano que só se descobre depois.
+  function podeEntrar(no, destino){
+    if(!no || !destino) return false;
+    if(no.id===destino.id || dentroDe(no.id, destino.id)) return false;
+    if(destino.tipo==='empresa') return no.tipo==='direcao';
+    if(no.tipo==='direcao') return false;                    // direção só mora na empresa
+    if(no.tipo==='setor') return destino.tipo==='direcao' || destino.tipo==='setor';
+    return true;                                             // pessoa vai em qualquer lugar
+  }
+
+  function zonaDrop(row, ev){
+    var r=row.getBoundingClientRect(), y=ev.clientY-r.top;
+    if(y < r.height*0.3) return 'antes';
+    if(y > r.height*0.7) return 'depois';
+    return 'dentro';
+  }
+  function limparZonas(){
+    MAIN.querySelectorAll('.dz-antes,.dz-depois,.dz-dentro,.ogl-arrastando').forEach(function(e){
+      e.classList.remove('dz-antes','dz-depois','dz-dentro','ogl-arrastando'); });
+  }
+  // o que o gesto significa, resolvido num lugar só — usado para pintar e para soltar
+  function alvoDoDrop(row, ev){
+    var alvoId=row.getAttribute('data-row'), z=zonaDrop(row, ev);
+    var no=acha(arrastandoL), alvo=acha(alvoId);
+    if(!no || !alvo) return null;
+    if(z==='dentro'){
+      return podeEntrar(no, alvo) ? {destino:alvo.id, antes:null, zona:'dentro'} : null;
+    }
+    var p=pai(alvoId);
+    if(!p || !podeEntrar(no, p)) return null;
+    var irmaos=(p.filhos||[]).map(function(f){ return f.id; });
+    var i=irmaos.indexOf(alvoId);
+    var antes = (z==='antes') ? alvoId : (irmaos[i+1]||null);
+    if(antes===no.id) return null;                           // soltar no próprio lugar
+    return {destino:p.id, antes:antes, zona:z};
+  }
+
+  function ligarArrastarIndice(){
+    MAIN.querySelectorAll('.ogl-l[draggable="true"]').forEach(function(row){
+      row.addEventListener('dragstart', function(ev){
+        arrastandoL=row.getAttribute('data-row');
+        try{ ev.dataTransfer.setData('text/plain', arrastandoL); ev.dataTransfer.effectAllowed='move'; }catch(e){}
+        row.classList.add('ogl-arrastando');
+      });
+      row.addEventListener('dragend', function(){ arrastandoL=null; limparZonas(); });
+      row.addEventListener('dragover', function(ev){
+        if(!arrastandoL) return;
+        var a=alvoDoDrop(row, ev); if(!a) return;
+        ev.preventDefault(); limparZonas();
+        MAIN.querySelectorAll('[data-row="'+arrastandoL+'"]').forEach(function(e){ e.classList.add('ogl-arrastando'); });
+        row.classList.add(a.zona==='dentro'?'dz-dentro':(a.zona==='antes'?'dz-antes':'dz-depois'));
+      });
+      row.addEventListener('dragleave', function(){ row.classList.remove('dz-antes','dz-depois','dz-dentro'); });
+      row.addEventListener('drop', function(ev){
+        if(!arrastandoL) return;
+        ev.preventDefault(); ev.stopPropagation();
+        var a=alvoDoDrop(row, ev), id=arrastandoL;
+        arrastandoL=null; limparZonas();
+        if(!a) return;
+        // cair dentro de uma linha fechada abre ela: senão o que você moveu some de vista
+        if(a.zona==='dentro'){ if(!S.eAberto) S.eAberto={}; S.eAberto[a.destino]=true; }
+        if(mover(id, a.destino, a.antes)){ salvar(); render(MAIN); }
+      });
+    });
+  }
+
+  // sobe/desce entre os irmãos — o caminho de quem não arrasta (celular, ou mão trêmula)
+  function reordenar(id, dir){
+    var n=acha(id), p=pai(id); if(!n||!p) return false;
+    var f=p.filhos||[], i=f.indexOf(n), j=i+(dir==='cima'?-1:1);
+    if(i<0 || j<0 || j>=f.length) return false;
+    instantaneo('mudou a ordem');
+    f.splice(i,1); f.splice(j,0,n);
+    _orgSave(); return true;
   }
 
   function ligarEditor(){
@@ -589,6 +688,10 @@
       // dentro dele não aparece
       if(S.eEdit){ if(!S.eAberto) S.eAberto={}; S.eAberto[id]=true; }
       render(MAIN); }; });
+    ligarArrastarIndice();
+    q('[data-emove]').forEach(function(b){ b.onclick=function(){
+      var v=b.getAttribute('data-emove').split(':');
+      if(reordenar(v[1], v[0])) render(MAIN); }; });
     q('[data-eaddsetor]').forEach(function(b){ b.onclick=function(){
       var paiId=b.getAttribute('data-eaddsetor');
       var id=novoSetorEm(paiId);

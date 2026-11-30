@@ -422,6 +422,33 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-11-30 (v) — PC da Empresa — **Organograma**: arrastar no índice e cores por papel
+"Quero reorganizar do meu jeito, ou seja, mover" + "Klain azul, Diego e Mauro verde" + "roxo os
+braços direito".
+- ⭐ **Arrastar voltou — mas no ÍNDICE, não na árvore.** ⚠️ Isto não contradiz a decisão de 30/11
+  de tirar o arrastar da árvore, e a diferença vale guardar: **no índice o alvo é uma LINHA**, as
+  linhas são iguais e empilhadas, e a altura do ponteiro diz sozinha se é "antes", "depois" ou
+  "dentro". Na árvore os alvos eram cartões espalhados em duas dimensões e o mesmo gesto
+  significava três coisas conforme onde caísse. **Arrastar é bom numa lista e ruim num desenho.**
+- Três gestos com aviso visual: **topo da linha** = antes · **meio** = dentro (vira filho) ·
+  **base** = depois. Cair "dentro" de uma linha fechada **abre ela**, senão o que se moveu some
+  de vista.
+- 📌 **`podeEntrar()` manda nas regras**, num lugar só, usado para pintar E para soltar: na empresa
+  só direção; direção não mora fora da empresa; setor só em direção ou setor; pessoa em qualquer
+  lugar. ⚠️ Sem isso o arrastar deixaria pôr um setor dentro de uma pessoa — engano que só se
+  descobre depois.
+- ⭐ **Setas ↑ ↓** no formulário de cada linha, para reordenar sem arrastar: o arrastar não serve
+  no celular, e reordenar não tinha outro caminho (o "Responde a" muda de pai, não de ordem).
+- 🎨 **A cor diz o PAPEL, não o nível:** empresa **azul**, direção **verde**, braço direito
+  **roxo** (com uma tarja "braço" ao lado do nome), vaga aberta **âmbar**, o resto neutro.
+  ⚠️ **Vaga ganha do braço** quando os dois valem: a linha diz "vaga aberta", e a cor tem de
+  concordar com o que está escrito. As mesmas cores foram para a árvore, para as duas telas
+  falarem a mesma língua.
+- ✅ Conferido com eventos de arrasto disparados de verdade: reordenar (RH foi para antes do
+  Marketing) · reparentar (Custos entrou no RH) · **regra barrando** setor dentro de pessoa (não
+  acende e não aceita) · as setas ↑↓ · e as quatro cores medidas no `getComputedStyle`. Sem erro
+  no console.
+
 ### ⭐ 2026-11-30 (u) — PC da Empresa — **Organograma**: editar virou índice, e a cadeia virou um mecanismo só
 Dois pedidos: "ainda tem linhas desalinhadas" e "traz o editar só com os nomes, e do lado um
 editar... estilo mapa mental".
