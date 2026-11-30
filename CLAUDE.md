@@ -422,6 +422,40 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-11-30 (l) — PC da Empresa — **Organograma**: editar virou tela própria, árvore virou só desenho
+Decisão do Diego, e melhor que a minha: **"cria uma tela só com o editar, e não em formato de
+árvore. E a árvore clássica fica só para visualizar, sem arrastar nem editar."**
+- 🔑 **A lição, para não repetir: árvore é bom DESENHO e péssimo FORMULÁRIO.** Eu tentei editar em
+  cima dela duas rodadas seguidas, empilhando gesto escondido sobre gesto escondido — balão no
+  hover, `⋯`, arrastar com três destinos, duplo clique. O Diego criou um setor e não achou como pôr
+  gente; pôs o Naércio e não achou como dizer que era ele quem responde. **Não era ele que não
+  entendia: era a superfície errada.** 📌 Se bater a tentação de pôr um "+" ou um "⋯" no cartão da
+  árvore de novo, não ponha.
+- ⭐ **Tela Editar: um BLOCO POR SETOR, tudo à vista.** Cabeçalho com `nome do setor` · `Responsável`
+  · `Categoria` · contagem · excluir. Embaixo, uma linha por pessoa: `pessoa` · `cargo` ·
+  `responde a` · `braço` · `↑` · `✕`. Mais `＋ pessoa na equipe` e `＋ Novo setor`. Salva ao sair do
+  campo, com a mesma barra de desfazer.
+- ⭐ **O campo "Responsável" resolve o caso do Naércio num gesto:** se o nome digitado **já está na
+  equipe**, a pessoa **sobe** para a função do setor e **some da lista de baixo** (`tornarResponsavel`)
+  — em vez de virar um homônimo duplicado. Se não está, entra como novo (`definirResponsavel`), com
+  vínculo ao `people[]` quando o nome casar sem ambiguidade. O `datalist` sugere o cadastro + a
+  equipe. O botão `↑` de cada linha faz o mesmo pelo outro lado.
+  ⚠️ Quem estava na função **não some**: desce para a equipe. Ninguém sai do organograma sem aviso.
+- ⭐ **"Responde a" é um `select` com todos os destinos, agrupado por setor** — substitui o arrastar
+  e, ao contrário dele, funciona no celular. Exclui o próprio ramo da lista (ciclo).
+- 🧹 **Removido da árvore:** `acoesHTML`, `draggable`, `⋯`, `＋ pessoa`, duplo clique, o menu de
+  contexto inteiro, o painel de adicionar e todo o arrastar/soltar (~300 linhas). Sobrou o que é
+  **navegação**: lista lateral, busca, colapsar, zoom, tela cheia. `ligar()` virou `ligarComum()` +
+  `ligarVista()` + `ligarEditor()`.
+- ✅ Conferido refazendo o caminho exato dele, em claro e escuro: ＋ Novo setor → "Limpeza" →
+  ＋ pessoa → "Naércio" → **Responsável: "Naércio"** → ele sobe e a equipe esvazia, **sem duplicar**.
+  Mais: braço pelo checkbox · mover o Bruno para Qualidade pelo "responde a" · `↑` promovendo ·
+  19 blocos, 41 linhas · **árvore com 0 arrastáveis e 0 menus** · sem erro no console.
+- ⏳ Continua aberto: fase 3 (divergências com o `people[]`) e a limpeza do caminho antigo no
+  index.html (`_orgChartHTML`/`_orgNodeHTML`/`_orgFit` + o `<style>` do `renderRH`), que agora
+  tem ainda menos razão de existir — o `_orgEditar`/`_orgSalvar`/`_orgAddFilho` também ficaram
+  sem uso pelo módulo (só o `_orgDel` segue usado, pelo ✕ do editor).
+
 ### 🐞 2026-11-30 (k) — PC da Empresa — **Organograma**: "criei o setor Limpeza, e agora?"
 O Diego criou um setor e **não achou onde pôr gente**. Antes disso tinha perguntado onde se edita o
 nome do setor. Os dois são o mesmo defeito: **a ação mais comum estava escondida e com o nome
