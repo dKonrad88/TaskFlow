@@ -422,6 +422,39 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-11-30 (q) — PC da Empresa — **Organograma**: controles num ícone, e a DIREÇÃO no topo
+Dois pedidos do Diego numa tacada.
+- ⭐ **"Coloca em um ícone, dentro, e organiza."** Modo, agrupamento, filtro de setor, novo setor,
+  tela cheia e ajuda foram para dentro de **um botão** no cabeçalho. Fora dele fica **só a busca**
+  — o único controle que se usa digitando e não clicando.
+- ⭐ **Filtro de setor é o MESMO `S.area` nas duas telas:** na árvore escolhe o setor desenhado, no
+  editar deixa só aquele bloco. Trocar de modo não perde onde você estava. Filtrado, o editar
+  mostra só o bloco, **sem a faixa de categoria em volta** — faixa é organização e não faz sentido
+  em volta de um resultado só. Um chip com × limpa.
+- ⭐ **v4: a árvore ganhou um nível no topo.** "Quem toca a Empresa é eu e o Mauro, meu irmão."
+  A raiz passou a ser a **EMPRESA** (Klain) e abaixo dela ficam as **DIREÇÕES**. 🔑 **Antes a raiz
+  era o próprio Diego**, o que só funcionava com um topo só: com dois, não havia onde pendurar o
+  segundo sem pô-lo abaixo do primeiro, que seria mentira.
+  ⚠️ A migração põe **todos os 19 setores sob a primeira direção** e cria o Mauro vazio — não dá
+  para adivinhar quais são dele, e chutar daria trabalho de conferir. Ele move no editar.
+- 📌 **`areas()` mudou de significado** e isto é a pegadinha para quem mexer: os setores agora
+  moram **dois níveis** abaixo da raiz. **Não volte a ler `raiz().filhos` como se fossem setores —
+  são as direções.** Há `direcoes()`, `areas()` (achatando as duas) e `direcaoDe(setor)`.
+- No **editar**: um bloco da direção no topo (renomeia a empresa, troca Diego/Mauro, acrescenta um
+  terceiro) e um **select "Direção"** no cabeçalho de cada setor. ⚠️ Excluir uma direção fica
+  **desabilitado enquanto ela tiver setores**: a regra de "a equipe sobe um nível" transformaria os
+  setores dela em direções, o oposto do que se quer.
+- Na **árvore**: a cadeia agora é empresa → direção → setor → equipe, e a Visão geral ganhou
+  **"organizar por Direção"** no ⚙, ao lado de Categoria — é a leitura "o que é do Diego e o que é
+  do Mauro".
+- 🐞 O cartão da empresa saía com um **"—" em cima do nome**: o `noHTML` trata `cargo` como
+  subtítulo, e na empresa o `cargo` É o nome. Corrigido com um caso próprio.
+- ✅ Conferido: v4 migra (raiz Klain, Diego com 19 setores, Mauro com 0) · bloco da direção
+  aparece com os dois · mover a Qualidade para o Mauro pelo select (19→18 e 0→1) · renomear a
+  empresa e o cargo da direção · árvore desenhando KLAIN → Mauro → Tamires → equipe com as linhas
+  retas · Visão geral por direção ("Diego 18 setores · 55 pessoas", "Mauro 1 setor · 5 pessoas") ·
+  ícone abrindo com modo/setor e o filtro deixando 1 bloco no editar. Sem erro no console.
+
 ### 2026-11-30 (p) — PC da Empresa — **Organograma**: fora os textos fixos das duas telas
 "Tira esses textos, tanto no visualizar como no editar. Lembre, quero uma tela clean." ⚠️ **É a
 terceira vez que o Diego pede isso num projeto** (Contagem, 25/11, duas rodadas). Vale como regra

@@ -65,7 +65,19 @@
   }
 
   function raiz(){ return (typeof _orgData!=='undefined') ? _orgData : null; }
-  function areas(){ var r=raiz(); return r ? (r.filhos||[]) : []; }
+  // ⚠️ A raiz é a EMPRESA. Abaixo dela vêm as DIREÇÕES (o Diego e o Mauro), e só então os SETORES.
+  //    📌 Quem mexer: NÃO volte a ler `raiz().filhos` como se fossem os setores — são as direções.
+  function direcoes(){ var r=raiz(); return r ? (r.filhos||[]) : []; }
+  function areas(){
+    var out=[];
+    direcoes().forEach(function(d){ (d.filhos||[]).forEach(function(a){ out.push(a); }); });
+    return out;
+  }
+  function direcaoDe(a){
+    var achou=null;
+    direcoes().forEach(function(d){ if((d.filhos||[]).indexOf(a)>=0) achou=d; });
+    return achou;
+  }
 
   // ── categorias: Administrativo, Produção, … ───────────────────────────────────────────────
   // ⚠️ NÃO invento a lista: uso a do próprio app (`macroSetores`, semeado com Diretoria,
@@ -151,8 +163,12 @@
     if(cls) c.push(cls);
     var vaga = ehVaga(n);
     if(vaga) c.push('vaga');
-    var titulo = vaga ? 'Vaga aberta' : (rotulo(n) || '—');
-    var sub = n.cargo ? '<div class="og-cargo">'+escapeHTML(n.cargo)+'</div>' : '';
+    // ⚠️ Na EMPRESA o `cargo` é o nome dela, não um subtítulo: sem isto o cartão sai com um "—"
+    //    em cima do nome, porque a empresa não tem `nome` de pessoa nenhuma.
+    var ehEmp = n.tipo==='empresa';
+    if(ehEmp) c.push('empresa');
+    var titulo = ehEmp ? (n.cargo||'Empresa') : (vaga ? 'Vaga aberta' : (rotulo(n) || '—'));
+    var sub = (!ehEmp && n.cargo) ? '<div class="og-cargo">'+escapeHTML(n.cargo)+'</div>' : '';
     var desde = (vaga && n.vagaDesde) ? '<span class="og-desde">desde '+escapeHTML(n.vagaDesde)+'</span>' : '';
     return '<div class="'+c.join(' ')+'" data-no="'+n.id+'">'+
       '<div class="og-nome">'+escapeHTML(titulo)+'</div>'+sub+desde+'</div>';
@@ -193,8 +209,9 @@
   function acha(id){ return (typeof _orgFind==='function') ? _orgFind(id) : null; }
   function pai(id){ return (typeof _orgFindParent==='function') ? _orgFindParent(id) : null; }
   function ehRaiz(n){ var r=raiz(); return !!(r && n && n.id===r.id); }
-  // ÁREA = filho direto da raiz. Nela o `cargo` não é um cargo: é o NOME DO SETOR.
-  function ehArea(n){ var p=n&&pai(n.id); return !!(p && ehRaiz(p)); }
+  // ÁREA = filho de uma DIREÇÃO. Nela o `cargo` não é um cargo: é o NOME DO SETOR.
+  function ehArea(n){ var p=n&&pai(n.id); return !!(p && p.tipo==='direcao'); }
+  function ehDirecao(n){ return !!(n && n.tipo==='direcao'); }
   function hojeBR(){ var d=new Date(); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
 
   // ── desfazer por instantâneo ──────────────────────────────────────────────────────────────
@@ -348,7 +365,11 @@
   // "responde a": todo destino possível da estrutura, agrupado por setor. É o que substitui o
   // arrastar — e funciona no celular, que o arrastar nunca fez.
   function opcoesPai(no){
-    var h='';
+    // ⚠️ as DIREÇÕES entram como destino: alguém pode responder direto ao Diego ou ao Mauro sem
+    //    estar num setor. Sem isto, a estrutura não teria como representar uma assistente do topo.
+    var h='<optgroup label="Direção">'+direcoes().filter(function(d){ return d.id!==no.id && !dentroDe(no.id,d.id); })
+      .map(function(d){ return '<option value="'+d.id+'"'+(pai(no.id)===d?' selected':'')+'>'+
+        escapeHTML(d.nome||d.cargo||'—')+'</option>'; }).join('')+'</optgroup>';
     areas().forEach(function(a){
       if(dentroDe(no.id, a.id)) return;             // não pode responder ao próprio ramo
       var itens='<option value="'+a.id+'"'+(pai(no.id)===a?' selected':'')+'>— direto no setor —</option>';
@@ -392,6 +413,11 @@
           '<input class="oge-i" list="oge-sug-'+a.id+'" data-eresp="'+a.id+'" value="'+escapeAttr(a.nome||'')+'" placeholder="ninguém — vaga aberta">'+
           '<datalist id="oge-sug-'+a.id+'">'+sug+'</datalist></label>'+
         '<label class="oge-f"><span>Categoria</span><select class="oge-i" data-ecat="'+a.id+'">'+opc+'</select></label>'+
+        // a quem o setor responde no topo: Diego ou Mauro
+        '<label class="oge-f"><span>Direção</span><select class="oge-i" data-edir="'+a.id+'">'+
+          direcoes().map(function(d){ return '<option value="'+d.id+'"'+
+            (direcaoDe(a)===d?' selected':'')+'>'+escapeHTML(d.nome||d.cargo||'—')+'</option>'; }).join('')+
+        '</select></label>'+
         '<span class="oge-cont">'+contaPessoas(a)+' pessoas</span>'+
         '<button class="oge-lixo" data-edel="'+a.id+'" title="Excluir o setor">✕</button>'+
       '</header>'+
@@ -436,6 +462,9 @@
       }).join('');
     }
 
+    // ⚠️ O bloco da DIREÇÃO vem primeiro e sempre: é o topo da empresa, e é onde se renomeia a
+    //    empresa, se troca o Diego/Mauro e se acrescenta um terceiro. Sem filtro de setor ativo.
+    var dirBloco = (umSo && umSo.length) ? '' : blocoDirecao();
     var filtro = (umSo && umSo.length)
       ? '<button class="og-chip" data-cfgarea="" title="Ver todos os setores">'+
         escapeHTML(umSo[0].cargo||rotulo(umSo[0])||'—')+' <b>×</b></button>' : '';
@@ -451,7 +480,26 @@
         '<b>Responsável</b> é quem responde pelo setor: se o nome já estiver na equipe, a pessoa '+
         'sobe e some da lista de baixo. <b>Responde a</b> muda de chefe ou de setor. '+
         '<b>↑</b> promove alguém da equipe a responsável.</p>' : '')+
-      corpo+'</div>';
+      dirBloco+corpo+'</div>';
+  }
+
+  function blocoDirecao(){
+    var r=raiz(), ds=direcoes();
+    return '<section class="oge-set oge-dir"><header class="oge-h">'+
+      '<input class="oge-setor" data-eempresa value="'+escapeAttr(r.cargo||'')+'" placeholder="Nome da empresa">'+
+      '<span class="oge-cont">quem toca a empresa</span></header>'+
+      '<div class="oge-ls">'+ds.map(function(d){
+        var sec=(d.filhos||[]).length;
+        return '<div class="oge-l oge-ldir">'+
+          '<input class="oge-i" data-enome="'+d.id+'" value="'+escapeAttr(d.nome||'')+'" placeholder="Nome">'+
+          '<input class="oge-i" data-ecargo="'+d.id+'" value="'+escapeAttr(d.cargo||'')+'" placeholder="cargo">'+
+          '<span class="oge-cont2">'+sec+(sec===1?' setor':' setores')+' · '+contaPessoas(d)+' pessoas</span>'+
+          // ⚠️ só dá para excluir quem está sem setor: a regra de "a equipe sobe um nível"
+          //    transformaria os setores dele em direções, que é o oposto do que se quis fazer
+          '<button class="oge-lixo" data-edel="'+d.id+'" title="'+(sec?'Mova os setores antes de excluir':'Excluir')+'"'+(sec?' disabled':'')+'>✕</button>'+
+          '</div>';
+      }).join('')+
+      '<button class="oge-add" data-eadddir>＋ pessoa na direção</button></div></section>';
   }
 
   function aplicarResponsavel(areaId, valor){
@@ -499,6 +547,16 @@
       var novo=cartaoPessoa('', null); p.filhos.push(novo); _orgSave(); render(MAIN);
       var i=MAIN.querySelector('[data-enome="'+novo.id+'"]'); if(i) i.focus(); }; });
     q('[data-edel]').forEach(function(b){ b.onclick=function(){ _orgDel(b.getAttribute('data-edel')); }; });
+    q('[data-edir]').forEach(function(s){ s.onchange=function(){
+      if(mover(s.getAttribute('data-edir'), s.value)) render(MAIN); else render(MAIN); }; });
+    var em=MAIN.querySelector('[data-eempresa]'); if(em) em.onchange=function(){
+      var r=raiz(); var v=(em.value||'').trim(); if(v===(r.cargo||'')) return;
+      instantaneo('renomeou a empresa'); r.cargo=v; _orgSave(); render(MAIN); };
+    var ad=MAIN.querySelector('[data-eadddir]'); if(ad) ad.onclick=function(){
+      var r=raiz(); instantaneo('acrescentou alguém na direção');
+      var novo=cartaoPessoa('', null); novo.tipo='direcao';
+      r.filhos.push(novo); _orgSave(); render(MAIN);
+      var i=MAIN.querySelector('[data-enome="'+novo.id+'"]'); if(i) i.focus(); };
   }
 
   // ── painéis ───────────────────────────────────────────────────────────────────────────────
@@ -510,6 +568,19 @@
         '<span class="og-ga-c">'+escapeHTML(a.cargo||rotulo(a)||'—')+(v?' ●':'')+'</span>'+
         '<span class="og-ga-l">'+escapeHTML(rotulo(a)||'')+' · '+contaPessoas(a)+'</span></button>';
     }
+    // agrupado por DIREÇÃO: a leitura "o que é do Diego e o que é do Mauro", que a árvore de um
+    // setor só não dá. Mesma faixa, outro critério.
+    if(S.eAgrupa==='direcao'){
+      return '<div class="og-tr">'+noHTML(raiz(),'raiz')+'<div class="og-vlin"></div>'+
+        direcoes().map(function(d){
+          var sec=(d.filhos||[]);
+          return '<div class="og-cat"><div class="og-cat-t">'+escapeHTML(d.nome||d.cargo||'—')+
+            '<span>'+sec.length+(sec.length===1?' setor':' setores')+' · '+contaPessoas(d)+' pessoas</span></div>'+
+            (sec.length ? '<div class="og-geral">'+sec.map(cardA).join('')+'</div>'
+                        : '<div class="og-nada" style="text-align:center">Sem setor ainda.</div>')+'</div>';
+        }).join('')+'</div>';
+    }
+
     var porCat={}; areas().forEach(function(a){ var c=catDe(a)||SEM_CAT; (porCat[c]=porCat[c]||[]).push(a); });
     var cats=categoriasEmOrdem().filter(function(c){ return porCat[c]; });
     var corpo;
@@ -544,10 +615,13 @@
   function areaHTML(id){
     var r=raiz(), a=areas().filter(function(x){ return x.id===id; })[0];
     if(!a) return geralHTML();
-    // a raiz aparece como contexto: sem ela o desenho mentiria sobre a quem a área responde
+    // empresa e direção aparecem como contexto: sem elas o desenho não diz a QUEM o setor responde,
+    // que é justamente o que passou a ter duas respostas possíveis
+    var d=direcaoDe(a);
     return '<div class="og-tr">'+noHTML(r,'raiz')+
       '<div class="og-vlin"></div>'+
-      '<ul>'+ramoHTML(a,'lider',true)+'</ul></div>';
+      (d ? noHTML(d,'lider')+'<div class="og-vlin"></div>' : '')+
+      '<ul>'+ramoHTML(a,'lider')+'</ul></div>';
   }
 
   function palHTML(){
@@ -648,8 +722,13 @@
 
     if(ed){
       h += '<hr><div class="og-mt">organizar por</div>'+
-        '<button data-cfgagr="setor"'+(S.eAgrupa!=='categoria'?' class="hi"':'')+'>Setor'+marca(S.eAgrupa!=='categoria')+'</button>'+
+        '<button data-cfgagr="setor"'+(S.eAgrupa==='setor'?' class="hi"':'')+'>Setor'+marca(S.eAgrupa==='setor')+'</button>'+
         '<button data-cfgagr="categoria"'+(S.eAgrupa==='categoria'?' class="hi"':'')+'>Categoria'+marca(S.eAgrupa==='categoria')+'</button>';
+    }else{
+      // na árvore o agrupamento vale para a Visão geral: por categoria ou por direção
+      h += '<hr><div class="og-mt">visão geral por</div>'+
+        '<button data-cfgagr="categoria"'+(S.eAgrupa!=='direcao'?' class="hi"':'')+'>Categoria'+marca(S.eAgrupa!=='direcao')+'</button>'+
+        '<button data-cfgagr="direcao"'+(S.eAgrupa==='direcao'?' class="hi"':'')+'>Direção'+marca(S.eAgrupa==='direcao')+'</button>';
     }
 
     // ⚠️ O MESMO `S.area` serve às duas telas: na árvore ele escolhe o setor desenhado, no editar
