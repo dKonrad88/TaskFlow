@@ -422,6 +422,27 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ✅ 2026-11-30 (i) — PC da Empresa — **Organograma**: quem edita é o servidor que decide (Gui)
+Decisão 10 fechada, e de um jeito melhor do que eu tinha proposto: **"o Gui vai dar acesso, via
+servidor e parte dele"**. O portão não é da tela. Deixei só o gancho pronto.
+- **`window.hubOrgPodeEditar`** — booleano **ou** função, em `hub-organograma1.js`. Não definido,
+  todo mundo edita, que é como a tela sempre funcionou. Definido como falso: o botão **Editar**
+  some, o modo cai para "ver" mesmo que já estivesse editando, e **Visualizar continua inteiro**
+  para todo mundo — árvore, lista, busca e vagas.
+- 🚨 **ISTO NÃO É SEGURANÇA, e está escrito assim no código.** É conveniência de interface: esconde
+  um botão que não adianta oferecer. Qualquer um reativa pelo console em dois segundos. **O portão
+  de verdade é o SERVIDOR RECUSAR A ESCRITA em `taskflow_org`.** Enquanto a gravação for
+  localStorage, não há portão nenhum — há uma porta pintada.
+- 📌 **Recado para o Guilherme ficou no index.html**, dentro do "GUIA DE MIGRAÇÃO PARA BACKEND",
+  colado na linha do `LS_ORG`: **ler é de todos** (a tela fica no HUB), **escrever não**.
+- ⚠️ Gancho que **lança exceção cai para permissivo**, de propósito: servidor fora do ar não pode
+  travar a leitura nem transformar a tela num tijolo. O bloqueio real está do outro lado mesmo.
+- ✅ Conferido os quatro estados: sem gancho · gancho falso (0 arrastáveis, 0 menus, 0 ações,
+  sem "＋ Nova área", e a árvore/lista/vagas intactas) · gancho como função · gancho quebrado.
+- ⏳ **Sobra a fase 3** (ligar no `people[]` e mostrar divergências — hoje 14 de 61 ligados) e a
+  limpeza do caminho antigo (`_orgChartHTML`/`_orgNodeHTML`/`_orgFit` + o `<style>` do `renderRH`),
+  que viraram reserva desde a fase 1.
+
 ### ✅ 2026-11-30 (h) — PC da Empresa — **Organograma FASE 2**: mover, menu e desfazer no ar
 O Diego fechou a decisão 5 ("sim, promove") e a fase 2 foi construída: **criar função, mover função,
 mover pessoa**, com desfazer. Operações em `hub-organograma1.js`; o `_orgDel` do index.html mudou.

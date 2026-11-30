@@ -44,6 +44,22 @@
   }
 
   // ── leitura do dado ───────────────────────────────────────────────────────────────────────
+  // ══ QUEM PODE EDITAR ═══════════════════════════════════════════════════════════════════════
+  // Decisão 10 (Diego, 30/11): **o acesso vem do servidor, com o Guilherme** — não da tela.
+  // Aqui fica só o gancho. Defina `window.hubOrgPodeEditar` como booleano ou função:
+  //      window.hubOrgPodeEditar = () => usuarioAtual.papel === 'rh';
+  // Sem o gancho definido, todo mundo edita — que é como a tela sempre funcionou.
+  //
+  // 🚨 ISTO NÃO É SEGURANÇA. É conveniência de interface: esconde um botão que não adianta
+  //    oferecer. Qualquer pessoa com o console aberto liga de volta em dois segundos. O portão
+  //    de verdade é o SERVIDOR RECUSAR A ESCRITA em `taskflow_org`. Enquanto a gravação for
+  //    localStorage, não existe portão nenhum — existe só uma porta pintada.
+  function podeEditar(){
+    var g = window.hubOrgPodeEditar;
+    if(g === undefined || g === null) return true;
+    try{ return (typeof g === 'function') ? !!g() : !!g; }catch(e){ return true; }
+  }
+
   function raiz(){ return (typeof _orgData!=='undefined') ? _orgData : null; }
   function areas(){ var r=raiz(); return r ? (r.filhos||[]) : []; }
   function rotulo(n){ return (typeof _orgRotulo==='function') ? _orgRotulo(n) : (n.nome||''); }
@@ -519,15 +535,18 @@
     // área que não existe mais (apagada noutro dispositivo) não pode deixar a tela em branco
     if(S.area && S.area!==VAGAS && !areas().some(function(a){ return a.id===S.area; })) S.area=GERAL;
 
+    // sem permissão, a tela nunca fica em modo editar — nem por estado herdado de antes
+    if(!podeEditar() && typeof _orgModo!=='undefined' && _orgModo==='editar') _orgModo='ver';
+
     var nv = contaVagas(raiz());
     var sub = contaPessoas(raiz())+' pessoas em '+areas().length+' áreas'+
       (nv ? ' · <button class="og-sub-vaga" data-vagas role="button">● '+nv+(nv>1?' vagas abertas':' vaga aberta')+'</button>' : '');
     var foco = document.body.classList.contains('og-focus');
     var barra = '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+
-      '<span class="og-seg">'+
+      (podeEditar() ? '<span class="og-seg">'+
         '<button data-modo="ver"'+(_orgModo!=='editar'?' class="on"':'')+'><i class="ti ti-eye"></i>Visualizar</button>'+
         '<button data-modo="editar"'+(_orgModo==='editar'?' class="on"':'')+'><i class="ti ti-pencil"></i>Editar</button>'+
-      '</span>'+
+      '</span>' : '')+
       '<button class="og-btn" data-foco><i class="ti ti-arrows-'+(foco?'minimize':'maximize')+'"></i>'+(foco?'Reduzir':'Tela cheia')+'</button>'+
       '</div>';
 
@@ -626,5 +645,5 @@
   // `instantaneo` sai para fora porque o `_orgDel` vive no index.html e precisa gravar o ponto de
   // retorno antes de excluir — senão o desfazer não cobriria justamente a operação mais perigosa.
   window.ORG = { render:render, repintar:repintar, instantaneo:instantaneo,
-                 _estado:function(){ return S; } };
+                 podeEditar:podeEditar, _estado:function(){ return S; } };
 })();
