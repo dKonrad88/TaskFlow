@@ -153,9 +153,19 @@
     if(_orgModo==='editar' && typeof _orgEditId!=='undefined' && _orgEditId===n.id){
       var kd='onkeydown="if(event.key===\'Enter\'){event.preventDefault();_orgSalvar(\''+n.id+'\')}'+
              'else if(event.key===\'Escape\'){event.preventDefault();_orgCancelar()}"';
-      return '<div class="og-no" style="min-width:172px">'+
-        '<input id="org-nome-'+n.id+'" class="og-inp" value="'+escapeAttr(rotulo(n))+'" placeholder="Nome(s)" '+kd+'>'+
-        '<input id="org-cargo-'+n.id+'" class="og-inp" value="'+escapeAttr(n.cargo||'')+'" placeholder="Cargo / setor (opcional)" '+kd+'>'+
+      // ⚠️ Rótulos diferentes para ÁREA e para pessoa. Numa área, o `cargo` é o NOME DO SETOR
+      //    ("Linha Doces / Pipoca") — chamar aquilo de "cargo / setor (opcional)" foi o que fez o
+      //    Diego perguntar onde se edita o nome do setor (30/11). O campo sempre esteve ali.
+      var area = ehArea(n);
+      var ph1 = area ? 'Responsável pela área' : 'Nome da pessoa';
+      var ph2 = area ? 'Nome do setor' : 'Cargo / função (opcional)';
+      // a ordem acompanha o cartão (nome em cima, cargo embaixo) e o foco do `_orgEditar`, que
+      // vai para o campo do nome
+      return '<div class="og-no" style="min-width:186px">'+
+        '<label class="og-lbl">'+(area?'responsável':'pessoa')+'</label>'+
+        '<input id="org-nome-'+n.id+'" class="og-inp" value="'+escapeAttr(rotulo(n))+'" placeholder="'+ph1+'" '+kd+'>'+
+        '<label class="og-lbl">'+(area?'nome do setor':'cargo')+'</label>'+
+        '<input id="org-cargo-'+n.id+'" class="og-inp" value="'+escapeAttr(n.cargo||'')+'" placeholder="'+ph2+'" '+kd+'>'+
         '<div style="display:flex;gap:6px;justify-content:center;margin-top:2px">'+
           '<button onclick="_orgSalvar(\''+n.id+'\')" style="padding:4px 12px;border:none;border-radius:6px;background:var(--blue-mid);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit">Salvar</button>'+
           '<button onclick="_orgCancelar()" style="padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text2);font-size:11.5px;cursor:pointer;font-family:inherit">Cancelar</button>'+
@@ -187,7 +197,7 @@
       '</span></span>';
   }
 
-  function ramoHTML(n, cls){
+  function ramoHTML(n, cls, topo){
     var fs = filhosSemBraco(n);
     var fechado = !!S.fech[n.id];
     // fechado, o botão vira a contagem ("+6"): a informação cabe no próprio botão e não precisa
@@ -196,8 +206,13 @@
       ? '<button class="og-exp" data-exp="'+n.id+'" title="'+(fechado?'Abrir':'Fechar')+'">'+
         (fechado ? '+'+contaPessoas(n) : '−')+'</button>'
       : '';
-    var dentro = (fs.length && !fechado)
-      ? '<ul>'+fs.map(function(f){ return ramoHTML(f); }).join('')+'</ul>' : '';
+    // ⚠️ O "＋ pessoa" só aparece no cartão do TOPO da vista (o líder do setor aberto): é onde se
+    //    adiciona quase sempre, e repeti-lo em cada cartão viraria ruído. Nos outros, a ação
+    //    continua no `⋯` › Adicionar função abaixo.
+    var mais = (topo && _orgModo==='editar' && !fechado)
+      ? '<li><button class="og-mais" data-add="'+n.id+'">＋ pessoa</button></li>' : '';
+    var filhosHTML = (fs.length && !fechado) ? fs.map(function(f){ return ramoHTML(f); }).join('') : '';
+    var dentro = (filhosHTML || mais) ? '<ul>'+filhosHTML+mais+'</ul>' : '';
     return '<li><span class="og-cel">'+duplaHTML(n, cls)+botao+'</span>'+dentro+'</li>';
   }
 
@@ -209,6 +224,8 @@
   function acha(id){ return (typeof _orgFind==='function') ? _orgFind(id) : null; }
   function pai(id){ return (typeof _orgFindParent==='function') ? _orgFindParent(id) : null; }
   function ehRaiz(n){ var r=raiz(); return !!(r && n && n.id===r.id); }
+  // ÁREA = filho direto da raiz. Nela o `cargo` não é um cargo: é o NOME DO SETOR.
+  function ehArea(n){ var p=n&&pai(n.id); return !!(p && ehRaiz(p)); }
   function hojeBR(){ var d=new Date(); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
 
   // ── desfazer por instantâneo ──────────────────────────────────────────────────────────────
@@ -322,13 +339,16 @@
           .map(function(a){ return '<button data-mdest="'+a.id+'">'+escapeHTML(a.cargo||rotulo(a)||'—')+'</button>'; }).join('')+
         '<hr><button data-mi="voltar">← voltar</button>';
     }
-    var h='<div class="og-mt">função</div>'+
-      '<button data-mi="editar">Renomear a função</button>'+
+    // numa área o `cargo` é o nome do SETOR — chamar de "função" ali é o que esconde o campo
+    var area=ehArea(n);
+    var h='<div class="og-mt">'+(area?'setor':'função')+'</div>'+
+      '<button data-mi="editar">'+(area?'Renomear o setor e o responsável…':'Editar nome e cargo…')+'</button>'+
       '<button data-mi="add">Adicionar função abaixo</button>';
     // vale em qualquer nível, inclusive para os filhos diretos da raiz: o Diego também é líder e
     // também pode ter um braço direito. Limitar isso seria regra inventada por mim.
     if(p) h+='<button data-mi="braco" class="hi">'+(n.braco?'Desmarcar braço direito':'◆ Marcar como braço direito')+'</button>';
-    if(p && !ehRaiz(n)) h+='<button data-mi="moverfuncao">Mover a função para outra área…</button>';
+    if(p && !ehRaiz(n)) h+='<button data-mi="moverfuncao">'+
+      (area?'Mover o setor para debaixo de outra área…':'Mover a função para outra área…')+'</button>';
     // categoria só faz sentido em ÁREA (filho direto da raiz): é o agrupamento das 19, não um
     // atributo de cada pessoa — a pessoa herda a categoria da área em que está
     if(p && ehRaiz(p)){
@@ -344,7 +364,7 @@
       }
     }
     var sobem = filhos(n).length;
-    h+='<hr><button data-mi="excluir" class="dg">Excluir a função'+
+    h+='<hr><button data-mi="excluir" class="dg">'+(area?'Excluir o setor':'Excluir a função')+
        (sobem ? ' · a equipe sobe para '+escapeHTML(rotulo(p)||p&&p.cargo||'o nível acima') : '')+'</button>';
     return h;
   }
@@ -397,6 +417,128 @@
     if(a==='excluir'){ _orgDel(id); return; }
   }
 
+  // ══ ADICIONAR PESSOA ═══════════════════════════════════════════════════════════════════════
+  // ⚠️ Esta é a ação MAIS COMUM da tela e estava escondida atrás do `＋` do balão de hover, com o
+  //    nome "Adicionar função abaixo". O Diego criou o setor Limpeza e não achou onde pôr gente —
+  //    com razão (30/11). Agora há um cartão tracejado "＋ pessoa" à vista, e ele resolve as três
+  //    formas de uma vez: criar alguém novo, trazer do cadastro do app, ou puxar de outro setor.
+  var addAberto = null;   // {id, busca}
+
+  function naArvore(){
+    var ids={}, nomes={};
+    (function w(n){ if(n.pessoaId) ids[n.pessoaId]=true; if(n.nome) nomes[norm(n.nome)]=true;
+      (n.filhos||[]).forEach(w); })(raiz());
+    return {ids:ids, nomes:nomes};
+  }
+  // gente que está no cadastro do app e NÃO está no organograma — a lista que some sozinha à
+  // medida que a estrutura fica completa
+  function pessoasDeFora(){
+    if(typeof people==='undefined' || !Array.isArray(people)) return [];
+    var dentro=naArvore();
+    return people.filter(function(p){
+      // ⚠️ `p1779098378105` é a pseudo-pessoa "Minhas Tarefas" do app — o `getEquipeGerenciada`
+      //    do index.html também a exclui à mão. Não é gente, não entra no organograma.
+      return p && !p.archived && p.name && p.id!=='p1779098378105' &&
+             !dentro.ids[p.id] && !dentro.nomes[norm(p.name)];
+    }).sort(function(a,b){ return a.name.localeCompare(b.name,'pt-BR'); });
+  }
+  function pessoasDeOutrosSetores(destinoId){
+    var out=[];
+    areas().forEach(function(a){
+      if(a.id===destinoId) return;
+      (function w(n){
+        if(n.tipo==='pessoa' && n.nome && n.id!==destinoId) out.push({no:n, area:a});
+        (n.filhos||[]).forEach(w);
+      })(a);
+    });
+    return out.sort(function(x,y){ return x.no.nome.localeCompare(y.no.nome,'pt-BR'); });
+  }
+
+  function adicionarPessoa(paiId, nome, pessoaId){
+    var p=acha(paiId); if(!p) return false;
+    instantaneo('adicionou '+(nome||'uma pessoa'));
+    if(!p.filhos) p.filhos=[];
+    p.filhos.push({ id:_orgNewId(), nome:nome||'', cargo:'', tipo:'pessoa',
+                    braco:false, pessoaId:pessoaId||null, vagaDesde:null, filhos:[] });
+    _orgSave(); return true;
+  }
+
+  function addHTML(){
+    if(!addAberto) return '';
+    var alvo=acha(addAberto.id); if(!alvo) return '';
+    var q=norm(addAberto.busca||'');
+    var onde=alvo.cargo||rotulo(alvo)||'esta função';
+    var h='<div class="og-mt">adicionar em '+escapeHTML(onde)+'</div>'+
+      '<input class="og-addinp" data-addbusca placeholder="Nome da pessoa" value="'+escapeAttr(addAberto.busca||'')+'">';
+    if(addAberto.busca && addAberto.busca.trim()){
+      h+='<button data-addnovo class="gr">＋ criar <b>'+escapeHTML(addAberto.busca.trim())+'</b></button>';
+    }
+    var fora=pessoasDeFora().filter(function(p){ return !q || norm(p.name).indexOf(q)>=0; });
+    if(fora.length){
+      h+='<div class="og-mt">do cadastro do app</div>'+fora.slice(0,8).map(function(p){
+        return '<button data-addpes="'+escapeAttr(p.id)+'">'+escapeHTML(p.name)+
+          (p.setor?'<span class="og-sub2">'+escapeHTML(p.setor)+'</span>':'')+'</button>';
+      }).join('');
+    }
+    var outros=pessoasDeOutrosSetores(addAberto.id).filter(function(x){ return q && norm(x.no.nome).indexOf(q)>=0; });
+    if(outros.length){
+      h+='<div class="og-mt">trazer de outro setor</div>'+outros.slice(0,8).map(function(x){
+        return '<button data-addmover="'+x.no.id+'">'+escapeHTML(x.no.nome)+
+          '<span class="og-sub2">está em '+escapeHTML(x.area.cargo||rotulo(x.area))+'</span></button>';
+      }).join('');
+    }
+    if(!addAberto.busca && !fora.length){
+      h+='<div class="og-nada" style="padding:6px 8px">Digite um nome para criar, ou para achar alguém de outro setor.</div>';
+    }
+    if(!q) h+='<div class="og-nada" style="padding:6px 8px;border-top:1px solid var(--border);margin-top:4px">'+
+      'Para trazer alguém de outro setor, digite o nome dele aqui — ou arraste o cartão.</div>';
+    return h;
+  }
+
+  function fecharAdd(){ addAberto=null; var e=MAIN&&MAIN.querySelector('.og-add'); if(e) e.remove(); }
+
+  function pintarAdd(btn){
+    var e=MAIN.querySelector('.og-add');
+    if(!e){ e=document.createElement('div'); e.className='og-menu og-add'; MAIN.appendChild(e);
+      e.onclick=function(ev){ ev.stopPropagation(); };   // clicar no vazio do painel não o fecha
+    }
+    e.innerHTML=addHTML();
+    if(btn){ var r=btn.getBoundingClientRect();
+      e.style.top=(r.bottom+6)+'px';
+      e.style.left=Math.max(8, Math.min(r.left-60, window.innerWidth-300))+'px'; }
+    e._btn=btn;
+    var inp=e.querySelector('[data-addbusca]');
+    if(inp){
+      inp.onclick=function(ev){ ev.stopPropagation(); };
+      inp.oninput=function(){ addAberto.busca=inp.value; var pos=inp.selectionStart; pintarAdd(e._btn);
+        var n2=MAIN.querySelector('[data-addbusca]'); if(n2){ n2.focus(); try{ n2.setSelectionRange(pos,pos); }catch(x){} } };
+      inp.onkeydown=function(ev){
+        if(ev.key==='Enter'){ ev.preventDefault();
+          var nome=(inp.value||'').trim(); if(!nome) return;
+          var id=addAberto.id; fecharAdd(); adicionarPessoa(id, nome, null); render(MAIN); }
+        else if(ev.key==='Escape'){ ev.preventDefault(); fecharAdd(); }
+      };
+      inp.focus();
+    }
+    e.querySelectorAll('[data-addnovo],[data-addpes],[data-addmover]').forEach(function(b){
+      b.onclick=function(ev){ ev.stopPropagation();
+        var id=addAberto.id, ok=false;
+        if(b.hasAttribute('data-addnovo')) ok=adicionarPessoa(id, (addAberto.busca||'').trim(), null);
+        else if(b.hasAttribute('data-addpes')){
+          var pid=b.getAttribute('data-addpes');
+          var p=people.filter(function(x){ return x.id===pid; })[0];
+          ok=adicionarPessoa(id, p?p.name:'', pid);
+        } else {
+          // já está na árvore: é MOVER, não criar — senão a pessoa ficaria em dois lugares
+          ok=mover(b.getAttribute('data-addmover'), id);
+        }
+        fecharAdd(); if(ok) render(MAIN);
+      };
+    });
+  }
+
+  function abrirAdd(id, btn){ fecharMenu(); addAberto={id:id, busca:''}; pintarAdd(btn); }
+
   // ── arrastar e soltar ─────────────────────────────────────────────────────────────────────
   // Três destinos, e o desenho avisa qual antes de largar:
   //   · área da lista lateral → muda de setor (o alvo está SEMPRE na tela, mesmo sendo a 17ª)
@@ -416,6 +558,15 @@
   }
   function ligarArrastar(){
     if(_orgModo!=='editar') return;
+    // ⚠️ DUPLO clique, não clique simples: um clique só brigaria com o começo do arrasto.
+    //    É o atalho que faltava — sem ele, editar o nome de um setor exigia achar o `⋯`.
+    MAIN.querySelectorAll('.og-no[data-no]').forEach(function(card){
+      card.addEventListener('dblclick', function(ev){
+        if(ev.target.closest('.og-acoes')) return;
+        ev.preventDefault();
+        if(typeof _orgEditar==='function') _orgEditar(card.getAttribute('data-no'));
+      });
+    });
     MAIN.querySelectorAll('.og-no[draggable="true"]').forEach(function(card){
       card.addEventListener('dragstart', function(ev){
         arrastando=card.getAttribute('data-no');
@@ -514,7 +665,7 @@
     // a raiz aparece como contexto: sem ela o desenho mentiria sobre a quem a área responde
     return '<div class="og-tr">'+noHTML(r,'raiz')+
       '<div style="width:1.5px;height:20px;background:var(--border);margin:0 auto"></div>'+
-      '<ul>'+ramoHTML(a,'lider')+'</ul></div>';
+      '<ul>'+ramoHTML(a,'lider',true)+'</ul></div>';
   }
 
   function palHTML(){
@@ -642,9 +793,9 @@
       ? '<div class="og-desfazer"><button data-desfazer>↶ Desfazer</button>'+
         '<span>'+escapeHTML(ultimo.rotulo)+'</span></div>' : '';
     var ajuda = (_orgModo==='editar')
-      ? '<div class="og-dica">Arraste um cartão para mover a <b>função</b> com tudo abaixo · '+
-        'solte numa <b>área da lista</b> para mudar de setor · na <b>borda</b> de um cartão, só reordena · '+
-        '<b>⋯</b> para trocar a pessoa</div>' : '';
+      ? '<div class="og-dica"><b>Duplo clique</b> num cartão para renomear · arraste para mover a '+
+        '<b>função</b> com tudo abaixo · solte numa <b>área da lista</b> para mudar de setor · '+
+        'na <b>borda</b> de um cartão, só reordena · <b>⋯</b> para o resto</div>' : '';
 
     MAIN.innerHTML = '<div class="og" style="padding:20px 4px 40px">'+head+ajuda+
       '<div class="og-corpo">'+
@@ -701,6 +852,11 @@
       if(menuAberto && menuAberto.id===b.getAttribute('data-menu')){ fecharMenu(); return; }
       abrirMenu(b.getAttribute('data-menu'), b);
     }; });
+    q('[data-add]').forEach(function(b){ b.onclick=function(ev){
+      ev.stopPropagation();
+      if(addAberto && addAberto.id===b.getAttribute('data-add')){ fecharAdd(); return; }
+      abrirAdd(b.getAttribute('data-add'), b);
+    }; });
     ligarArrastar();
   }
 
@@ -709,12 +865,13 @@
     window.addEventListener('resize', function(){ if(MAIN&&MAIN.querySelector('.og')) aplicarZoom(); });
     document.addEventListener('keydown', function(e){
       if(e.key!=='Escape') return;
+      if(addAberto){ fecharAdd(); return; }
       if(menuAberto){ fecharMenu(); return; }
       if(document.body.classList.contains('og-focus')){
         document.body.classList.remove('og-focus'); if(MAIN&&MAIN.querySelector('.og')) render(MAIN);
       }
     });
-    document.addEventListener('click', function(){ if(menuAberto) fecharMenu(); });
+    document.addEventListener('click', function(){ if(menuAberto) fecharMenu(); if(addAberto) fecharAdd(); });
   }
 
   // `instantaneo` sai para fora porque o `_orgDel` vive no index.html e precisa gravar o ponto de

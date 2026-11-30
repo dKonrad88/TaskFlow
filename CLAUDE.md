@@ -422,6 +422,38 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 🐞 2026-11-30 (k) — PC da Empresa — **Organograma**: "criei o setor Limpeza, e agora?"
+O Diego criou um setor e **não achou onde pôr gente**. Antes disso tinha perguntado onde se edita o
+nome do setor. Os dois são o mesmo defeito: **a ação mais comum estava escondida e com o nome
+errado.** Falha de desenho minha, não dele.
+- 🐞 **O `＋` vivia só no balão de hover, chamado "Adicionar função abaixo".** Quem acabou de criar
+  um setor não passa o mouse num cartão esperando um balão aparecer. ⭐ Agora há um **cartão
+  tracejado "＋ pessoa"** à vista, no fim da fila de filhos — **só no cartão do topo da vista**, que
+  é onde se adiciona quase sempre; repetir em cada cartão viraria ruído.
+- ⭐ O "＋ pessoa" abre um painel que resolve as **três** formas de uma vez, que era a pergunta dele:
+  **digitar um nome** (Enter cria) · **do cadastro do app** (lista de quem está em `people[]` e
+  ainda não está no organograma — entra já com o `pessoaId` ligado) · **trazer de outro setor**
+  (aparece ao digitar o nome de quem já está na árvore; clicar **MOVE**, não duplica).
+  📌 A lista "do cadastro" esvazia sozinha à medida que a estrutura fica completa — é um indicador
+  do que falta, de graça.
+- 🐞 **`p1779098378105` ("Minhas Tarefas") aparecia na lista de pessoas.** É pseudo-pessoa do app; o
+  `getEquipeGerenciada` do index.html também a exclui à mão. Excluída aqui também.
+- 🐞 **"Como edito o nome do setor?"** O campo sempre esteve no formulário, mas rotulado
+  "Cargo / setor (opcional)" e escondido atrás de **"Renomear a função"** — e numa ÁREA o `cargo`
+  não é cargo nenhum, é o **nome do setor**. ⭐ Agora o formulário tem rótulo em cima de cada campo
+  (**responsável** / **nome do setor** numa área; **pessoa** / **cargo** nos demais) e o menu
+  inteiro troca de vocabulário quando o nó é área: "Renomear o setor e o responsável", "Mover o
+  setor para debaixo de outra área", "Excluir o setor". `ehArea(n)` = filho direto da raiz.
+- ⭐ **Duplo clique no cartão abre o editor.** ⚠️ Duplo, não simples: clique simples brigaria com o
+  começo do arrasto. Está escrito na linha de ajuda.
+- ℹ️ **Setor sem responsável aparece como vaga aberta** (âmbar) e entra no contador. É consequência
+  do `ehVaga` (sem nome + com cargo) e está **certo**: o setor existe e não tem quem responda por
+  ele. Vale saber que é de propósito, não defeito.
+- ✅ Conferido em claro e escuro, refazendo o caminho dele: criar o setor Limpeza → "＋ pessoa" →
+  criar "Joana da Silva" digitando · trazer "Cris" do cadastro (**veio com `pessoaId`**) · trazer o
+  "Hitalo" da Linha Doces (**saiu de lá**, com desfazer). Rótulos e menu certos nos dois casos,
+  duplo clique abrindo, sem erro no console.
+
 ### 🐞 2026-11-30 (j) — PC da Empresa — **Organograma**: cada pessoa virou cartão, linhas da árvore e categorias
 Três apontamentos do Diego numa tacada, e **os dois primeiros eram falha minha**.
 - 🐞 **"Como coloco o Hitalo como braço direito?" — não dava, porque o Hitalo não era um cartão.**
