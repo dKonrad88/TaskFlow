@@ -389,34 +389,12 @@
     return out;
   }
 
-  // "responde a": todo destino possível da estrutura, agrupado por setor. É o que substitui o
-  // arrastar — e funciona no celular, que o arrastar nunca fez.
-  function opcoesPai(no){
-    // ⚠️ as DIREÇÕES entram como destino: alguém pode responder direto ao Diego ou ao Mauro sem
-    //    estar num setor. Sem isto, a estrutura não teria como representar uma assistente do topo.
-    var h='<optgroup label="Direção">'+direcoes().filter(function(d){ return d.id!==no.id && !dentroDe(no.id,d.id); })
-      .map(function(d){ return '<option value="'+d.id+'"'+(pai(no.id)===d?' selected':'')+'>'+
-        escapeHTML(d.nome||d.cargo||'—')+'</option>'; }).join('')+'</optgroup>';
-    areas().forEach(function(a){
-      if(dentroDe(no.id, a.id)) return;             // não pode responder ao próprio ramo
-      var itens='<option value="'+a.id+'"'+(pai(no.id)===a?' selected':'')+'>— direto no setor —</option>';
-      (function w(n,prof){ (n.filhos||[]).forEach(function(f){
-        if(f.tipo==='setor') return;          // setor tem optgroup próprio
-        if(f.id===no.id || dentroDe(no.id, f.id)) return;
-        itens+='<option value="'+f.id+'"'+(pai(no.id)===f?' selected':'')+'>'+
-          new Array(prof+1).join('　')+escapeHTML(f.nome||f.cargo||'—')+'</option>';
-        w(f,prof+1); }); })(a,1);
-      h+='<optgroup label="'+escapeAttr(a.cargo||rotulo(a)||'—')+'">'+itens+'</optgroup>';
-    });
-    return h;
-  }
-
   function linhaHTML(x){
     var n=x.no, p=pai(n.id), ehBraco=!!n.braco;
     return '<div class="oge-l'+(ehVaga(n)?' vaga':'')+'" style="padding-left:'+(x.prof*18)+'px">'+
       '<input class="oge-i oge-i-nome" data-enome="'+n.id+'" value="'+escapeAttr(n.nome||'')+'" placeholder="Vaga aberta — sem ninguém">'+
       '<input class="oge-i oge-i-cargo" data-ecargo="'+n.id+'" value="'+escapeAttr(n.cargo||'')+'" placeholder="cargo">'+
-      '<select class="oge-i oge-i-pai" data-epai="'+n.id+'" title="Responde a">'+opcoesPai(n)+'</select>'+
+      botaoPai(n)+
       '<label class="oge-br" title="Braço direito de '+escapeAttr(p?(p.nome||p.cargo||'quem está acima'):'')+'">'+
         '<input type="checkbox" data-ebraco="'+n.id+'"'+(ehBraco?' checked':'')+'><span>braço</span></label>'+
       '<button class="oge-sobe" data-esobe="'+n.id+'" title="Tornar responsável por '+escapeAttr(p?(p.cargo||p.nome||'quem está acima'):'')+'"'+(n.nome?'':' disabled')+'>↑</button>'+
@@ -439,9 +417,12 @@
       pessoas.map(function(x){ return x.no.nome?'<option value="'+escapeAttr(x.no.nome)+'">':''; }).join('');
     // indentação pela fundura: um setor dentro de outro aparece encaixado, logo abaixo do pai
     var sp=setorPai(a);
+    // ⚠️ A tarja "dentro de X" fica DENTRO do bloco, no fluxo. Antes era absoluta, pendurada
+    //    acima da borda — e o `overflow:hidden` que arredonda o bloco cortava ela pela metade.
+    //    Pendurar coisa fora de quem recorta é pedir para ser cortado.
     return '<section class="oge-set'+(sp?' oge-filho':'')+'" style="margin-left:'+(fundura(a)*26)+'px">'+
+      (sp?'<div class="oge-dentro">↳ dentro de <b>'+escapeHTML(sp.cargo||rotulo(sp)||'—')+'</b></div>':'')+
       '<header class="oge-h">'+
-        (sp?'<span class="oge-dentro">dentro de '+escapeHTML(sp.cargo||rotulo(sp)||'—')+'</span>':'')+
         '<input class="oge-setor" data-esetor="'+a.id+'" value="'+escapeAttr(a.cargo||'')+'" placeholder="Nome do setor">'+
         '<label class="oge-f"><span>Responsável</span>'+
           '<input class="oge-i" list="oge-sug-'+a.id+'" data-eresp="'+a.id+'" value="'+escapeAttr(a.nome||'')+'" placeholder="ninguém — vaga aberta">'+
@@ -449,15 +430,7 @@
         '<label class="oge-f"><span>Categoria</span><select class="oge-i" data-ecat="'+a.id+'">'+opc+'</select></label>'+
         // ⚠️ A QUEM o setor responde: uma direção OU outro setor. É o que permite criar um nível
         //    intermediário ("Gerente de Produção") e pendurar parte dos setores nele.
-        '<label class="oge-f"><span>Responde a</span><select class="oge-i" data-edir="'+a.id+'">'+
-          direcoes().map(function(d){ return '<option value="'+d.id+'"'+
-            (pai(a.id)===d?' selected':'')+'>'+escapeHTML(d.nome||d.cargo||'—')+'</option>'; }).join('')+
-          '<optgroup label="Dentro de outro setor">'+
-            areas().filter(function(x){ return x.id!==a.id && !dentroDe(a.id, x.id); })
-              .map(function(x){ return '<option value="'+x.id+'"'+(pai(a.id)===x?' selected':'')+'>'+
-                new Array(fundura(x)+1).join('　')+escapeHTML(x.cargo||rotulo(x)||'—')+'</option>'; }).join('')+
-          '</optgroup>'+
-        '</select></label>'+
+        '<label class="oge-f"><span>Responde a</span>'+botaoPai(a)+'</label>'+
         '<span class="oge-cont">'+contaPessoas(a)+' pessoas</span>'+
         '<button class="oge-lixo" data-edel="'+a.id+'" title="Excluir o setor">✕</button>'+
       '</header>'+
@@ -576,8 +549,11 @@
       var n=acha(i.getAttribute('data-ecargo')); if(!n) return;
       var v=(i.value||'').trim(); if(v===(n.cargo||'')) return;
       instantaneo('mudou o cargo de '+(n.nome||'uma função')); n.cargo=v; _orgSave(); render(MAIN); }; });
-    q('[data-epai]').forEach(function(s){ s.onchange=function(){
-      if(mover(s.getAttribute('data-epai'), s.value)) render(MAIN); else render(MAIN); }; });
+    // o seletor de "responde a" virou painel: um botão por nó, abrindo a mesma lista
+    q('[data-pai]').forEach(function(b){ b.onclick=function(ev){
+      ev.stopPropagation();
+      if(paiAberto && paiAberto.id===b.getAttribute('data-pai')){ fecharPai(); return; }
+      abrirPai(b.getAttribute('data-pai'), b); }; });
     q('[data-ebraco]').forEach(function(c){ c.onchange=function(){
       marcarBraco(c.getAttribute('data-ebraco')); render(MAIN); }; });
     q('[data-esobe]').forEach(function(b){ b.onclick=function(){
@@ -588,8 +564,6 @@
       var novo=cartaoPessoa('', null); p.filhos.push(novo); _orgSave(); render(MAIN);
       var i=MAIN.querySelector('[data-enome="'+novo.id+'"]'); if(i) i.focus(); }; });
     q('[data-edel]').forEach(function(b){ b.onclick=function(){ _orgDel(b.getAttribute('data-edel')); }; });
-    q('[data-edir]').forEach(function(s){ s.onchange=function(){
-      if(mover(s.getAttribute('data-edir'), s.value)) render(MAIN); else render(MAIN); }; });
     var em=MAIN.querySelector('[data-eempresa]'); if(em) em.onchange=function(){
       var r=raiz(); var v=(em.value||'').trim(); if(v===(r.cargo||'')) return;
       instantaneo('renomeou a empresa'); r.cargo=v; _orgSave(); render(MAIN); };
@@ -820,6 +794,104 @@
     });
   }
 
+  // ══ SELETOR DE "RESPONDE A" ════════════════════════════════════════════════════════════════
+  // ⚠️ Era um <select> nativo com `optgroup` e espaços ideográficos para fingir indentação. Com
+  //    20 setores e 60 pessoas virava uma lista comprida e ilegível — "podia ficar mais clean e
+  //    fácil de entender" (Diego, 30/11). Agora é o mesmo painel do ⚙: seções com título, a
+  //    hierarquia indentada de verdade, o atual marcado, e busca quando a lista é longa.
+  // 📌 UM componente serve aos dois usos (setor e pessoa). Dois controles diferentes para a mesma
+  //    pergunta — "a quem isto responde?" — seria pior que o select feio.
+  var paiAberto = null;   // {id, busca}
+
+  function nomeDe(n){
+    if(!n) return '—';
+    if(n.tipo==='setor' || n.tipo==='empresa') return n.cargo || n.nome || '—';
+    return n.nome || n.cargo || '—';
+  }
+
+  // Todos os destinos possíveis, já na ordem da árvore e com o nível para indentar.
+  // ⚠️ Para um SETOR só entram direções e setores: pendurar um setor numa pessoa não é estrutura,
+  //    é engano. Para uma PESSOA entra tudo.
+  function destinosDe(no){
+    var soEstrutura = (no.tipo==='setor');
+    var out=[];
+    direcoes().forEach(function(d){
+      if(d.id===no.id || dentroDe(no.id, d.id)) return;
+      out.push({ id:d.id, txt:nomeDe(d), nivel:0, grupo:'direcao' });
+      (function w(n, niv){
+        (n.filhos||[]).forEach(function(f){
+          if(f.id===no.id || dentroDe(no.id, f.id)) return;
+          if(soEstrutura && f.tipo!=='setor') return;
+          out.push({ id:f.id, txt:nomeDe(f), nivel:niv, grupo:(f.tipo==='setor'?'setor':'pessoa') });
+          w(f, niv+1);
+        });
+      })(d, 1);
+    });
+    return out;
+  }
+
+  function paiHTML(){
+    if(!paiAberto) return '';
+    var no=acha(paiAberto.id); if(!no) return '';
+    var atual=pai(no.id), q=norm(paiAberto.busca||'');
+    var lista=destinosDe(no);
+    var temMuito = lista.length>12;
+    var h = temMuito
+      ? '<input class="og-addinp" data-paibusca placeholder="Filtrar" value="'+escapeAttr(paiAberto.busca||'')+'">'
+      : '';
+    var vis = q ? lista.filter(function(x){ return norm(x.txt).indexOf(q)>=0; }) : lista;
+    if(!vis.length) return h+'<div class="og-nada" style="padding:8px">Nada com esse nome.</div>';
+    // ⚠️ SEM títulos de seção. A primeira versão punha "direção" / "setores", e o cabeçalho
+    //    "direção" saía DUAS vezes — uma antes do Diego e outra antes do Mauro, porque os setores
+    //    do Diego vêm no meio. A hierarquia indentada já diz quem é o quê: direção em negrito no
+    //    nível 0, o resto encaixado abaixo. Título que se repete explica menos que o desenho.
+    h += '<div class="og-pairol">'+vis.map(function(x){
+      var sel = atual && atual.id===x.id;
+      var cls = [];
+      if(x.nivel===0) cls.push('og-pai-top');
+      if(sel) cls.push('hi');
+      return '<button data-paidest="'+x.id+'"'+(cls.length?' class="'+cls.join(' ')+'"':'')+
+        ' style="padding-left:'+(9+x.nivel*14)+'px">'+escapeHTML(x.txt)+
+        (sel?'<span class="og-ok">✓</span>':'')+'</button>';
+    }).join('')+'</div>';
+    return h;
+  }
+
+  function fecharPai(){ paiAberto=null; var e=MAIN&&MAIN.querySelector('.og-pai'); if(e) e.remove(); }
+
+  function pintarPai(btn){
+    var e=MAIN.querySelector('.og-pai');
+    if(!e){ e=document.createElement('div'); e.className='og-menu og-pai'; MAIN.appendChild(e);
+      e.onclick=function(ev){ ev.stopPropagation(); }; }
+    e.innerHTML=paiHTML();
+    if(btn){ var r=btn.getBoundingClientRect();
+      e.style.top=(r.bottom+5)+'px';
+      e.style.left=Math.max(8, Math.min(r.left, window.innerWidth-270))+'px'; }
+    e._btn=btn;
+    var inp=e.querySelector('[data-paibusca]');
+    if(inp){
+      inp.oninput=function(){ paiAberto.busca=inp.value; var p=inp.selectionStart; pintarPai(e._btn);
+        var n2=MAIN.querySelector('[data-paibusca]'); if(n2){ n2.focus(); try{ n2.setSelectionRange(p,p); }catch(x){} } };
+      inp.focus();
+    }
+    e.querySelectorAll('[data-paidest]').forEach(function(b){
+      b.onclick=function(ev){ ev.stopPropagation();
+        var id=paiAberto.id, dest=b.getAttribute('data-paidest');
+        fecharPai();
+        if(mover(id, dest)) render(MAIN); else render(MAIN);
+      };
+    });
+  }
+
+  function abrirPai(id, btn){ fecharCfg(); paiAberto={id:id, busca:''}; pintarPai(btn); }
+
+  // o botão que substitui o <select>, usado no setor e na pessoa
+  function botaoPai(no){
+    var p=pai(no.id);
+    return '<button class="oge-pai" data-pai="'+no.id+'">'+
+      '<span>'+escapeHTML(p?nomeDe(p):'—')+'</span><i>▾</i></button>';
+  }
+
   // ── render ────────────────────────────────────────────────────────────────────────────────
   function render(main){
     MAIN = main || document.getElementById('task-container');
@@ -924,12 +996,13 @@
       if(MAIN&&MAIN.querySelector('.og-mapa')) aplicarZoom(); });
     document.addEventListener('keydown', function(e){
       if(e.key!=='Escape') return;
+      if(paiAberto){ fecharPai(); return; }
       if(cfgAberto){ fecharCfg(); return; }
       if(document.body.classList.contains('og-focus')){
         document.body.classList.remove('og-focus'); if(MAIN&&MAIN.querySelector('.og')) render(MAIN);
       }
     });
-    document.addEventListener('click', function(){ if(cfgAberto) fecharCfg(); });
+    document.addEventListener('click', function(){ if(cfgAberto) fecharCfg(); if(paiAberto) fecharPai(); });
   }
 
   // `instantaneo` sai para fora porque o `_orgDel` vive no index.html e precisa gravar o ponto de

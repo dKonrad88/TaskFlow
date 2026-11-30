@@ -306,7 +306,9 @@ body.dark .og-menu button.gr{ color:#4ade80; }
   font-size:15px; font-weight:700; font-family:inherit; padding:5px 8px; outline:none; min-width:180px; }
 .oge-setor:hover{ border-color:var(--border); }
 .oge-setor:focus{ border-color:var(--blue-mid); background:var(--bg); }
-.oge-f{ display:flex; flex-direction:column; gap:2px; }
+/* ⚠️ `min-width` para o campo não ser espremido a ponto de truncar o nome: "Gerente de
+   produção" virava "Gerente de prod…". `flex:1 1 auto` deixa crescer quando sobra espaço. */
+.oge-f{ display:flex; flex-direction:column; gap:2px; min-width:160px; flex:1 1 auto; max-width:230px; }
 .oge-f > span{ font-size:9.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--text3); font-weight:700; }
 .oge-i{ border:1px solid var(--border); border-radius:7px; background:var(--bg); color:var(--text);
   font-size:12.5px; font-family:inherit; padding:5px 8px; outline:none; }
@@ -396,7 +398,20 @@ body.dark .og-menu button.gr{ color:#4ade80; }
 
 /* setor dentro de outro setor — o nível intermediário (ex.: Gerente de Produção) */
 .oge-filho{ border-left:3px solid var(--blue-mid); }
-.oge-dentro{ position:absolute; top:-9px; left:12px; font-size:9.5px; text-transform:uppercase;
-  letter-spacing:.07em; color:var(--blue-mid); background:var(--card); padding:0 6px;
-  border-radius:4px; font-weight:700; }
-.oge-set{ position:relative; }
+/* no fluxo, como primeira linha do bloco: nada de pendurar fora de quem tem overflow:hidden */
+.oge-dentro{ font-size:10.5px; color:var(--blue-mid); padding:6px 13px 0; font-weight:600; }
+.oge-dentro b{ font-weight:700; }
+
+/* seletor de "responde a" — botão + painel, no lugar do <select> nativo */
+.oge-pai{ display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%;
+  border:1px solid var(--border); border-radius:7px; background:var(--bg); color:var(--text);
+  font-size:12.5px; font-family:inherit; padding:5px 8px; cursor:pointer; text-align:left; }
+.oge-pai:hover{ border-color:var(--blue-mid); }
+.oge-pai span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.oge-pai i{ font-style:normal; color:var(--text3); font-size:10px; flex:none; }
+.og-pai{ width:260px; }
+.og-pairol{ max-height:300px; overflow-y:auto; }
+.og-pai .og-mt{ position:sticky; top:0; background:var(--card); z-index:1; }
+/* a direção, no nível 0 do seletor, em negrito: é a hierarquia explicando sozinha, sem título */
+.og-pai .og-pai-top{ font-weight:700; }
+.og-pai .og-pai-top + button{ margin-top:1px; }

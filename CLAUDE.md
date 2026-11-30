@@ -422,6 +422,32 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-11-30 (t) — PC da Empresa — **Organograma**: seletor de "responde a" e dois cortes
+"Esse menu podia ficar mais clean e fácil de entender" + "está cortando os nomes".
+- 🧹 **O `<select>` nativo saiu.** Era `optgroup` com **espaços ideográficos** fingindo indentação
+  — com 20 setores e 60 pessoas virava uma lista ilegível. Agora é o mesmo painel do ⚙: botão que
+  abre uma lista com a **hierarquia indentada de verdade**, o atual marcado com ✓, e **busca**
+  quando passa de 12 opções.
+- 📌 **UM componente para os dois usos** (setor e pessoa). Dois controles diferentes para a mesma
+  pergunta — "a quem isto responde?" — seria pior que o select feio. ⚠️ Para um SETOR a lista só
+  mostra direções e setores: pendurar um setor numa pessoa não é estrutura, é engano.
+- 🐞 **Primeira tentativa minha, que ficou pior:** pus títulos de seção ("direção", "setores") que
+  saíam quando o grupo mudava. Resultado: **"direção" aparecia DUAS vezes** — antes do Diego e
+  antes do Mauro, porque os setores do Diego vêm no meio. Tirei os títulos: a indentação com a
+  direção em negrito no nível 0 já diz quem é o quê. **Título que se repete explica menos que o
+  próprio desenho.**
+- 🐞 **O corte da tarja "dentro de X".** Ela era `position:absolute` pendurada ACIMA da borda do
+  bloco, e o `overflow:hidden` que arredonda o bloco cortava ela pela metade. 📌 Regra para
+  lembrar: **pendurar coisa fora de um elemento que recorta é pedir para ser cortado.** Agora é a
+  primeira linha dentro do bloco, no fluxo: "↳ dentro de **Gerente de produção**".
+- 🐞 **O corte do nome no "Responde a".** Os campos do cabeçalho não tinham largura mínima e eram
+  espremidos até "Gerente de produção" virar "Gerente de prod…". `min-width:160px` e
+  `flex:1 1 auto` no `.oge-f`.
+- ✅ Conferido montando o cenário real dele — criar o "Gerente de produção" e pôr SESMT, PCP e
+  Linha Salgados dentro: tarja inteira dentro do bloco, botão mostrando o nome completo (medido
+  `scrollWidth` contra `clientWidth`), filtro do seletor achando "Qualidade", 20 opções no de
+  setor e 61 no de pessoa, sem rolagem horizontal e sem erro no console.
+
 ### 2026-11-30 (s) — PC da Empresa — **Organograma**: barra de desfazer só depois de excluir
 "Não precisa isso", apontando a barra "Desfazer — mudou o cargo de Mauro".
 - 🔑 **O argumento original do desfazer caducou, e vale registrar por quê.** Eu o defendi com
