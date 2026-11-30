@@ -422,6 +422,54 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-11-30 (z) — PC da Empresa — **Organograma**: a Visão geral VOLTA a ser árvore clássica
+"Mas eu queria permanecer com a Árvore Clássica, só mais moderna" — resposta do Diego à entrada
+(y), publicada uma hora antes.
+- 🚨 **Erro meu de leitura, e vale guardar.** Ele disse "acho ela feia" e eu troquei o FORMATO:
+  tirei a árvore e publiquei uma grade de cartões. O formato era decisão dele desde o blueprint
+  (decisão 7, "árvore clássica"); feia era a tinta. 📌 **"Mais moderno" mexe no acabamento. Para
+  mexer no formato, pergunte antes** — ainda mais numa tela que ele mesmo escolheu entre 7 mockups.
+- ⭐ **O que é agora** (`arvoreGeralHTML` em `hub-organograma1.js`): árvore de verdade, ligada por
+  linha do topo ao fim — **Klain → Diego / Mauro → categorias → setores**.
+  - Nós do topo modernos (`.og-nm`): empresa azul, direção verde com "N setores · M pessoas", e o
+    **braço direito da direção como ramo lateral roxo** (o mesmo padrão "assistant" da árvore do
+    setor, reaproveitando `.og-dupla`/`.og-lig`).
+  - 📌 **O último nível é PENDENTE** (`.og-pend`/`.og-pi`): os setores descem em coluna presos a
+    uma linha vertical, com um dente para cada um e um cotovelo arredondado no último. É o
+    "hanging" do Visio/PowerPoint e é o que faz 20 setores caberem — lado a lado dariam 3.000px.
+  - **Setor dentro de setor pendura um nível para dentro** (o "Gerente de produção" com os dele).
+  - Cartão do setor (`setorTV`): avatar do responsável, nome, responsável, **braço direito na
+    mesma linha com um ponto roxo**, total de pessoas e um ponto âmbar se há vaga na equipe.
+  - "Visão geral por **Direção**" (no ⚙) tira o nível das categorias e reparte os setores em
+    colunas de altura parecida, ligadas por um "ombro" (`.og-col.sem`).
+  - Gente ligada direto à direção, fora de setor, ganha uma coluna só de pessoas (`pessoaTV`).
+  - ⚠️ O topo usa a MESMA estrutura `<ul>/<li>` aninhada da árvore do setor, de propósito: os
+    conectores saem das regras `.og-tr` já medidas. Só o trecho pendente tem regra nova.
+- **Continua sem a lista lateral na visão geral** (avisei na entrada (y) e ele não pediu de
+  volta): a árvore da empresa inteira precisa da largura. A busca fica no alto da folha e, ao
+  digitar, troca a árvore por uma grade de resultados — aí sim é lista, não hierarquia. A lista
+  de vagas também é grade. A folha (`--og-sup`) e as cores medidas da entrada (y) continuam.
+- ⭐ **A visão geral se ajusta sozinha à largura** (até o piso de 70%), sem tocar no `S.zoom` que a
+  pessoa deixou na árvore de um setor. Em 1360px: 5 colunas a 87%. Por direção: 100%.
+- 🐞 **O "ajustar" nunca coube de verdade — defeito ANTIGO, da fase 1.** `transform:scale` não
+  muda o layout: com a origem no centro, uma árvore de 1270px encolhida para 1030 ficava **120px
+  deslocada para a direita, cortada, e com a barra de rolagem ainda lá**. Só aparecia quando a
+  árvore era mais larga que a tela, que é exatamente quando o botão serve.
+  ⭐ Conserto em `aplicarZoom()`: origem no canto esquerdo (`.og-esc`) + `margin-right` que
+  desconta o que a escala tirou (ou soma, no zoom de aumentar) + `margin-left` centralizando
+  quando sobra. Medido: 1270 → 1027 sem rolagem; na árvore do setor, "ajustar" sem sobra.
+- 📌 **Para testar com o painel do navegador escondido:** `requestAnimationFrame` NÃO dispara, e a
+  escala só entra depois de `window.dispatchEvent(new Event('resize'))`. Não é defeito da tela.
+- 🧹 Saiu o que era só da grade: `pilhaHTML`, `cartaoSetor`, `grupoSetor`, `gradeHTML`,
+  `faixaHTML`, `topoHTML`, `dirHTML` e as classes `.og-hero*`, `.og-dir*`, `.og-gr*`, `.og-pilha`.
+- ✅ Conferido no navegador com o mesmo cenário da (y): geometria (espinha, dente, cotovelo e o
+  ombro encostando na descida com 1px exato) · por categoria e por direção · tema padrão (coral)
+  e claro · busca sem acento · vagas · clique no setor abre a árvore dele · "ajustar" · 1000px
+  (rola dentro do bloco, a página não) · 700px empilhado · nenhum erro de script. Dado de teste
+  apagado no fim.
+- ⚠️ **EM ABERTO:** os nós da árvore DO SETOR (`.og-no`) continuam com a cara antiga; só a visão
+  geral ganhou os nós novos. Não mexi sem ele pedir — foi exatamente o erro desta rodada.
+
 ### ⭐ 2026-11-30 (y) — PC da Empresa — **Organograma**: Visão geral redesenhada + folha por baixo de tudo
 "Essa tela tbm, podemos deixar ela mais moderna, melhor. Acho ela feia" (a Visão geral) + "pode
 deixar o item ali, mas tira a caixa de fundo" (o "● 1 vaga aberta" do cabeçalho).

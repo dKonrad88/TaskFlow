@@ -752,13 +752,17 @@
   }
 
   // ══ VISÃO GERAL ════════════════════════════════════════════════════════════════════════════
-  // Redesenhada em 30/11 ("acho ela feia"). O que mudou de IDEIA, não só de tinta:
-  //  · sem a lista lateral — aqui ela repetia, um por um, os mesmos setores dos cartões;
-  //  · grade ALINHADA no lugar de pílulas centradas em linhas de comprimento diferente;
-  //  · o cartão mostra GENTE (responsável, braço direito, equipe), não um nome e um número;
-  //  · setor que tem setores dentro vira um PAINEL que os contém — é assim que o "Gerente de
-  //    produção" aparece com o que é dele, sem precisar abrir a árvore.
-  // ⚠️ Continua SÓ LEITURA: cada cartão é um atalho para a árvore do setor, e nada mais.
+  // ⭐ É uma ÁRVORE CLÁSSICA: a empresa no topo, a direção logo abaixo e os setores pendurados,
+  //    tudo ligado por linha. Só os nós têm cara nova (avatar, cartão arredondado).
+  // 🚨 NÃO troque a árvore por grade de cartões. Eu troquei, em 30/11: o Diego disse "acho ela
+  //    feia", eu entendi "mude o formato" e publiquei uma grade bonita. Resposta dele: "mas eu
+  //    queria permanecer com a Árvore Clássica, só mais moderna". O formato é DECISÃO DELE desde o
+  //    blueprint (decisão 7) — "feio" era a tinta. 📌 Pedido de "mais moderno" mexe no acabamento;
+  //    para mexer no formato, pergunte.
+  // Como 20 setores não cabem lado a lado, o último nível é PENDENTE: os setores descem em coluna,
+  // presos a uma linha vertical (o "hanging" do Visio/PowerPoint). Setor dentro de setor pendura
+  // um nível mais para dentro — é assim que o "Gerente de produção" aparece com o que é dele.
+  // ⚠️ Continua SÓ LEITURA: cada setor é um atalho para a árvore dele, e nada mais.
 
   // ── avatar ────────────────────────────────────────────────────────────────────────────────
   // A foto vem da mesma gaveta do resto do app (`_personPhotos`, por id de pessoa) — então só
@@ -781,10 +785,9 @@
     if(p.length===1) return p[0].charAt(0).toUpperCase()+p[0].charAt(1).toLowerCase();
     return (p[0].charAt(0)+p[p.length-1].charAt(0)).toUpperCase();
   }
-  function dica(n){ return (n.nome||'')+(n.cargo ? ' · '+n.cargo : ''); }
   // ⚠️ A cor do avatar diz o PAPEL (direção verde, braço roxo, vaga âmbar, resto neutro) — a mesma
-  //    língua do índice do editar e da árvore. Não é cor por pessoa, de propósito: 60 bolinhas
-  //    cada uma de uma cor viram confete e a tela volta a ser pesada.
+  //    língua do índice do editar. Não é cor por pessoa, de propósito: 60 bolinhas cada uma de uma
+  //    cor viram confete e a tela volta a ser pesada.
   function avHTML(n, cls, titulo){
     var c='og-av'+(cls?' '+cls:''), t=titulo ? ' title="'+escapeAttr(titulo)+'"' : '';
     if(ehVaga(n)) return '<span class="'+c+' vaga"'+t+'></span>';
@@ -792,151 +795,162 @@
     if(f) return '<span class="'+c+' foto"'+t+'><img src="'+escapeAttr(f.src)+'" alt="" style="object-position:center '+f.y+'%"></span>';
     return '<span class="'+c+'"'+t+'>'+escapeHTML(iniciais(rotulo(n)))+'</span>';
   }
-  var MAXP = 6;
-  function pilhaHTML(lista, max){
-    max = max || MAXP;
-    // sobrando UM só, mostra ele em vez de "+1": ocupa o mesmo lugar e diz mais
-    var corte = (lista.length>max) ? max-1 : lista.length;
-    var h=lista.slice(0,corte).map(function(p){
-      return avHTML(p, 'p'+(p.braco?' braco':''), dica(p)); }).join('');
-    if(lista.length>corte) h+='<span class="og-av p mais">+'+(lista.length-corte)+'</span>';
-    return '<span class="og-pilha">'+h+'</span>';
+  function plural(n, um, varios){ return n+' '+(n===1?um:varios); }
+
+  // ── nós do topo: a empresa, a direção e o braço direito dela ──────────────────────────────
+  function noTV(n, cls, sub){
+    var emp = n.tipo==='empresa';
+    var nome = emp ? (n.cargo||'Empresa') : (n.nome||n.cargo||'—');
+    var av = emp ? '<span class="og-av empresa">'+escapeHTML(nome.charAt(0).toUpperCase())+'</span>'
+                 : avHTML(n, cls);
+    return '<span class="og-nm '+cls+'"'+(!emp && n.cargo ? ' title="'+escapeAttr(n.cargo)+'"' : '')+'>'+av+
+      '<span class="og-nm-t"><b>'+escapeHTML(nome)+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</span></span>';
+  }
+  // o braço direito da direção sai como RAMO LATERAL, o mesmo padrão "assistant" da árvore do setor
+  function direcaoTV(d){
+    var secs=areas().filter(function(a){ return direcaoDe(a)===d; }).length;
+    var gente=contaPessoas(d.filhos||[]);
+    var no=noTV(d, 'direcao', plural(secs,'setor','setores')+(gente?' · '+plural(gente,'pessoa','pessoas'):''));
+    var b=bracoDe(d);
+    if(!b || b.tipo==='setor') return no;
+    return '<span class="og-dupla">'+no+'<span class="og-lig"></span>'+
+      '<span class="og-nm braco'+(ehVaga(b)?' vaga':'')+'"'+(b.cargo?' title="'+escapeAttr(b.cargo)+'"':'')+'>'+avHTML(b,'braco')+
+        '<span class="og-nm-t"><i>braço direito</i><b>'+escapeHTML(ehVaga(b)?'Vaga aberta':(b.nome||'—'))+'</b></span>'+
+      '</span></span>';
   }
 
-  // ── cartão de setor ───────────────────────────────────────────────────────────────────────
-  function plural(n, um, varios){ return n+' '+(n===1?um:varios); }
-  function cartaoSetor(a, o){
-    o = o || {};
-    var vago=ehVaga(a), time=proprios(a), br=bracoDe(a);
-    if(br && (ehVaga(br) || br.tipo==='setor')) br=null;
-    var resto=time.filter(function(p){ return p!==br && p.nome; });
-    var nv=time.filter(ehVaga).length, total=contaPessoas(a);
-    var h='<button class="og-st'+(vago?' vago':'')+'" data-area="'+a.id+'">';
-    // o setor responde a outro que está em OUTRA faixa: sem esta linha ele pareceria solto
-    if(o.acima) h+='<span class="og-st-up">'+escapeHTML(o.acima)+'</span>';
-    h+='<span class="og-st-top"><span class="og-st-n">'+escapeHTML(a.cargo||rotulo(a)||'—')+'</span>'+
-       '<span class="og-st-q" title="'+plural(total,'pessoa','pessoas')+'">'+total+'</span></span>';
-    h+='<span class="og-st-p resp">'+avHTML(a,'lider')+
-       '<span class="og-st-pn">'+(vago?'Vaga aberta':escapeHTML(rotulo(a)||'—'))+'</span></span>';
-    if(o.achados && o.achados.length){
-      // buscando uma pessoa, o cartão responde "é AQUI que ela está" em vez da equipe inteira
-      h+=o.achados.slice(0,4).map(function(p){
-        return '<span class="og-st-p ach">'+avHTML(p,'p'+(p.braco?' braco':''))+
-          '<span class="og-st-pn">'+escapeHTML(p.nome)+(p.cargo?'<em>'+escapeHTML(p.cargo)+'</em>':'')+'</span></span>';
-      }).join('');
-    }else{
-      if(br) h+='<span class="og-st-p braco">'+avHTML(br,'braco')+
-        '<span class="og-st-pn">'+escapeHTML(br.nome||'')+'</span><i>braço</i></span>';
-      if(resto.length || nv){
-        h+='<span class="og-st-pe">'+(resto.length?pilhaHTML(resto):'<span></span>')+
-          (nv?'<span class="og-st-v">'+plural(nv,'vaga','vagas')+'</span>':'')+'</span>';
-      }
-    }
-    return h+'</button>';
+  // ── o que pendura: setor (clicável) e pessoa solta ────────────────────────────────────────
+  function setorTV(a, acima){
+    var vago=ehVaga(a), br=bracoDe(a);
+    if(br && (br.tipo==='setor' || !br.nome)) br=null;
+    var nv=proprios(a).filter(ehVaga).length, total=contaPessoas(a);
+    return '<button class="og-sv'+(vago?' vago':'')+'" data-area="'+a.id+'">'+avHTML(a,'lider')+
+      '<span class="og-sv-t">'+
+        // o setor responde a outro que está em OUTRA coluna: sem esta linha ele pareceria solto
+        (acima?'<span class="og-st-up">'+escapeHTML(acima)+'</span>':'')+
+        '<b>'+escapeHTML(a.cargo||rotulo(a)||'—')+'</b>'+
+        '<span class="og-sv-p">'+(vago?'Vaga aberta':escapeHTML(rotulo(a)||'—'))+
+          (br?' <em title="Braço direito">'+escapeHTML(br.nome)+'</em>':'')+'</span>'+
+      '</span>'+
+      '<span class="og-st-q'+(nv?' v':'')+'" title="'+plural(total,'pessoa','pessoas')+
+        (nv?' · '+plural(nv,'vaga aberta','vagas abertas'):'')+'">'+total+'</span></button>';
   }
-  // setor com setores DENTRO: painel com o responsável no cabeçalho e os setores dele na grade
-  function grupoSetor(a, dentro, acima){
-    var vago=ehVaga(a), time=proprios(a);
-    var gente=time.filter(function(p){ return p.nome; }), nv=time.filter(ehVaga).length;
-    var total=contaPessoas(a);
-    return '<div class="og-gr">'+
-      '<button class="og-gr-h" data-area="'+a.id+'">'+avHTML(a,'lider g')+
-        '<span class="og-gr-t">'+(acima?'<span class="og-st-up">'+escapeHTML(acima)+'</span>':'')+
-          '<b>'+escapeHTML(a.cargo||rotulo(a)||'—')+'</b>'+
-          '<span'+(vago?' class="v"':'')+'>'+(vago?'Vaga aberta':escapeHTML(rotulo(a)||'—'))+'</span></span>'+
-        (gente.length?pilhaHTML(gente):'')+
-        (nv?'<span class="og-st-v">'+plural(nv,'vaga','vagas')+'</span>':'')+
-        '<span class="og-st-q" title="'+plural(total,'pessoa','pessoas')+'">'+total+'</span></button>'+
-      '<div class="og-grade">'+dentro+'</div></div>';
+  function pessoaTV(p){
+    var vaga=ehVaga(p);
+    return '<span class="og-sv pes'+(vaga?' vago':'')+'">'+avHTML(p, p.braco?'braco':'')+
+      '<span class="og-sv-t"><b>'+escapeHTML(vaga?'Vaga aberta':(p.nome||'—'))+'</b>'+
+      (p.cargo?'<span class="og-sv-p">'+escapeHTML(p.cargo)+'</span>':'')+'</span></span>';
   }
-  // ⚠️ Só vira painel o que tem subsetor NESTA faixa. Agrupado por categoria, um setor pode
-  //    responder a outro de categoria diferente: aí ele sai como cartão comum na faixa dele, com o
-  //    nome de quem está acima escrito em cima — senão o aninhamento sumiria sem deixar rastro.
-  function itemSetor(a, na){
-    var p=setorPai(a), acima=(p && !na[p.id]) ? (p.cargo||rotulo(p)||'') : '';
-    var subs=subsetores(a).filter(function(s){ return na[s.id]; });
-    if(!subs.length) return cartaoSetor(a, {acima:acima});
-    return grupoSetor(a, subs.map(function(s){ return itemSetor(s, na); }).join(''), acima);
-  }
+  function mapaIds(lista){ var na={}; lista.forEach(function(a){ na[a.id]=true; }); return na; }
+  function topoDe(lista, na){ return lista.filter(function(a){ var p=setorPai(a); return !(p && na[p.id]); }); }
+  // ⚠️ Só pendura DENTRO o subsetor que está nesta coluna. Agrupado por categoria, um setor pode
+  //    responder a outro de categoria diferente: aí ele sai na coluna dele, com o nome de quem
+  //    está acima escrito em cima — senão o aninhamento sumiria sem deixar rastro.
   // 📌 A ordem é a da ÁRVORE, que é a que o Diego arruma arrastando no editar. Não reordeno por
   //    nome nem por tamanho: ele disse "quero reorganizar do meu jeito".
-  function gradeHTML(lista){
-    var na={}; lista.forEach(function(a){ na[a.id]=true; });
-    var topo=lista.filter(function(a){ var p=setorPai(a); return !(p && na[p.id]); });
-    return '<div class="og-grade">'+topo.map(function(a){ return itemSetor(a, na); }).join('')+'</div>';
+  function pendHTML(lista, na){
+    return '<div class="og-pend">'+lista.map(function(a){
+      var p=setorPai(a), acima=(p && !na[p.id]) ? (p.cargo||rotulo(p)||'') : '';
+      var subs=subsetores(a).filter(function(s){ return na[s.id]; });
+      return '<div class="og-pi">'+setorTV(a, acima)+(subs.length?pendHTML(subs, na):'')+'</div>';
+    }).join('')+'</div>';
   }
-  // o = { titulo | no (uma direção), lista, pessoas, diretos }
-  function faixaHTML(o){
-    var n=o.lista.length;
-    var tit = o.no
-      ? avHTML(o.no,'direcao m', o.no.cargo||'')+'<span class="og-fx-t dir">'+escapeHTML(o.no.nome||o.no.cargo||'—')+'</span>'
-      : '<span class="og-fx-t">'+escapeHTML(o.titulo)+'</span>';
-    return '<section class="og-faixa"><div class="og-fx">'+tit+
-      (n ? '<span class="og-fx-c">'+plural(n,'setor','setores')+' · '+plural(o.pessoas,'pessoa','pessoas')+'</span>' : '')+
-      (o.diretos && o.diretos.length ? pilhaHTML(o.diretos, 5) : '')+
-      '<i class="og-fx-l"></i></div>'+
-      (n ? gradeHTML(o.lista) : '<div class="og-vazio">Sem setor ainda.</div>')+'</section>';
+  function pendPessoasHTML(lista){
+    return '<div class="og-pend">'+lista.map(function(p){
+      var fs=(p.filhos||[]).filter(function(f){ return f.tipo!=='setor' && (f.nome || ehVaga(f)); });
+      return '<div class="og-pi">'+pessoaTV(p)+(fs.length?pendPessoasHTML(fs):'')+'</div>';
+    }).join('')+'</div>';
+  }
+  function linhasDe(a, na){
+    return 1+subsetores(a).filter(function(s){ return na[s.id]; })
+      .reduce(function(t,s){ return t+linhasDe(s, na); }, 0);
   }
 
-  // ── topo: a empresa e quem a toca ─────────────────────────────────────────────────────────
-  // gente ligada DIRETO à direção, fora de setor (o braço direito do Diego, por exemplo): não tem
-  // cartão de setor para aparecer, então aparece aqui, ao lado de quem ela responde
-  function diretosDe(d){ return (d.filhos||[]).filter(function(f){ return f.tipo!=='setor' && f.nome; }); }
-  function dirHTML(d){
-    var secs=areas().filter(function(a){ return direcaoDe(a)===d; }).length;
-    var gente=contaPessoas(d.filhos||[]), dr=diretosDe(d);
-    return '<div class="og-dir">'+avHTML(d,'direcao', d.cargo||'')+
-      '<span class="og-dir-t"><b>'+escapeHTML(d.nome||d.cargo||'—')+'</b>'+
-      '<span>'+plural(secs,'setor','setores')+(gente?' · '+plural(gente,'pessoa','pessoas'):'')+'</span></span>'+
-      (dr.length?pilhaHTML(dr,4):'')+'</div>';
+  // ── as colunas que descem de uma direção ──────────────────────────────────────────────────
+  function colunasDe(d){
+    var meus=areas().filter(function(a){ return direcaoDe(a)===d; }), h='';
+    // gente ligada DIRETO à direção, fora de setor e que não é o braço direito (esse já saiu ao
+    // lado): sem setor não tem onde aparecer, então ganha uma coluna só de pessoas
+    var b=bracoDe(d);
+    var soltos=(d.filhos||[]).filter(function(f){ return f.tipo!=='setor' && f!==b && (f.nome || ehVaga(f)); });
+    if(soltos.length) h+='<li class="og-col sem">'+pendPessoasHTML(soltos)+'</li>';
+
+    var porCat={}; meus.forEach(function(a){ var c=catDe(a)||SEM_CAT; (porCat[c]=porCat[c]||[]).push(a); });
+    var cats=categoriasEmOrdem().filter(function(c){ return porCat[c]; });
+    // enquanto ninguém categorizou nada, não sai "Sem categoria" sozinho: só chamaria atenção para
+    // uma arrumação que ainda não foi feita
+    var comCat = S.eAgrupa!=='direcao' && cats.length && !(cats.length===1 && cats[0]===SEM_CAT);
+    if(comCat){
+      cats.forEach(function(c){
+        var lista=porCat[c], na=mapaIds(lista), gente=contaFaixa(lista);
+        h+='<li class="og-col"><span class="og-colh"><b>'+escapeHTML(rotuloCat(c))+'</b>'+
+          '<span class="og-st-q" title="'+plural(lista.length,'setor','setores')+' · '+plural(gente,'pessoa','pessoas')+'">'+gente+'</span></span>'+
+          pendHTML(topoDe(lista, na), na)+'</li>';
+      });
+    }else if(meus.length){
+      // sem categoria para separar, reparte em colunas de altura parecida: uma fila só com 19
+      // setores não cabe em tela nenhuma, e uma coluna só vira uma tripa
+      var na=mapaIds(meus), topo=topoDe(meus, na);
+      var total=topo.reduce(function(t,a){ return t+linhasDe(a, na); }, 0);
+      var ncol=Math.max(1, Math.min(4, Math.ceil(total/7))), alvo=Math.ceil(total/ncol);
+      var cols=[[]], soma=0;
+      topo.forEach(function(a){
+        var l=linhasDe(a, na);
+        if(soma && soma+l>alvo && cols.length<ncol){ cols.push([]); soma=0; }
+        cols[cols.length-1].push(a); soma+=l;
+      });
+      cols.forEach(function(col){ h+='<li class="og-col sem">'+pendHTML(col, na)+'</li>'; });
+    }
+    return h ? '<ul>'+h+'</ul>' : '';
   }
-  function topoHTML(comDirecoes){
-    var r=raiz(), nome=(r&&r.cargo)||'Empresa';
-    return '<div class="og-hero">'+
-      '<div class="og-hero-e"><span class="og-av empresa">'+escapeHTML(nome.charAt(0).toUpperCase())+'</span>'+
-        '<b>'+escapeHTML(nome)+'</b></div>'+
-      (comDirecoes ? '<div class="og-hero-d">'+direcoes().map(dirHTML).join('')+'</div>' : '')+
-      '<input class="og-busca" data-busca placeholder="Buscar pessoa ou setor" value="'+escapeAttr(S.busca)+'">'+
+  // ⚠️ Mesma estrutura <ul>/<li> ANINHADA da árvore do setor, de propósito: assim todo conector
+  //    do topo sai das mesmas regras `.og-tr` já medidas e alinhadas (ver o comentário em
+  //    areaHTML). O que é novo é só o trecho pendente, que tem as regras dele (`.og-pend`).
+  function arvoreGeralHTML(){
+    var ds=direcoes();
+    return '<div class="og-tr og-tv">'+noTV(raiz(), 'empresa')+
+      (ds.length ? '<ul>'+ds.map(function(d){
+        return '<li><span class="og-cel">'+direcaoTV(d)+'</span>'+colunasDe(d)+'</li>'; }).join('')+'</ul>' : '')+
     '</div>';
   }
 
   // ── painéis ───────────────────────────────────────────────────────────────────────────────
+  // a busca fica no mesmo lugar em que o zoom fica na árvore de um setor: no alto da folha
+  function barraGeralHTML(){
+    return '<div class="og-tools"><input class="og-busca" data-busca placeholder="Buscar pessoa ou setor" value="'+
+      escapeAttr(S.busca)+'"></div>';
+  }
+  // resultado da busca: aqui sim é uma LISTA (de onde está quem você procurou), não a hierarquia
+  function achadoHTML(a, pes){
+    var vago=ehVaga(a), total=contaPessoas(a);
+    return '<button class="og-st'+(vago?' vago':'')+'" data-area="'+a.id+'">'+
+      '<span class="og-st-top"><span class="og-st-n">'+escapeHTML(a.cargo||rotulo(a)||'—')+'</span>'+
+        '<span class="og-st-q" title="'+plural(total,'pessoa','pessoas')+'">'+total+'</span></span>'+
+      '<span class="og-st-p resp">'+avHTML(a,'lider')+
+        '<span class="og-st-pn">'+(vago?'Vaga aberta':escapeHTML(rotulo(a)||'—'))+'</span></span>'+
+      pes.slice(0,4).map(function(p){
+        return '<span class="og-st-p ach">'+avHTML(p,'p'+(p.braco?' braco':''))+
+          '<span class="og-st-pn">'+escapeHTML(p.nome)+(p.cargo?'<em>'+escapeHTML(p.cargo)+'</em>':'')+'</span></span>';
+      }).join('')+'</button>';
+  }
   function geralHTML(){
-    var q=norm(S.busca), todas=areas();
-    if(q){
-      var itens=todas.map(function(a){
-        var pes = q.length>=2 ? proprios(a).filter(function(p){ return p.nome && norm(p.nome).indexOf(q)>=0; }) : [];
-        var bate = norm(a.cargo).indexOf(q)>=0 || norm(rotulo(a)).indexOf(q)>=0;
-        return (bate || pes.length) ? cartaoSetor(a, {achados:pes}) : '';
-      }).join('');
-      return topoHTML(false)+(itens ? '<div class="og-grade">'+itens+'</div>'
-                                    : '<div class="og-vazio">Nada com esse nome.</div>');
-    }
-    // agrupado por DIREÇÃO: a leitura "o que é do Diego e o que é do Mauro". Aqui a direção é o
-    // título da faixa, então o topo fica só com a empresa — senão cada um apareceria duas vezes.
-    if(S.eAgrupa==='direcao'){
-      return topoHTML(false)+direcoes().map(function(d){
-        return faixaHTML({ no:d, lista:todas.filter(function(a){ return direcaoDe(a)===d; }),
-                           pessoas:contaPessoas(d.filhos||[]), diretos:diretosDe(d) });
-      }).join('');
-    }
-    var porCat={}; todas.forEach(function(a){ var c=catDe(a)||SEM_CAT; (porCat[c]=porCat[c]||[]).push(a); });
-    var cats=categoriasEmOrdem().filter(function(c){ return porCat[c]; });
-    // enquanto ninguém categorizou nada, sai a grade sem faixa: "Sem categoria" sozinho só chamaria
-    // atenção para uma arrumação que ainda não foi feita
-    if(!cats.length || (cats.length===1 && cats[0]===SEM_CAT)) return topoHTML(true)+gradeHTML(todas);
-    return topoHTML(true)+cats.map(function(c){
-      return faixaHTML({ titulo:rotuloCat(c), lista:porCat[c], pessoas:contaFaixa(porCat[c]) });
+    var q=norm(S.busca);
+    if(!q) return barraGeralHTML()+'<div class="og-mapa"><div class="og-esc">'+arvoreGeralHTML()+'</div></div>';
+    var itens=areas().map(function(a){
+      var pes = q.length>=2 ? proprios(a).filter(function(p){ return p.nome && norm(p.nome).indexOf(q)>=0; }) : [];
+      var bate = norm(a.cargo).indexOf(q)>=0 || norm(rotulo(a)).indexOf(q)>=0;
+      return (bate || pes.length) ? achadoHTML(a, pes) : '';
     }).join('');
+    return barraGeralHTML()+(itens ? '<div class="og-grade">'+itens+'</div>'
+                                   : '<div class="og-vazio">Nada com esse nome.</div>');
   }
 
   function vagasHTML(){
     var vs=listaVagas();
-    var h=topoHTML(true)+'<section class="og-faixa"><div class="og-fx">'+
-      '<span class="og-fx-t vaga">Vagas abertas</span><span class="og-fx-c">'+vs.length+'</span>'+
+    var h='<div class="og-fx"><span class="og-fx-t vaga">Vagas abertas</span><span class="og-fx-c">'+vs.length+'</span>'+
       '<i class="og-fx-l"></i>'+
       '<button class="og-volta" data-area=""><i class="ti ti-arrow-left"></i> Visão geral</button></div>';
-    if(!vs.length) return h+'<div class="og-vazio">Nenhuma vaga aberta.</div></section>';
+    if(!vs.length) return h+'<div class="og-vazio">Nenhuma vaga aberta.</div>';
     return h+'<div class="og-grade">'+vs.map(function(v){
       // a vaga pode ser a do RESPONSÁVEL do setor: aí o nome da função é o nome do setor
       var doSetor=(v.no===v.area);
@@ -946,7 +960,7 @@
           (doSetor ? 'Responsável do setor' : escapeHTML(v.area.cargo||rotulo(v.area)||'—'))+'</span></span>'+
         (v.no.vagaDesde ? '<span class="og-st-d">desde '+escapeHTML(v.no.vagaDesde)+'</span>' : '')+
       '</button>';
-    }).join('')+'</div></section>';
+    }).join('')+'</div>';
   }
 
   function areaHTML(id){
@@ -1037,17 +1051,37 @@
   function aplicarZoom(){
     var esc=MAIN.querySelector('.og-esc'), mapa=MAIN.querySelector('.og-mapa');
     if(!esc||!mapa) return;
-    esc.style.transform='none'; mapa.style.height='';
+    esc.style.transform='none'; esc.style.marginLeft=''; esc.style.marginRight=''; mapa.style.height='';
     if(window.innerWidth<=820) return;          // no celular a árvore empilha; escalar só atrapalha
+    var nat=esc.scrollWidth, disp=largUtil(mapa), z=S.zoom;
+    // ⚠️ A visão geral se AJUSTA SOZINHA à largura da tela (até o piso de legibilidade) e ignora o
+    //    zoom que a pessoa deixou na árvore de um setor. Ela é a porta de entrada: abrir e dar de
+    //    cara com meia árvore e uma barra de rolagem obrigaria todo mundo a clicar em "ajustar".
+    //    Não grava nada em `S.zoom` — o zoom do setor continua sendo o que a pessoa escolheu.
+    if(S.area===GERAL) z = (nat>disp && disp>80) ? Math.max(PISO, Math.min(1, disp/nat)) : 1;
     var h=esc.scrollHeight;
-    if(S.zoom!==1){ esc.style.transform='scale('+S.zoom+')'; mapa.style.height=Math.ceil(h*S.zoom+8)+'px'; }
-    var pct=MAIN.querySelector('[data-pct]'); if(pct) pct.textContent=Math.round(S.zoom*100)+'%';
+    if(z!==1){
+      // 🐞 `transform` NÃO muda o layout: a caixa continua com a largura natural. Com a origem no
+      //    centro (como era), uma árvore de 1270px encolhida para caber em 1030 ficava 120px
+      //    deslocada para a direita, cortada, e com a barra de rolagem ainda lá — o "ajustar"
+      //    nunca coube de verdade. Agora: origem no canto esquerdo (CSS) e a MARGEM desconta o
+      //    que a escala tirou (ou soma o que ela pôs, no zoom de aumentar). Medido: 1270 → 1027
+      //    sem rolagem. Sobrando espaço, a margem esquerda centraliza.
+      var w=nat*z;
+      esc.style.transform='scale('+z+')';
+      esc.style.marginRight=Math.round(w-nat)+'px';
+      if(w<disp) esc.style.marginLeft=Math.floor((disp-w)/2)+'px';
+      mapa.style.height=Math.ceil(h*z+8)+'px';
+    }
+    var pct=MAIN.querySelector('[data-pct]'); if(pct) pct.textContent=Math.round(z*100)+'%';
   }
+  // largura que a árvore pode ocupar: a do bloco, menos o padding dele (2+2) e 2px de folga
+  function largUtil(mapa){ return mapa.clientWidth-6; }
   function ajustar(){
     var esc=MAIN.querySelector('.og-esc'), mapa=MAIN.querySelector('.og-mapa');
     if(!esc||!mapa) return;
-    esc.style.transform='none';
-    var nat=esc.scrollWidth, disp=mapa.clientWidth-2;
+    esc.style.transform='none'; esc.style.marginLeft=''; esc.style.marginRight='';
+    var nat=esc.scrollWidth, disp=largUtil(mapa);
     // ⚠️ o piso é o ponto todo desta fase: nunca encolher abaixo do que ainda se lê. Se não couber,
     //    rola dentro do bloco — rolar é chato, 6px é impossível.
     S.zoom = (nat>disp && disp>80) ? Math.max(PISO, Math.min(1, disp/nat)) : 1;
@@ -1266,13 +1300,14 @@
       return;
     }
 
-    // ⚠️ A visão geral (e a lista de vagas) NÃO usa a casca da árvore: sem lista lateral, sem
-    //    `.og-mapa`/`.og-esc` e sem zoom. Ela é uma grade que quebra sozinha; escalar uma grade só
-    //    encolhe a letra. Antes ela herdava o zoom que a pessoa tinha deixado na árvore de um setor.
+    // ⚠️ A visão geral (e a lista de vagas) ocupa a largura INTEIRA, sem a lista lateral: a árvore
+    //    da empresa toda precisa do espaço, e a lista só repetiria os setores que já estão nela.
+    //    A lista lateral continua na árvore de um setor, que é onde ela serve para trocar de setor.
     if(S.area===GERAL || S.area===VAGAS){
       MAIN.innerHTML = '<div class="og" style="padding:20px 4px 40px">'+head+
         '<div class="og-vg">'+(S.area===VAGAS ? vagasHTML() : geralHTML())+'</div></div>';
       ligarComum(); ligarVista();
+      requestAnimationFrame(aplicarZoom);
       return;
     }
 
