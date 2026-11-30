@@ -31,7 +31,7 @@
   var MAIN = null;
   // `eAgrupa` é só do editar: 'setor' (lista corrida) ou 'categoria' (blocos sob Administrativo,
   // Produção…). Com 20 setores a lista corrida fica longa — pedido do Diego, 30/11.
-  var S = { area:GERAL, zoom:1, busca:'', fech:{}, eAgrupa:'setor' };
+  var S = { area:GERAL, zoom:1, busca:'', fech:{}, eAgrupa:'setor', eAjuda:false };
 
   // ⚠️ UMA vez só. Ler a preferência a cada render atropelaria qualquer mudança de estado feita
   //    em memória entre um desenho e outro — e deixa o repintar() dependente do que está gravado.
@@ -40,11 +40,11 @@
     if(prefLida) return; prefLida = true;
     try{ var p=JSON.parse(localStorage.getItem(LS_PREF)||'{}');
       if(p && typeof p==='object'){ S.area=p.area||GERAL; S.zoom=p.zoom||1; S.fech=p.fech||{};
-        S.eAgrupa=p.eAgrupa||'setor'; } }catch(e){}
+        S.eAgrupa=p.eAgrupa||'setor'; S.eAjuda=!!p.eAjuda; } }catch(e){}
   }
   function salvar(){
     try{ localStorage.setItem(LS_PREF, JSON.stringify({area:S.area, zoom:S.zoom, fech:S.fech,
-      eAgrupa:S.eAgrupa})); }catch(e){}
+      eAgrupa:S.eAgrupa, eAjuda:S.eAjuda})); }catch(e){}
   }
 
   // ── leitura do dado ───────────────────────────────────────────────────────────────────────
@@ -438,11 +438,16 @@
       '<div class="oge-barra">'+
         '<input class="og-busca oge-busca" data-busca placeholder="Buscar pessoa ou setor" value="'+escapeAttr(S.busca)+'">'+
         seg +
-        '<button class="oge-novo" data-novaarea>＋ Novo setor</button>'+ desf +
+        '<button class="oge-novo" data-novaarea>＋ Novo setor</button>'+
+        '<button class="oge-aj'+(S.eAjuda?' on':'')+'" data-eajuda title="Como funciona">?</button>'+ desf +
       '</div>'+
-      '<p class="oge-ajuda">Escreva direto nos campos — salva ao sair do campo. <b>Responsável</b> é quem '+
-      'responde pelo setor: se o nome já estiver na equipe, a pessoa sobe e some da lista de baixo. '+
-      '<b>Responde a</b> muda de chefe ou de setor. <b>↑</b> promove alguém da equipe a responsável.</p>'+
+      // ⚠️ A ajuda fica FECHADA atrás do "?", não parada na tela. Mesmo padrão da Contagem
+      //    (25/11): explicação permanente é tutorial, não interface, e o Diego pede tela limpa.
+      //    📌 Só o que NÃO se descobre olhando é que mora aqui.
+      (S.eAjuda ? '<p class="oge-ajuda">Escreva direto nos campos — salva ao sair do campo. '+
+        '<b>Responsável</b> é quem responde pelo setor: se o nome já estiver na equipe, a pessoa '+
+        'sobe e some da lista de baixo. <b>Responde a</b> muda de chefe ou de setor. '+
+        '<b>↑</b> promove alguém da equipe a responsável.</p>' : '')+
       corpo+'</div>';
   }
 
@@ -493,6 +498,8 @@
     q('[data-edel]').forEach(function(b){ b.onclick=function(){ _orgDel(b.getAttribute('data-edel')); }; });
     q('[data-eagrupa]').forEach(function(b){ b.onclick=function(){
       S.eAgrupa=b.getAttribute('data-eagrupa'); salvar(); render(MAIN); }; });
+    var aj=MAIN.querySelector('[data-eajuda]'); if(aj) aj.onclick=function(){
+      S.eAjuda=!S.eAjuda; salvar(); render(MAIN); };
   }
 
   // ── painéis ───────────────────────────────────────────────────────────────────────────────
@@ -655,13 +662,16 @@
     var head = (typeof hubHead==='function') ? hubHead('Organograma', sub, barra)
       : '<h2>Organograma</h2>'+barra;
 
+    // ⚠️ Sem texto solto ao lado do zoom. O piso de legibilidade continua valendo, só não fica
+    //    escrito na tela: quem usa percebe pelo botão que para de encolher. Tela limpa é pedido
+    //    recorrente do Diego — foi o mesmo na Contagem em 25/11.
     var zoomBar = (S.area===GERAL||S.area===VAGAS) ? '' :
       '<div class="og-tools"><span class="og-zoom">'+
         '<button data-zoom="-" title="Diminuir">−</button>'+
         '<button class="og-pct" data-pct disabled>'+Math.round(S.zoom*100)+'%</button>'+
         '<button data-zoom="+" title="Aumentar">+</button>'+
         '<button data-zoom="fit">ajustar</button>'+
-      '</span><span>o desenho nunca encolhe abaixo de '+Math.round(PISO*100)+'% — abaixo disso ele rola</span></div>';
+      '</span></div>';
 
     // ⚠️ DUAS TELAS, não dois estados da mesma. Editar NÃO é a árvore com botões: é um bloco por
     //    setor, com os campos à vista. Misturar as duas foi o erro das rodadas anteriores.
@@ -674,13 +684,10 @@
     MAIN.innerHTML = '<div class="og" style="padding:20px 4px 40px">'+head+
       '<div class="og-corpo">'+
         '<aside class="og-lat">'+latHTML()+'</aside>'+
+        // ⚠️ Sem legenda: ela era REDUNDANTE. O cartão do braço já escreve "braço direito" nele
+        //    mesmo, e o da vaga escreve "Vaga aberta" — a legenda só repetia, ocupando espaço.
         '<div class="og-pal">'+zoomBar+
           '<div class="og-mapa"><div class="og-esc">'+palHTML()+'</div></div>'+
-          '<div class="og-legenda">'+
-            '<span><i class="og-sw" style="border-color:var(--blue-mid)"></i> líder da área</span>'+
-            '<span><i class="og-sw b"></i> braço direito</span>'+
-            '<span><i class="og-sw v"></i> vaga aberta</span>'+
-          '</div>'+
         '</div>'+
       '</div></div>';
     ligarComum(); ligarVista();

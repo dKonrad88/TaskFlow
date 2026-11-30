@@ -422,6 +422,23 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-11-30 (p) — PC da Empresa — **Organograma**: fora os textos fixos das duas telas
+"Tira esses textos, tanto no visualizar como no editar. Lembre, quero uma tela clean." ⚠️ **É a
+terceira vez que o Diego pede isso num projeto** (Contagem, 25/11, duas rodadas). Vale como regra
+da casa: **explicação permanente na tela é tutorial, não interface.**
+- 🧹 **Visualizar:** saiu a **legenda** ("líder da área · braço direito · vaga aberta") e o texto ao
+  lado do zoom ("o desenho nunca encolhe abaixo de 70%…"). 📌 A legenda era **redundante**: o
+  cartão do braço já escreve "braço direito" nele mesmo e o da vaga escreve "Vaga aberta" — ela só
+  repetia. O CSS dela (`.og-legenda`, `.og-sw`) foi apagado junto, não deixado morto.
+- 🧹 **Editar:** o parágrafo de ajuda foi para trás de um **`?`** na barra, fechado por padrão
+  (`S.eAjuda`, gravado). Mesmo padrão da Contagem. 📌 Guardei só o que **não se descobre olhando**:
+  que o campo Responsável promove quem já está na equipe.
+- O piso de zoom continua valendo — só não fica escrito. Quem usa percebe pelo botão que para de
+  encolher.
+- ✅ Conferido em claro: Visualizar com 0 legendas e 0 textos de ajuda, zoom reduzido a
+  "− 100% + ajustar"; Editar abrindo **sem** o parágrafo, o `?` abrindo e fechando, e o estado
+  sobrevivendo. Sem erro no console.
+
 ### ⭐ 2026-11-30 (o) — PC da Empresa — **Organograma**: editar também agrupado por categoria
 Pedido do Diego: manter o editar como está **e também** poder vê-lo por categoria. Com 20 setores
 a lista corrida fica longa demais para achar um.
