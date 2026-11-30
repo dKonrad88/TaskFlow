@@ -17077,9 +17077,29 @@ function _orgAddFilho(id){
 }
 function _orgDel(id){
   if(!_orgData||id===_orgData.id) return;
-  const n=_orgFind(id); const nome=(n?_orgRotulo(n):'')||'este item';
-  const tem=n&&_orgFilhosVisiveis(n).length;
-  confirmModal({title:'Excluir do organograma', message:`Excluir <b>${escapeHTML(nome)}</b>${tem?' e tudo abaixo':''}?`, danger:true, confirmLabel:'Excluir', onConfirm:()=>{ const p=_orgFindParent(id); if(p){ p.filhos=p.filhos.filter(x=>x.id!==id); _orgSave(); _orgRender(); } } });
+  const n=_orgFind(id); if(!n) return;
+  const p=_orgFindParent(id);
+  const nome=_orgRotulo(n)||n.cargo||'este item';
+  // ⚠️ DECISÃO 5 do blueprint (Diego, 30/11): a equipe SOBE um nível em vez de ser apagada junto.
+  //    Antes, um clique errado levava um setor inteiro e não havia desfazer. É o que Lucid e
+  //    companhia fazem, e é o que torna o excluir seguro numa tela que fica no HUB.
+  // ⚠️ `_orgFilhosVisiveis` e não `n.filhos`: num GRUPO os filhos-pessoa são o próprio rótulo da
+  //    caixa e morrem com ela. Subir "Samuel, Luiza, Camila" como três cartões soltos seria
+  //    promover gente que nunca foi função.
+  const sobem=_orgFilhosVisiveis(n);
+  const nomePai=p?(_orgRotulo(p)||p.cargo||'o nível acima'):'o nível acima';
+  const msg = sobem.length
+    ? `Excluir <b>${escapeHTML(nome)}</b>?<br><span style="font-size:12px;color:var(--text3)">${sobem.length===1?'Quem está abaixo passa':'As '+sobem.length+' funções abaixo passam'} a responder a <b>${escapeHTML(nomePai)}</b>.</span>`
+    : `Excluir <b>${escapeHTML(nome)}</b>?`;
+  confirmModal({title:'Excluir do organograma', message:msg, danger:true, confirmLabel:'Excluir', onConfirm:()=>{
+    if(!p) return;
+    if(window.ORG&&ORG.instantaneo) ORG.instantaneo('excluiu '+nome);
+    const i=p.filhos.indexOf(n);
+    if(i>=0) p.filhos.splice(i, 1, ...sobem); else p.filhos=p.filhos.filter(x=>x.id!==id);
+    // a marca de braço diz o papel sob AQUELE líder; mudando de líder, ela cai
+    sobem.forEach(f=>{ f.braco=false; });
+    _orgSave(); _orgRender();
+  } });
 }
 function _orgSetModo(m){ _orgModo=m; _orgEditId=null; renderRH(); }
 function _orgRestaurarExemplo(){ confirmModal({title:'Restaurar exemplo', message:'Substituir o organograma atual pelo exemplo? As alterações serão perdidas.', danger:true, confirmLabel:'Restaurar', onConfirm:()=>{ _orgData=_orgSeed(); _orgSave(); _orgEditId=null; _orgModo='ver'; renderRH(); } }); }

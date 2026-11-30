@@ -422,6 +422,50 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ✅ 2026-11-30 (h) — PC da Empresa — **Organograma FASE 2**: mover, menu e desfazer no ar
+O Diego fechou a decisão 5 ("sim, promove") e a fase 2 foi construída: **criar função, mover função,
+mover pessoa**, com desfazer. Operações em `hub-organograma1.js`; o `_orgDel` do index.html mudou.
+- 🔑 **UM GESTO, UM SIGNIFICADO.** Arrastar move **SEMPRE a função**, com tudo abaixo. Trocar quem
+  ocupa é ação com nome escrito no menu `⋯`, e o menu é **dividido em "função" e "pessoa" com os
+  títulos escritos**. ⚠️ Quem for mexer: **não ceda à tentação de deixar arrastar "a pessoa"
+  também** — é exatamente aí que o usuário perde a noção do que moveu.
+- Três destinos de arrasto, cada um com aviso visual antes de largar: **área da lista** (muda de
+  setor — o alvo está sempre na tela, mesmo sendo a 17ª) · **em cima de um cartão** (passa a
+  responder a ele) · **na borda** de um cartão (só reordena entre irmãos, barra azul).
+- ⭐ **Desfazer por instantâneo**, não por operação inversa: guardo a árvore inteira em JSON antes
+  de cada mudança. Com ~100 nós o custo é nada e **não existe inverso que eu possa errar**.
+  📌 Ao restaurar eu troco o CONTEÚDO do objeto raiz em vez de reatribuir `_orgData` — ele é um
+  `let` do index.html e não quis depender de como o binding é compartilhado entre scripts.
+- ⚠️ **Desfazer não é enfeite aqui:** dado compartilhado + tela no HUB = um arrastar sem querer
+  reorganiza a empresa para todo mundo. É o que torna o arrastar utilizável.
+- ✅ **Excluir promove** (decisão 5): a equipe sobe um nível. O aviso diz para onde **antes do
+  clique**, no item do menu *e* no modal. ⚠️ Usa `_orgFilhosVisiveis`, não `n.filhos`: num GRUPO os
+  filhos-pessoa são o rótulo da caixa e morrem com ela — subir "Samuel, Luiza, Camila" como três
+  cartões soltos seria promover gente que nunca foi função.
+- 📌 **A marca de braço cai quando o nó muda de pai** (no mover e no promover da exclusão): ela diz
+  o papel sob AQUELE líder, não uma propriedade da pessoa. Marcar um segundo braço **passa a marca**
+  do primeiro, sem erro (decisão 12).
+- **Mover a pessoa** deixa a função no lugar e **aberta** (`vagaDesde` = hoje), com a equipe ainda
+  pendurada nela — quem assumir herda o time. Se a função não tem cargo, não há o que deixar para
+  trás e o nó vai junto.
+- **＋ Nova área** no pé da lista, fora da parte que rola; já abre o formulário.
+- Ciclo bloqueado: soltar um nó dentro do próprio ramo não acende alvo, não chama `preventDefault`
+  e a lista de destinos do menu nem oferece o ramo.
+- 🐞 **Dois ajustes durante o teste:** (1) eu escondia "marcar braço direito" nos filhos diretos da
+  raiz — isso impediria o Diego de ter braço direito, e é restrição que eu não devia inventar;
+  (2) a seção "pessoa" do menu usava `var(--success)`, que no app é `#3B6D11`, um oliva que **some
+  no tema escuro** — agora tem cor própria nos dois temas.
+- ✅ Conferido no navegador, claro e escuro: menu com as duas seções · marcar/desmarcar braço ·
+  deixar vaga (contador do topo acompanha, equipe continua na função) · mover função e mover pessoa
+  pelo menu · **arrastar de verdade, com eventos de arrasto disparados**: para a lista lateral, em
+  cima de cartão e na borda · ciclo bloqueado · excluir promovendo (e o desfazer trazendo de volta)
+  · nova área · **Visualizar sem nenhum resquício de edição** (0 arrastáveis, 0 menus, 0 ações).
+  Sem erro no console.
+- ⏳ **Falta decidir:** **quem pode editar**, agora que a tela está no HUB. Hoje continua como
+  sempre foi — qualquer um que abre. O lugar de pôr o portão é o botão `data-modo="editar"` do
+  `render()`, um `if` só. ⏳ Fase 3 (ligar no `people[]`) e a limpeza do caminho antigo
+  (`_orgChartHTML`/`_orgNodeHTML`/`_orgFit` + o `<style>` do `renderRH`) continuam abertas.
+
 ### ✅ 2026-11-30 (g) — PC da Empresa — **Organograma FASE 1**: lista lateral + árvore clássica no ar
 Tela nova em `hub-assets/hub-organograma1.js` + `.css` (namespace **ORG**, prefixo `.og-`), ligada
 pelo `renderRH()`. O ajuste automático que escalava para 0,48 e deixava o nome em 6px **saiu**.

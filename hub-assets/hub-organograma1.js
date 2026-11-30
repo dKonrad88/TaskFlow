@@ -98,8 +98,10 @@
     var r = raiz(), ehRaiz = r && n.id===r.id;
     return '<div class="og-acoes">'+
       '<button onclick="_orgEditar(\''+n.id+'\')" title="Editar"><i class="ti ti-pencil"></i></button>'+
-      '<button onclick="_orgAddFilho(\''+n.id+'\')" title="Adicionar abaixo"><i class="ti ti-plus"></i></button>'+
-      (ehRaiz?'':'<button onclick="_orgDel(\''+n.id+'\')" title="Excluir"><i class="ti ti-trash"></i></button>')+
+      '<button onclick="_orgAddFilho(\''+n.id+'\')" title="Adicionar função abaixo"><i class="ti ti-plus"></i></button>'+
+      // a lixeira saiu daqui e foi para dentro do menu: lá ela diz, ANTES do clique, para onde vai
+      // a equipe. Excluir em cascata sem aviso era o que tornava esta tela perigosa.
+      (ehRaiz?'':'<button data-menu="'+n.id+'" title="Mais ações"><i class="ti ti-dots"></i></button>')+
       '</div>';
   }
 
@@ -125,7 +127,8 @@
     var titulo = vaga ? 'Vaga aberta' : (rotulo(n) || '—');
     var sub = n.cargo ? '<div class="og-cargo">'+escapeHTML(n.cargo)+'</div>' : '';
     var desde = (vaga && n.vagaDesde) ? '<span class="og-desde">desde '+escapeHTML(n.vagaDesde)+'</span>' : '';
-    return '<div class="'+c.join(' ')+'" data-no="'+n.id+'">'+acoesHTML(n)+
+    var arr = (_orgModo==='editar' && !ehRaiz(n)) ? ' draggable="true"' : '';
+    return '<div class="'+c.join(' ')+'" data-no="'+n.id+'"'+arr+'>'+acoesHTML(n)+
       '<div class="og-nome">'+escapeHTML(titulo)+'</div>'+sub+desde+'</div>';
   }
 
@@ -135,7 +138,7 @@
     var b = bracoDe(n);
     if(!b) return noHTML(n, cls);
     return '<span class="og-dupla">'+noHTML(n, cls)+'<span class="og-lig"></span>'+
-      '<span class="og-no braco'+(ehVaga(b)?' vaga':'')+'" data-no="'+b.id+'">'+acoesHTML(b)+
+      '<span class="og-no braco'+(ehVaga(b)?' vaga':'')+'" data-no="'+b.id+'"'+(_orgModo==='editar'?' draggable="true"':'')+'>'+acoesHTML(b)+
         '<span class="og-tagbr">braço direito</span>'+
         '<div class="og-nome">'+escapeHTML(ehVaga(b)?'Vaga aberta':(rotulo(b)||'—'))+'</div>'+
         (b.cargo?'<div class="og-cargo">'+escapeHTML(b.cargo)+'</div>':'')+
@@ -152,6 +155,251 @@
     var dentro = (fs.length && !fechado)
       ? '<ul>'+fs.map(function(f){ return ramoHTML(f); }).join('')+'</ul>' : '';
     return '<li>'+duplaHTML(n, cls)+botao+dentro+'</li>';
+  }
+
+  // ══ OPERAÇÕES — fase 2 ═════════════════════════════════════════════════════════════════
+  // ⚠️ UM GESTO, UM SIGNIFICADO. Arrastar move SEMPRE a função, com tudo abaixo. Trocar quem a
+  //    ocupa é ação com nome escrito no menu, e o menu é dividido em "função" e "pessoa" com a
+  //    divisão visível. É a confusão que esta tela existe para evitar — não ceda à tentação de
+  //    deixar arrastar "a pessoa" também: é aí que se perde a noção do que foi movido.
+  function acha(id){ return (typeof _orgFind==='function') ? _orgFind(id) : null; }
+  function pai(id){ return (typeof _orgFindParent==='function') ? _orgFindParent(id) : null; }
+  function ehRaiz(n){ var r=raiz(); return !!(r && n && n.id===r.id); }
+  function hojeBR(){ var d=new Date(); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
+
+  // ── desfazer por instantâneo ──────────────────────────────────────────────────────────────
+  // ⚠️ Guardo a árvore inteira em JSON antes de cada operação, em vez de escrever o inverso de
+  //    cada uma. Com ~100 nós o custo é irrelevante e não existe operação cujo inverso eu possa
+  //    errar. Desfazer aqui não é enfeite: o dado é compartilhado e a tela fica no HUB — um
+  //    arrastar sem querer reorganiza a empresa para todo mundo.
+  var ultimo = null;   // {json, rotulo}
+  function instantaneo(rot){ var r=raiz(); if(r) ultimo={json:JSON.stringify(r), rotulo:rot||'a última mudança'}; }
+  function desfazer(){
+    if(!ultimo) return;
+    var novo=JSON.parse(ultimo.json), r=raiz(); if(!r) return;
+    // substituo o CONTEÚDO da raiz em vez de reatribuir `_orgData`: ela é um `let` do index.html,
+    // e mexer no objeto evita depender de como o binding é compartilhado entre scripts
+    Object.keys(r).forEach(function(k){ delete r[k]; });
+    Object.keys(novo).forEach(function(k){ r[k]=novo[k]; });
+    ultimo=null; _orgSave(); render(MAIN);
+  }
+
+  // ── mover ─────────────────────────────────────────────────────────────────────────────────
+  function dentroDe(idRamo, idAlvo){
+    var n=acha(idRamo); if(!n) return false;
+    var achou=false;
+    (function w(x){ if(x.id===idAlvo) achou=true; (x.filhos||[]).forEach(w); })(n);
+    return achou;
+  }
+  // destino: novo pai. antesDe: id de um irmão, para inserir ANTES dele (reordenar). Sem ele, vai
+  // para o fim. Devolve false quando o movimento é impossível, para a tela não fingir que deu.
+  function mover(id, destinoId, antesDeId){
+    if(!id || !destinoId || id===destinoId) return false;
+    // ⚠️ soltar um nó dentro do próprio ramo faria a árvore se morder
+    if(dentroDe(id, destinoId)) return false;
+    var n=acha(id), p=pai(id), d=acha(destinoId);
+    if(!n || !p || !d || ehRaiz(n)) return false;
+    instantaneo('moveu '+(rotulo(n)||n.cargo||'a função'));
+    p.filhos = p.filhos.filter(function(f){ return f.id!==id; });
+    if(!d.filhos) d.filhos=[];
+    // ⚠️ ao mudar de pai, a marca de braço não vai junto: ela diz o papel sob AQUELE líder
+    if(p!==d) n.braco=false;
+    var i = antesDeId ? d.filhos.map(function(f){return f.id;}).indexOf(antesDeId) : -1;
+    if(i>=0) d.filhos.splice(i,0,n); else d.filhos.push(n);
+    _orgSave(); return true;
+  }
+
+  // ── braço direito ─────────────────────────────────────────────────────────────────────────
+  function marcarBraco(id){
+    var n=acha(id), p=pai(id); if(!n||!p) return;
+    var vai = !n.braco;
+    instantaneo(vai ? ('marcou '+(rotulo(n)||'a função')+' como braço direito')
+                    : ('tirou a marca de braço de '+(rotulo(n)||'a função')));
+    // ⚠️ um por líder (decisão 12): marcar um segundo PASSA a marca do primeiro, sem erro nem
+    //    aviso. Assim não existe estado inválido para a tela ter de tratar.
+    (p.filhos||[]).forEach(function(f){ f.braco=false; });
+    n.braco = vai;
+    _orgSave();
+  }
+
+  // ── pessoa ────────────────────────────────────────────────────────────────────────────────
+  function deixarVaga(id){
+    var n=acha(id); if(!n||!n.nome) return;
+    instantaneo(n.nome+' saiu de '+(n.cargo||'uma função'));
+    n.nome=''; n.pessoaId=null; n.vagaDesde=hojeBR();
+    _orgSave();
+  }
+  // A pessoa muda de área e a FUNÇÃO fica onde está, aberta. A equipe dela continua pendurada na
+  // função — quem assumir herda o time. ⚠️ Se a função não tem nome (nó só com pessoa), não há o
+  // que deixar para trás: o nó vai embora junto.
+  function moverPessoa(id, areaId){
+    var n=acha(id), a=acha(areaId); if(!n||!a||!n.nome||n.id===a.id) return false;
+    instantaneo('mudou '+n.nome+' de área');
+    if(!a.filhos) a.filhos=[];
+    a.filhos.push({ id:_orgNewId(), nome:n.nome, cargo:n.cargo||'', tipo:'pessoa',
+                    braco:false, pessoaId:n.pessoaId||null, vagaDesde:null, filhos:[] });
+    if(n.cargo){ n.nome=''; n.pessoaId=null; n.vagaDesde=hojeBR(); }
+    else { var p=pai(id); if(p) p.filhos=p.filhos.filter(function(f){ return f.id!==id; }); }
+    _orgSave(); return true;
+  }
+
+  function novaArea(){
+    var r=raiz(); if(!r) return null;
+    instantaneo('criou uma área');
+    if(!r.filhos) r.filhos=[];
+    var n={ id:_orgNewId(), nome:'', cargo:'', tipo:'pessoa', braco:false,
+            pessoaId:null, vagaDesde:null, filhos:[] };
+    r.filhos.push(n); _orgSave(); return n.id;
+  }
+
+  // ── menu do cartão ────────────────────────────────────────────────────────────────────────
+  // ⚠️ Os títulos "função" e "pessoa" ficam ESCRITOS no menu de propósito. É a distinção que o
+  //    resto da tela depende e que ninguém adivinha sozinho.
+  var menuAberto = null;   // {id, modo:'acoes'|'areaFuncao'|'areaPessoa'}
+
+  function menuHTML(){
+    if(!menuAberto) return '';
+    var n=acha(menuAberto.id); if(!n) return '';
+    var p=pai(n.id);
+    if(menuAberto.modo!=='acoes'){
+      var quem = menuAberto.modo==='areaPessoa' ? (n.nome||'a pessoa') : (rotulo(n)||n.cargo||'a função');
+      return '<div class="og-mt">mover '+escapeHTML(quem)+' para</div>'+
+        areas().filter(function(a){ return a.id!==n.id && !dentroDe(n.id,a.id); })
+          .sort(function(x,y){ return (x.cargo||'').localeCompare(y.cargo||'','pt-BR'); })
+          .map(function(a){ return '<button data-mdest="'+a.id+'">'+escapeHTML(a.cargo||rotulo(a)||'—')+'</button>'; }).join('')+
+        '<hr><button data-mi="voltar">← voltar</button>';
+    }
+    var h='<div class="og-mt">função</div>'+
+      '<button data-mi="editar">Renomear a função</button>'+
+      '<button data-mi="add">Adicionar função abaixo</button>';
+    // vale em qualquer nível, inclusive para os filhos diretos da raiz: o Diego também é líder e
+    // também pode ter um braço direito. Limitar isso seria regra inventada por mim.
+    if(p) h+='<button data-mi="braco" class="hi">'+(n.braco?'Desmarcar braço direito':'◆ Marcar como braço direito')+'</button>';
+    if(p && !ehRaiz(n)) h+='<button data-mi="moverfuncao">Mover a função para outra área…</button>';
+    if(n.tipo==='pessoa'){
+      h+='<div class="og-mt">pessoa</div>'+
+         '<button data-mi="editar" class="gr">'+(n.nome?'Trocar quem ocupa…':'Preencher a vaga…')+'</button>';
+      if(n.nome){
+        h+='<button data-mi="moverpessoa" class="gr">Mover a pessoa, deixar a função aberta…</button>'+
+           '<button data-mi="vaga">Deixar a função vaga</button>';
+      }
+    }
+    var sobem = filhos(n).length;
+    h+='<hr><button data-mi="excluir" class="dg">Excluir a função'+
+       (sobem ? ' · a equipe sobe para '+escapeHTML(rotulo(p)||p&&p.cargo||'o nível acima') : '')+'</button>';
+    return h;
+  }
+
+  function fecharMenu(){ menuAberto=null; var e=MAIN&&MAIN.querySelector('.og-menu'); if(e) e.remove(); }
+
+  function abrirMenu(id, btn){
+    menuAberto={id:id, modo:'acoes'};
+    pintarMenu(btn);
+  }
+  function pintarMenu(btn){
+    var e=MAIN.querySelector('.og-menu');
+    if(!e){ e=document.createElement('div'); e.className='og-menu'; MAIN.appendChild(e); }
+    e.innerHTML=menuHTML();
+    if(btn){
+      var r=btn.getBoundingClientRect();
+      e.style.top=(r.bottom+6)+'px';
+      e.style.left=Math.max(8, Math.min(r.left-40, window.innerWidth-e.offsetWidth-12))+'px';
+    }
+    e._btn=btn;
+    e.querySelectorAll('[data-mi],[data-mdest]').forEach(function(b){
+      b.onclick=function(ev){ ev.stopPropagation(); acaoMenu(b); };
+    });
+  }
+
+  function acaoMenu(b){
+    var id = menuAberto && menuAberto.id; if(!id) return;
+    var n = acha(id); if(!n) return;
+    var dest = b.getAttribute('data-mdest');
+    if(dest){
+      if(menuAberto.modo==='areaPessoa') moverPessoa(id, dest); else mover(id, dest);
+      fecharMenu(); render(MAIN); return;
+    }
+    var a = b.getAttribute('data-mi');
+    if(a==='voltar'){ menuAberto.modo='acoes'; pintarMenu(MAIN.querySelector('.og-menu')._btn); return; }
+    if(a==='moverfuncao'){ menuAberto.modo='areaFuncao'; pintarMenu(MAIN.querySelector('.og-menu')._btn); return; }
+    if(a==='moverpessoa'){ menuAberto.modo='areaPessoa'; pintarMenu(MAIN.querySelector('.og-menu')._btn); return; }
+    fecharMenu();
+    if(a==='editar'){ _orgEditar(id); return; }
+    if(a==='add'){ _orgAddFilho(id); return; }
+    if(a==='braco'){ marcarBraco(id); render(MAIN); return; }
+    if(a==='vaga'){ deixarVaga(id); render(MAIN); return; }
+    if(a==='excluir'){ _orgDel(id); return; }
+  }
+
+  // ── arrastar e soltar ─────────────────────────────────────────────────────────────────────
+  // Três destinos, e o desenho avisa qual antes de largar:
+  //   · área da lista lateral → muda de setor (o alvo está SEMPRE na tela, mesmo sendo a 17ª)
+  //   · em cima de um cartão  → passa a responder a ele
+  //   · na borda de um cartão → só reordena entre irmãos
+  var arrastando = null;
+  function limparAlvos(){
+    MAIN.querySelectorAll('.og-alvo,.og-antes,.og-depois,.og-it-alvo').forEach(function(e){
+      e.classList.remove('og-alvo','og-antes','og-depois','og-it-alvo');
+    });
+  }
+  function ondeSolta(card, ev){
+    var r=card.getBoundingClientRect(), x=ev.clientX-r.left, borda=Math.min(22, r.width*0.28);
+    if(x<borda) return 'antes';
+    if(x>r.width-borda) return 'depois';
+    return 'dentro';
+  }
+  function ligarArrastar(){
+    if(_orgModo!=='editar') return;
+    MAIN.querySelectorAll('.og-no[draggable="true"]').forEach(function(card){
+      card.addEventListener('dragstart', function(ev){
+        arrastando=card.getAttribute('data-no');
+        try{ ev.dataTransfer.setData('text/plain', arrastando); ev.dataTransfer.effectAllowed='move'; }catch(e){}
+        card.classList.add('og-arrastando');
+      });
+      card.addEventListener('dragend', function(){ card.classList.remove('og-arrastando'); arrastando=null; limparAlvos(); });
+      card.addEventListener('dragover', function(ev){
+        if(!arrastando) return;
+        var alvo=card.getAttribute('data-no');
+        if(alvo===arrastando || dentroDe(arrastando, alvo)) return;   // ciclo: nem mostra alvo
+        ev.preventDefault(); limparAlvos();
+        var onde=ondeSolta(card, ev);
+        card.classList.add(onde==='dentro'?'og-alvo':(onde==='antes'?'og-antes':'og-depois'));
+      });
+      card.addEventListener('dragleave', function(){ card.classList.remove('og-alvo','og-antes','og-depois'); });
+      card.addEventListener('drop', function(ev){
+        if(!arrastando) return;
+        ev.preventDefault(); ev.stopPropagation();
+        var alvo=card.getAttribute('data-no'), onde=ondeSolta(card, ev), ok=false;
+        if(onde==='dentro'){ ok=mover(arrastando, alvo); }
+        else{
+          var p=pai(alvo);
+          if(p){
+            var irmaos=p.filhos.map(function(f){return f.id;});
+            var i=irmaos.indexOf(alvo);
+            var antes = onde==='antes' ? alvo : (irmaos[i+1]||null);
+            ok=mover(arrastando, p.id, antes);
+          }
+        }
+        arrastando=null; limparAlvos();
+        if(ok) render(MAIN);
+      });
+    });
+    // a lista lateral como destino: é o que faz o arrastar funcionar de verdade nesta tela
+    MAIN.querySelectorAll('.og-it[data-area]').forEach(function(it){
+      var aid=it.getAttribute('data-area'); if(!aid) return;
+      it.addEventListener('dragover', function(ev){
+        if(!arrastando || aid===arrastando || dentroDe(arrastando, aid)) return;
+        ev.preventDefault(); limparAlvos(); it.classList.add('og-it-alvo');
+      });
+      it.addEventListener('dragleave', function(){ it.classList.remove('og-it-alvo'); });
+      it.addEventListener('drop', function(ev){
+        if(!arrastando) return;
+        ev.preventDefault();
+        var ok=mover(arrastando, aid);
+        arrastando=null; limparAlvos();
+        if(ok) render(MAIN);
+      });
+    });
   }
 
   // ── painéis ───────────────────────────────────────────────────────────────────────────────
@@ -233,6 +481,8 @@
       if(!vis.length && !pes.length) h += '<div class="og-nada">Nada com esse nome.</div>';
     }
     h += '</div>';
+    // fora da área que rola, para continuar à vista por mais longa que fique a lista
+    if(_orgModo==='editar') h += '<button class="og-nova" data-novaarea>＋ Nova área</button>';
     return h;
   }
 
@@ -292,10 +542,20 @@
         '<button data-zoom="fit">ajustar</button>'+
       '</span><span>o desenho nunca encolhe abaixo de '+Math.round(PISO*100)+'% — abaixo disso ele rola</span></div>';
 
-    MAIN.innerHTML = '<div class="og" style="padding:20px 4px 40px">'+head+
+    // ⚠️ A barra de desfazer só existe quando há o que desfazer, e some assim que se desfaz.
+    //    Ela é o que torna o arrastar utilizável: sem rede, ninguém arrasta uma empresa inteira.
+    var desf = (_orgModo==='editar' && ultimo)
+      ? '<div class="og-desfazer"><button data-desfazer>↶ Desfazer</button>'+
+        '<span>'+escapeHTML(ultimo.rotulo)+'</span></div>' : '';
+    var ajuda = (_orgModo==='editar')
+      ? '<div class="og-dica">Arraste um cartão para mover a <b>função</b> com tudo abaixo · '+
+        'solte numa <b>área da lista</b> para mudar de setor · na <b>borda</b> de um cartão, só reordena · '+
+        '<b>⋯</b> para trocar a pessoa</div>' : '';
+
+    MAIN.innerHTML = '<div class="og" style="padding:20px 4px 40px">'+head+ajuda+
       '<div class="og-corpo">'+
         '<aside class="og-lat">'+latHTML()+'</aside>'+
-        '<div class="og-pal">'+zoomBar+
+        '<div class="og-pal">'+desf+zoomBar+
           '<div class="og-mapa"><div class="og-esc">'+palHTML()+'</div></div>'+
           '<div class="og-legenda">'+
             '<span><i class="og-sw" style="border-color:var(--blue-mid)"></i> líder da área</span>'+
@@ -335,17 +595,36 @@
       if(typeof _orgSetModo==='function') _orgSetModo(b.getAttribute('data-modo')); }; });
     var fb=MAIN.querySelector('[data-foco]'); if(fb) fb.onclick=function(){
       document.body.classList.toggle('og-focus'); render(MAIN); };
+
+    // ── fase 2 ──
+    var na=MAIN.querySelector('[data-novaarea]'); if(na) na.onclick=function(){
+      var id=novaArea(); S.area=id; salvar(); render(MAIN);
+      if(id && typeof _orgEditar==='function') _orgEditar(id);   // já abre pronta para digitar
+    };
+    var db=MAIN.querySelector('[data-desfazer]'); if(db) db.onclick=function(){ desfazer(); };
+    q('[data-menu]').forEach(function(b){ b.onclick=function(ev){
+      ev.stopPropagation();
+      if(menuAberto && menuAberto.id===b.getAttribute('data-menu')){ fecharMenu(); return; }
+      abrirMenu(b.getAttribute('data-menu'), b);
+    }; });
+    ligarArrastar();
   }
 
   if(!window._ogBound){
     window._ogBound=true;
     window.addEventListener('resize', function(){ if(MAIN&&MAIN.querySelector('.og')) aplicarZoom(); });
     document.addEventListener('keydown', function(e){
-      if(e.key==='Escape' && document.body.classList.contains('og-focus')){
+      if(e.key!=='Escape') return;
+      if(menuAberto){ fecharMenu(); return; }
+      if(document.body.classList.contains('og-focus')){
         document.body.classList.remove('og-focus'); if(MAIN&&MAIN.querySelector('.og')) render(MAIN);
       }
     });
+    document.addEventListener('click', function(){ if(menuAberto) fecharMenu(); });
   }
 
-  window.ORG = { render:render, repintar:repintar, _estado:function(){ return S; } };
+  // `instantaneo` sai para fora porque o `_orgDel` vive no index.html e precisa gravar o ponto de
+  // retorno antes de excluir — senão o desfazer não cobriria justamente a operação mais perigosa.
+  window.ORG = { render:render, repintar:repintar, instantaneo:instantaneo,
+                 _estado:function(){ return S; } };
 })();
