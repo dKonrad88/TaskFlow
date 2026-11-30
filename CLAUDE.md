@@ -422,6 +422,65 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-11-30 (y) — PC da Empresa — **Organograma**: Visão geral redesenhada + folha por baixo de tudo
+"Essa tela tbm, podemos deixar ela mais moderna, melhor. Acho ela feia" (a Visão geral) + "pode
+deixar o item ali, mas tira a caixa de fundo" (o "● 1 vaga aberta" do cabeçalho).
+- **O que era:** cartão KLAIN com um toco de linha pendurado + pílulas azuis centradas, todas
+  iguais, em linhas de comprimento diferente, ao lado de uma lista lateral que repetia os mesmos
+  setores um por um.
+- ⭐ **O que é agora** (`geralHTML`/`vagasHTML` em `hub-organograma1.js`, bloco "VISÃO GERAL"):
+  - **Topo** com a empresa (azul) e a direção (verde, com quantos setores e pessoas cada um tem).
+  - **Faixa por categoria** (ou por direção, conforme o ⚙) com título à esquerda e um fio.
+  - **Grade alinhada de cartões de setor**: nome, total, responsável com avatar, **braço direito
+    em roxo**, pilha da equipe e "N vagas" em âmbar. Avatar usa a foto do cadastro quando o nó
+    tem `pessoaId` (`_personPhotos`), senão iniciais. 📌 **A cor do avatar diz o PAPEL, não a
+    pessoa** — 60 bolinhas coloridas viram confete.
+  - **Setor com setores dentro vira uma MOLDURA** que os contém (é como o "Gerente de produção"
+    aparece com o que é dele). Se o subsetor for de OUTRA categoria, ele sai na faixa dele com o
+    nome de quem está acima escrito em cima.
+  - **Sem a lista lateral na visão geral** — ela continua na árvore de um setor. A busca foi para
+    o topo e **filtra os cartões**; buscando uma pessoa, o cartão mostra onde ela está.
+  - A lista de **vagas** usa os mesmos cartões, com um "← Visão geral" para sair.
+  - 📌 A ordem dos cartões é a da ÁRVORE (a que o Diego arruma arrastando no editar), não
+    alfabética nem por tamanho.
+- 🐞 **"Produção · 93 pessoas" numa empresa de 64.** Desde que setor passou a caber dentro de
+  setor (v5), tudo que somava "por setor" contava a mesma gente no setor dela E em cada setor
+  acima. O mesmo defeito **repetia a vaga na lista de vagas e a pessoa no resultado da busca**.
+  ⭐ Regra nova, com função: **para SOMAR ou LISTAR por setor, `proprios(a)`** (não desce em
+  subsetor — cada pessoa está em exatamente um setor); **para dizer quanta gente um responsável
+  tem abaixo, `contaPessoas()`**. `contaFaixa()` soma uma categoria; `listaVagas()` e
+  `buscarPessoas()` passaram a usar `proprios()`.
+- 🚨 **ACHADO que vale para o app inteiro: o fundo da página NÃO é `--bg`.** Por cima dele vai o
+  "véu" da Aparência (`hub-tema.js`), e o **padrão de fábrica é verde-água** (#448887 a 90%).
+  O conector da árvore (#7a8496), que eu tinha medido "≥3,4 em 8 temas" contra `--bg`, dá
+  **1,07 contra o véu padrão — invisível para todo mundo que nunca mexeu na aparência.** O Diego
+  não via porque o véu dele é cinza. É a quarta vez do mesmo erro de cor nesta tela, agora por
+  outro caminho: medi contra a variável, não contra o que está de fato atrás.
+  ⭐ **Conserto:** a visão geral E a árvore (`.og-pal`) ficam sobre uma **FOLHA** de cor conhecida
+  (`--og-sup`), e é contra ela que tudo se mede. 📌 **Não tire a folha "para ficar mais leve".**
+  📌 **Regra para qualquer tela nova:** não desenhe linha nem texto fino direto na página.
+  ⚠️ **EM ABERTO, e não é só daqui:** o subtítulo do `hubHead()` (cinza `--text3`) e o "vagas
+  abertas" em âmbar ficam direto sobre o véu — fracos no verde-água em TODAS as telas do HUB.
+- 🎨 Variáveis novas em `.og`: `--og-sup` (folha), `--og-cel` (cartão), `--og-fio` (contorno),
+  `--og-mudo` (texto apagado PRÓPRIO — o `--text3` do app é semitransparente e caía para 2,3),
+  `--og-vaga-t` (âmbar de TEXTO: #b45309 no claro; o #d97706 dava 2,8 em letra de 11px),
+  `--og-verde`, `--og-roxo`. ✅ Medido em 9 temas (light, klain, minimal, barbie, **coral — o
+  padrão**, dark, matrix, tokyonight, dracula): conector×folha ≥ 3,24 · texto apagado ≥ 3,56 ·
+  âmbar de texto ≥ 4,36 · roxo ≥ 5,6 · verde ≥ 4,79.
+- 🧹 A caixa do "● N vagas abertas" era o `<button>` com a aparência padrão do navegador: zerei
+  fundo, borda e padding. Continua clicável.
+- 🧹 `norm()` agora usa `̀-ͯ` com escape em vez do caractere combinante colado no
+  arquivo. ⚠️ Descobri do jeito ruim: um `perl -pi` comeu o `\u` e a faixa virou `[0300-036f]` —
+  a busca pararia de achar "Rogério" digitando "rogerio", **sem erro nenhum**. Peguei antes de
+  publicar e conferi no navegador.
+- 🧹 "áreas" virou **"setores"** no cabeçalho e na lista lateral: o editar e o Diego sempre
+  disseram setor. Saíram as classes mortas `.og-geral`, `.og-ga*`, `.og-cat*` e `.og-vlin`.
+- ✅ Conferido no navegador com um cenário montado para isso (categorias, "Gerente de produção"
+  vago com 5 setores dentro, braço direito, vaga numa equipe, um setor no Mauro): faixas somam
+  8+45+5+2 = 60 = 63 − Diego − Mauro − 1 direto · por direção · vagas · busca sem acento ·
+  clique no cartão abre a árvore · editar intacto · 700px (2 colunas) e 1500px (5) sem rolagem
+  horizontal · claro e escuro · sem erro no console. Dado de teste apagado no fim.
+
 ### 2026-11-30 (x) — PC da Empresa — **Organograma**: respiro no índice e realce da linha editada
 "Tá parecendo uma tripa corrida, pesado de olhar, falta respiro" + "falta uma cor na linha, para
 saber de qual nome estamos querendo editar".
