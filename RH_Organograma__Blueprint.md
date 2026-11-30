@@ -1,0 +1,158 @@
+# Organograma — Blueprint
+
+> **RH › Organograma** · 30/11/2026 · escrito antes dos mockups, de propósito.
+> O que existe, o que está errado, o que vamos fazer, em qual ordem e como.
+> **As decisões da seção 4 precisam da sua resposta antes de eu desenhar qualquer tela.**
+
+---
+
+## 1. Onde estamos hoje — medido, não estimado
+
+Abri a tela e li o estado real, não o código só.
+
+| | |
+|---|---|
+| Nós na árvore | **31** |
+| Níveis | **3** (raiz → área → equipe → sub-equipe) |
+| Filhos diretos da raiz | **19** |
+| Largura natural do desenho | **2369 px** |
+| Largura disponível | **1145 px** (tela de 1440) |
+| Escala que o `_orgFit` aplica | **0,48** |
+| Tamanho do nome na tela | **6 px** (o CSS pede 12,5) |
+| Altura natural | **291 px**, com ~400 px de área vazia embaixo |
+
+**Como funciona hoje**
+
+- Dado em `taskflow_org`, uma árvore `{id, nome, cargo, filhos[]}` — **texto livre**, semeada por `_orgSeed()`.
+- Dois modos: **Visualizar** (com `_orgFit`, que escala para caber na largura) e **Editar** (escala 1, tamanho real, com rolagem lateral).
+- No Editar, o cartão mostra no hover: ✏️ editar · ➕ adicionar abaixo · 🗑️ excluir.
+- Tem **Tela cheia** (`body.org-focus`) e **Restaurar exemplo**.
+- **Não existe mover.** Nenhuma função reparenteia um nó.
+- `_orgDel` exclui o nó **e tudo que está abaixo dele** ("Excluir Fulano e tudo abaixo?").
+
+---
+
+## 2. Os três problemas, que são diferentes entre si
+
+Vale separar, porque cada um se resolve numa fase distinta e misturá-los é o que faz redesenho virar reforma.
+
+**(a) Legibilidade — o ajuste automático mata a fonte.**
+O `_orgFit` resolve "não ter rolagem lateral" sacrificando o texto. Com 19 irmãos lado a lado, a conta dá 48% e o nome vira 6 px. O desenho encolhe na horizontal **e não usa nada da vertical**: sobram 400 px de tela vazia embaixo. A raiz do problema não é o zoom, é o **layout em uma linha só**.
+
+**(b) Estrutura do dado — "equipe" é uma frase, não pessoas.**
+`{nome: "Marciel, Hitalo, Claudiomiro, Lisani, Matheus, Sabrina (limpeza)"}` é **uma** caixa. Não dá para contar gente, mover uma pessoa, filtrar, nem ligar com nada do app. O código até detecta isso por heurística (`!cargo && /,/.test(nome)` vira a classe `.equipe`) — é um remendo que admite o problema.
+
+**(c) Falta mover.**
+Era o seu pedido: *entrou gente nova, preciso organizar*. Hoje o caminho é **apagar e recriar** no pai certo — e, se o nó tinha filhos, eles vão junto para o lixo.
+
+---
+
+## 3. O nó da questão: existem duas fontes de verdade
+
+Isto é o que precisa ser decidido antes de desenhar, porque muda tudo.
+
+**O app já tem gente de verdade.** Existe `people[]` — cada pessoa com `id`, `name`, `setor`, `macroSetor`, `archived` — e existe `setoresGestao`, um mapa `{"Administrativo|Custos": {gestores:[…], diretores:[…]}}`. Em cima disso rodam `getSetoresGerenciados()`, `getEquipeGerenciada()` e a aba **Equipe** inteira.
+
+**O organograma é uma segunda estrutura, paralela, de texto.** As mesmas pessoas, escritas de novo, sem ligação nenhuma.
+
+Três consequências concretas:
+
+1. **Elas vão divergir.** Alguém entra, sai ou muda de setor no cadastro do app e o organograma não sabe. Ninguém vai lembrar de atualizar os dois.
+2. **A hierarquia dos dois é de tipos diferentes.** O app é *pessoa → setor → gestores do setor*. O organograma é *pessoa → pessoa*. Não é a mesma pergunta: "quem é o gestor do setor de Custos" e "quem se reporta a quem" podem ter respostas distintas, e hoje ninguém sabe qual vale.
+3. ⚠️ **`LS_ORG` não está na lista de dados compartilhados do guia de migração pro backend** (o comentário "GUILHERME — GUIA DE MIGRAÇÃO", por volta da linha 4661). A lista (A) tem `LS_PEOPLE`, `LS_SETORES_GESTAO` e mais vinte chaves; `taskflow_org` não está em nenhuma das duas listas. Do jeito que está escrito, o organograma **fica de fora da migração** — e ele é dado da empresa, não preferência de usuário. Isso entra no blueprint independentemente do resto.
+
+---
+
+## 4. Decisões — preciso das suas respostas
+
+Minha recomendação em **negrito**. Responda só os números que quiser mudar.
+
+| # | Pergunta | Opções | Recomendo |
+|---|---|---|---|
+| 1 | **Fonte da verdade** | (a) organograma segue árvore própria de texto · (b) passa a ler as pessoas reais do app · **(c) híbrido: o nó aponta para uma pessoa do cadastro quando ela existe, e aceita texto livre quando não existe** | **(c)** — (b) puro trava enquanto o cadastro não estiver completo; (a) perpetua a divergência |
+| 2 | **Granularidade** | (a) equipe continua uma caixa com vários nomes · **(b) cada pessoa é um nó** | **(b)**, com a caixa de equipe virando um nó-grupo que *contém* pessoas |
+| 3 | **Como mover** | (a) arrastar e soltar · (b) menu "mover para…" · **(c) os dois** | **(c)** — arrastar é o que você pediu; o menu é o que funciona no celular e quando o alvo está fora da tela |
+| 4 | **Ao mover, leva quem está abaixo?** | **(a) sim, o ramo inteiro vai junto** · (b) pergunta toda vez | **(a)** — é o que Lucid e Syncfusion fazem, e é o que a cabeça espera |
+| 5 | **Ao excluir, o que acontece com quem está abaixo?** | (a) apaga tudo (hoje) · **(b) sobe um nível, para o avô** · (c) pergunta | **(b)** — hoje um clique errado apaga um setor inteiro, sem desfazer |
+| 6 | **Desfazer** | (a) não tem · **(b) desfazer do último movimento** | **(b)** — mover sem desfazer dá medo de usar, e medo de usar mata a tela |
+| 7 | **Layout para 19 irmãos** | (a) uma linha e zoom · **(b) empilhar em coluna sob o pai (condensado)** · (c) quebrar em várias linhas | **(b)** — é o padrão "condensed tree"/"fishbone" dos produtos do ramo, e usa a vertical que hoje está sobrando |
+| 8 | **Colapsar ramos** | (a) não · **(b) sim, e lembra o que estava fechado** | **(b)** |
+| 9 | **O organograma é de pessoas ou de cargos?** | (a) pessoas · (b) cargos/setores · **(c) pessoa com o cargo embaixo, como hoje** | **(c)** — é o que já está e funciona |
+| 10 | **Quem pode editar** | **(a) qualquer um que abre a tela (hoje)** · (b) só RH/admin | **(a)** por ora — mas o dado é compartilhado, então **o que um mexe, todos veem**. Vale saber antes de soltar o arrastar |
+
+**Duas perguntas abertas, que só você responde:**
+
+- Os **dois "Estoque"** (Samuel L. e Cleusa) são o mesmo setor com dois responsáveis, ou setores diferentes?
+- Na equipe do Rogério existe um terceiro nível solto — "Claudia, João, Julia" pendurado na lista de nomes. É sub-equipe de verdade ou foi engano?
+
+---
+
+## 5. O que fazer, e em qual ordem
+
+A ordem não é arbitrária: cada fase existe para a seguinte não precisar ser refeita.
+
+### Fase 0 — Travar o dado *(sem mexer em tela)*
+- `taskflow_org` entra na **lista (A)** do guia de migração pro backend.
+- Migração dos nós de texto: `"Samuel, Luiza, Camila"` vira três nós-pessoa dentro de um nó-grupo, **uma vez só**, com versão no dado (`v:2`) para não rodar duas vezes.
+- Cada nó ganha `pessoaId` (opcional) apontando para o `people[]`, casado por nome quando bater sem ambiguidade — e **deixado em branco quando não bater**, nunca chutado.
+- *Pronto quando:* a tela desenha igualzinho à de hoje, com o dado novo por baixo. Nenhuma mudança visível.
+- *Por que primeiro:* mover e desenhar em cima de string com vírgula é construir no barro.
+
+### Fase 1 — Legibilidade *(só visualização)*
+- Layout condensado: filhos empilhados em coluna sob o pai, em vez de uma linha de 2369 px.
+- Colapsar/expandir ramo, com o estado lembrado.
+- Controle de zoom explícito (−/+/ajustar) no lugar do ajuste automático silencioso, e **piso de legibilidade**: nunca abaixo do tamanho em que o nome ainda se lê.
+- *Pronto quando:* dá para ler os 31 nós na tela sem apertar os olhos, e sem rolagem horizontal **de página**.
+
+### Fase 2 — Mover *(o seu pedido)*
+- Arrastar e soltar com indicador de onde vai cair, mais "mover para…" por menu.
+- O ramo vai junto. Bloqueio contra soltar um nó dentro do próprio ramo (ciclo).
+- Desfazer do último movimento.
+- Excluir passa a promover os filhos, em vez de apagá-los.
+- *Pronto quando:* entra gente nova e você reorganiza sem apagar nada.
+
+### Fase 3 — Ligar nas pessoas de verdade
+- Nó ligado ao `people[]` mostra foto, setor e — se fizer sentido — quantas tarefas em aberto.
+- Aviso de divergência: quem está no cadastro e não está no organograma, e vice-versa.
+- *Pronto quando:* o organograma deixa de ser uma segunda lista de gente.
+
+### Fase 4 — Extras, se valer a pena
+Busca com foco num ramo · contagem de pessoas por área · exportar/imprimir · histórico de quem estava onde.
+
+---
+
+## 6. Como fazer — o lado técnico
+
+**Modelo alvo** (compatível com o de hoje; campos novos são opcionais)
+
+```js
+{ id, nome, cargo, tipo:'pessoa'|'grupo', pessoaId:null, aberto:true, filhos:[] }
+```
+
+**Layout condensado.** O desenho de hoje é `<ul>/<li>` com `display:inline-block` e as linhas feitas de `::before`/`::after`. Empilhar em coluna é trocar o `inline-block` por bloco num modo alternativo e redesenhar os conectores em L — mesma estrutura de HTML, CSS diferente. Não precisa de biblioteca.
+
+**Mover.** HTML5 drag-and-drop nativo (`draggable`, `dragover`, `drop`) resolve no desktop; o menu "mover para…" cobre o resto. A operação é uma só — `mover(idQueVai, idDoNovoPai)` — que valida ciclo, remove do pai antigo, insere no novo e salva. O desfazer guarda `{id, paiAntigo, índice}`: uma pilha de um nível basta.
+
+**O que não mexer.** `people[]`, `setoresGestao` e a aba Equipe continuam como estão. A Fase 3 **lê** o cadastro; não escreve nele. Mudar o cadastro de pessoas a partir do organograma é outra conversa, e bem maior.
+
+---
+
+## 7. Riscos, ditos antes
+
+- **O dado é compartilhado.** Com o arrastar liberado, um clique errado de qualquer pessoa muda a estrutura para todo mundo. Por isso o desfazer é fase 2, e não fase 4.
+- **Casar nome com pessoa vai errar.** Tem dois "Luciano" na equipe do Everaldo, dois "Matheus" em equipes diferentes e um "Diego" que é você e outro que está na Linha Salgados. Por isso o `pessoaId` fica em branco quando houver ambiguidade — chutar é pior que não ligar.
+- **Arrastar no celular é ruim.** Daí o menu "mover para…" não ser opcional.
+- **19 áreas num nível só é uma escolha da empresa, não um defeito de tela.** Nenhum layout faz 19 irmãos caberem confortavelmente. O condensado melhora muito; resolver de vez seria agrupar áreas (Produção, Administrativo, Apoio) — mas isso é decisão sua de organização, não minha de interface.
+
+---
+
+## 8. Fontes
+
+Padrões conferidos em produtos do ramo, não em estudo de usabilidade — são práticas de mercado, não evidência testada:
+
+- [draw.io — org chart layout](https://www.drawio.com/docs/manual/layouts/org-chart-layout/): linear é "claro, mas largo para equipes grandes"; *fishbone* empilha em duas colunas ao longo de um eixo e é compacto para pais com muitos filhos sem filhos.
+- [Built — Displaying a Wide Org Chart](https://support.builtapp.com/docs/displaying-a-wide-org-chart): estruturas achatadas geram gráficos muito largos; a resposta deles é uma vista "Condensed Tree".
+- [Lucid — mover e excluir no organograma](https://help.lucid.co/hc/en-us/articles/44819294208788): ao arrastar, os subordinados vão junto; ao excluir, eles passam a se reportar ao superior do excluído.
+- [Syncfusion — Organizational Charts](https://www.syncfusion.com/diagram-sdk/organizational-charts): colapsar esconde filhos sem apagar; orientação e alinhamento definidos por sub-árvore, não só para o gráfico inteiro.
+- [Anaplan — hierarchy chart](https://community.anaplan.com/discussion/162159/redesign-your-organization-in-seconds-a-leaders-and-builders-guide-to-the-new-hierarchy-chart): paginação por cartão — mostra os primeiros filhos e um "ver próximos".
+- [Creately — large org charts](https://creately.com/blog/hr-planning/how-to-make-a-large-org-chart-readable/): colapsar ramos e focar num setor; e a vista nunca altera a hierarquia por baixo.

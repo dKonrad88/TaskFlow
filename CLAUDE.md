@@ -422,6 +422,36 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-11-30 — PC da Empresa — **Organograma**: blueprint da reforma (antes de qualquer tela)
+O Diego quer reorganizar o Organograma: manter o modo Editar que já existe, mas **poder mover gente**
+quando entra pessoa nova, e melhorar a visualização. Pediu **7 mockups** — e, antes deles, um
+blueprint do que fazer, como e em que ordem. Blueprint em `RH_Organograma__Blueprint.md`, página
+companheira em `claude.ai/artifact/QyQrkW37fFiuL4HChA74X2`. **Os mockups ficam para depois das
+respostas da seção 4** — é o que define o que vale desenhar.
+- 📏 **Medido, não estimado:** 31 nós, 19 áreas direto na raiz, 3 níveis. O `_orgFit` escala para
+  **0,48** (2369px naturais em 1145 disponíveis), e o nome de 12,5px **vira 6px na tela**. Encolhe na
+  horizontal até a fonte morrer e **não usa a vertical** — sobram ~400px vazios. No Editar a escala
+  volta a 1, mas só cabem ~10 das 19 áreas e a raiz fica fora da vista.
+- 🔑 **O achado que manda no desenho: há DUAS fontes de verdade para as mesmas pessoas.** O app tem
+  `people[]` (id, nome, setor, macroSetor) + `setoresGestao` (gestores/diretores por chave de setor),
+  e em cima disso rodam `getEquipeGerenciada()` e a aba Equipe inteira. O organograma é uma **segunda
+  árvore, de texto livre**, em `taskflow_org`. ⚠️ Os dois modelam coisas diferentes: o app é
+  *pessoa → setor → gestor do setor*; o organograma é *pessoa → pessoa*. Vão divergir sozinhos.
+- ⚠️ **`LS_ORG` não está na lista (A) do "GUIA DE MIGRAÇÃO PARA BACKEND"** (comentário por volta da
+  linha 4661) — nem na (B). A lista (A) tem `LS_PEOPLE`, `LS_SETORES_GESTAO` e mais vinte chaves. Do
+  jeito que está escrito, **o organograma fica de fora da migração**, e ele é dado da empresa.
+  Entra no plano independentemente do resto. 📌 Guilherme precisa saber disso.
+- 🐞 **`_orgDel` apaga o nó E tudo abaixo**, sem desfazer. O padrão do mercado (Lucid) é promover os
+  filhos para o avô. Virou decisão 5 do blueprint.
+- As fases ficaram: **0** travar o dado (migrar as strings com vírgula para nós-pessoa, `pessoaId`
+  opcional, entrar na lista A) · **1** legibilidade (layout condensado em coluna, colapsar, zoom com
+  piso) · **2** mover (arrastar + menu, ramo vai junto, desfazer) · **3** ligar no `people[]` ·
+  **4** extras. ⚠️ A fase 0 não muda nada na tela de propósito: mover e desenhar em cima de
+  `"Samuel, Luiza, Camila"` é construir no barro.
+- ⏳ **Aberto com o Diego:** as 10 decisões, mais duas de organização — os **dois "Estoque"**
+  (Samuel L. e Cleusa) são o mesmo setor ou dois?, e o terceiro nível solto na equipe do Rogério
+  ("Claudia, João, Julia") é sub-equipe ou engano?
+
 ### 2026-11-25 (f) — PC da Empresa — Contagem: a mais recente encostada na Situação
 O Diego filtrou novembro e viu o problema que a grade cheia escondia: **com filtro de período cada
 item tem um número diferente de contagens**, e alinhando pela mais ANTIGA a última contagem de cada
