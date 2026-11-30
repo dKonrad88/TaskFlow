@@ -494,7 +494,7 @@
       }).join('');
     }
     return '<div class="og-tr">'+noHTML(r,'raiz')+
-      '<div style="width:1.5px;height:20px;background:var(--border);margin:0 auto"></div>'+
+      '<div class="og-vlin"></div>'+
       corpo+'</div>';
   }
 
@@ -514,7 +514,7 @@
     if(!a) return geralHTML();
     // a raiz aparece como contexto: sem ela o desenho mentiria sobre a quem a área responde
     return '<div class="og-tr">'+noHTML(r,'raiz')+
-      '<div style="width:1.5px;height:20px;background:var(--border);margin:0 auto"></div>'+
+      '<div class="og-vlin"></div>'+
       '<ul>'+ramoHTML(a,'lider',true)+'</ul></div>';
   }
 

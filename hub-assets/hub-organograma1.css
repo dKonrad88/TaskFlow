@@ -6,7 +6,17 @@
    ⚠️ Neste app `--bg` é o fundo real da página e `--card` é um CINZA. Não troque um pelo outro:
       foi o que gerou a mancha cinza da Contagem em 25/11.
    ────────────────────────────────────────────────────────────────────────────────────────── */
-.og{ --og-lat:230px; --og-vaga:#d97706; }
+/* ⚠️ `--og-lin` é cor PRÓPRIA do conector, não `--border`. O `--border` do app é #dee2e6 e some
+   sobre o fundo claro do painel — foi o "falta as linhas que conectam um nome no outro" do
+   Diego, 30/11. Linha de organograma precisa de contraste com o FUNDO, não com o cartão.
+   📌 UMA cor só, sem variante por tema, e isso não é preguiça: #7a8496 é um cinza-azulado MÉDIO,
+   que fica mais escuro que os fundos claros e mais claro que os escuros. Medido nos dois
+   extremos do app: >=3,4 de contraste em light, minimal, klain, barbie, dark, matrix,
+   tokyonight e dracula.
+   ⚠️ Tentei antes derivar de `--text3` com `color-mix`. NÃO FUNCIONA: em vários temas o próprio
+   `--text3` já é semitransparente, as alfas se multiplicam e nos temas escuros o contraste caiu
+   para 1,1 — linha invisível de novo, só que por outro motivo. */
+.og{ --og-lat:230px; --og-vaga:#d97706; --og-lin:#7a8496; }
 body.dark .og{ --og-vaga:#fbbf24; }
 
 /* ── cabeçalho ───────────────────────────────────────────────────────────────────────────── */
@@ -71,19 +81,19 @@ body.dark .og{ --og-vaga:#fbbf24; }
    o "a ideia era a árvore clássica e não veio nesse formato" do Diego, 30/11. */
 .og-tr ul{ padding-top:20px; position:relative; margin:0; white-space:nowrap; }
 .og-tr ul::before{ content:''; position:absolute; top:0; left:50%; width:0; height:20px;
-  border-left:1.5px solid var(--border); }
+  border-left:1.5px solid var(--og-lin); }
 .og-tr li{ display:inline-block; vertical-align:top; text-align:center; list-style:none;
   position:relative; padding:20px 5px 0; }
 .og-tr li::before, .og-tr li::after{ content:''; position:absolute; top:0; right:50%;
-  border-top:1.5px solid var(--border); width:50%; height:20px; }
-.og-tr li::after{ right:auto; left:50%; border-left:1.5px solid var(--border); }
+  border-top:1.5px solid var(--og-lin); width:50%; height:20px; }
+.og-tr li::after{ right:auto; left:50%; border-left:1.5px solid var(--og-lin); }
 .og-tr li:first-child::before, .og-tr li:last-child::after{ border:0 none; }
-.og-tr li:last-child::before{ border-right:1.5px solid var(--border); border-radius:0 6px 0 0; }
+.og-tr li:last-child::before{ border-right:1.5px solid var(--og-lin); border-radius:0 6px 0 0; }
 .og-tr li:first-child::after{ border-radius:6px 0 0 0; }
 /* filho único: sem a barra horizontal, só a vertical, que emenda com a do `ul` acima.
    ⚠️ Precisa devolver a `border-left` porque a regra de `:last-child` acima zerou todas. */
 .og-tr li:only-child::before{ display:none; }
-.og-tr li:only-child::after{ border-left:1.5px solid var(--border); border-top:0 none;
+.og-tr li:only-child::after{ border-left:1.5px solid var(--og-lin); border-top:0 none;
   border-right:0 none; border-radius:0; }
 
 /* ⚠️ O botão de colapsar fica PRESO ao cartão, não entre o cartão e a fila. No meio, ele partia a
@@ -329,3 +339,6 @@ body.dark .og-menu button.gr{ color:#4ade80; }
   .oge-h{ gap:8px; }
   .oge-cont{ margin-left:0; }
 }
+
+/* o trecho entre a raiz e a primeira fila, que antes era um <div> com estilo embutido */
+.og-vlin{ width:1.5px; height:20px; background:var(--og-lin); margin:0 auto; }

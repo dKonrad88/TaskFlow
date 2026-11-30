@@ -422,6 +422,29 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 🐞 2026-11-30 (m) — PC da Empresa — **Organograma**: as linhas da árvore eram invisíveis, não inexistentes
+"Falta as linhas que conectam um nome no outro." As linhas **estavam lá** — desenhadas com
+`var(--border)`, que neste app é **#dee2e6**, um cinza clarinho. Sobre o fundo claro do painel,
+some. Nos meus testes anteriores o fundo era o verde-azulado do tema e por isso elas apareciam:
+**eu validei a correção contra o fundo errado.**
+- 📌 **A lição:** linha de organograma precisa de contraste com o **FUNDO**, não com o cartão.
+  `--border` é cor de borda de cartão — serve para separar um cartão do que está dentro dele, não
+  para desenhar sobre a página.
+- ⭐ Conector ganhou cor própria, `--og-lin` em `.og`, e o `<div>` do trecho raiz→fila virou
+  `.og-vlin` em vez de estilo embutido com `--border`.
+- 🐞 **Primeira tentativa minha, que FALHOU e vale registrar:** derivar de `--text3` com
+  `color-mix(in srgb, var(--text3) 72%, transparent)`, achando que o tema já garantiria contraste.
+  ⚠️ **Não funciona: em vários temas o próprio `--text3` já é semitransparente**, as alfas se
+  multiplicam (72% × ~0,5 = ~0,36) e nos temas ESCUROS o contraste caiu para **1,1** — invisível
+  de novo, só que por outro motivo. Sempre componha a cor sobre o fundo antes de medir.
+- ⭐ **Uma cor só resolve os dois extremos:** `#7a8496`, um cinza-azulado MÉDIO — mais escuro que
+  os fundos claros, mais claro que os escuros. Medido em 8 temas (light, minimal, klain, barbie,
+  dark, matrix, tokyonight, dracula): **contraste de 3,4 a 4,95**, todos acima do limite de 3:1
+  para elemento gráfico. Antes: 1,0 a 3,0.
+- ✅ Conferido com a conta e com o olho: medição compondo a cor sobre o fundo (alfa incluída) nos
+  8 temas, mais o desenho do Financeiro em claro e escuro — Diego → Denise → barra → Andrea,
+  Evellyn, Camili, Adriana, com a árvore clássica inteira visível.
+
 ### ⭐ 2026-11-30 (l) — PC da Empresa — **Organograma**: editar virou tela própria, árvore virou só desenho
 Decisão do Diego, e melhor que a minha: **"cria uma tela só com o editar, e não em formato de
 árvore. E a árvore clássica fica só para visualizar, sem arrastar nem editar."**
