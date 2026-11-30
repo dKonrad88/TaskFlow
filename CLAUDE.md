@@ -422,6 +422,42 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ✅ 2026-11-30 (f) — PC da Empresa — **Organograma FASE 0**: dado migrado para v2, tela intacta
+Primeira fase construída. ⚠️ **O dado mudou e a tela NÃO.** Era o combinado: mover e redesenhar em
+cima de `"Samuel, Luiza, Camila"` seria construir no barro, e a fase 2 teria de ser refeita.
+- **v1 → v2:** cada nó agora é uma **função** (`cargo`) que pode estar ocupada por uma **pessoa**
+  (`nome`). As listas em vírgula viram um nó `tipo:'grupo'` com um filho `tipo:'pessoa'` por nome.
+  Campos novos: `tipo`, `braco`, `pessoaId`, `vagaDesde`, e `v:2` na raiz.
+- 🔑 **Como a tela ficou idêntica:** `_orgRotuloGrupo` **remonta a string antiga** a partir dos
+  filhos-pessoa, e `_orgFilhosVisiveis` não deixa esses filhos descerem como cartões (senão a equipe
+  apareceria duas vezes). 📌 **É nesses dois lugares, e só neles, que a fase 1 mexe** para cada
+  pessoa virar um cartão.
+- ✅ **Prova, não impressão:** servi uma cópia do index antigo lado a lado e comparei o
+  `.org.innerHTML` gerado pelos dois, com localStorage limpo nos dois casos. **Byte a byte igual, no
+  Visualizar e no Editar.** Testei também a migração de um v1 plantado à mão (com lista, sublista,
+  "(limpeza)" e um "—").
+- `'—'` **saiu do `_orgSalvar`**, que fazia `nome=(...).trim()||'—'`. Agora vazio é vazio — é o que a
+  fase 1 vai ler como vaga aberta. A migração converte os `'—'` herdados, mas **não cria vaga
+  nenhuma**: `vagaDesde` fica nulo, e é ele que distingue "vazio herdado" de "vaga que alguém abriu".
+- `"Rosangela (limpeza)"` → `{nome:'Rosangela', cargo:'limpeza'}`. O parêntese sempre foi cargo
+  escrito dentro do nome; o rótulo do grupo o remonta igual, então nada muda na tela.
+- 📌 **Filho de grupo nasce grupo** (`_orgAddFilho`): num grupo os filhos-pessoa são absorvidos pelo
+  rótulo, então um `pessoa` em branco sumiria dentro do texto em vez de virar cartão — que é o que o
+  `+` sempre fez. ⚠️ Na fase 1 isto deixa de valer e tem de ser revisto.
+- Editar o texto de um grupo **preserva o `pessoaId`** de quem continua na lista
+  (`_orgGrupoDeTexto`) — reescrever todos perderia os vínculos a cada edição.
+- ⚠️ **Backup antes de migrar**, uma vez só, em `taskflow_org_bkp_v1`. O dado é compartilhado e a
+  migração não tem volta.
+- ⭐ **`LS_ORG` entrou na lista (A)** do "GUIA DE MIGRAÇÃO PARA BACKEND". Estava fora das duas listas
+  e ficaria de fora da migração — e ele é estrutura da empresa, não preferência de usuário.
+- 🐞 **Bug que eu mesmo introduzi e peguei no teste:** a rota de **semente** (instalação nova) não
+  chamava `_orgLigarPessoas`, então só quem migrava de v1 ganhava vínculo. Corrigido.
+- **14 dos 61 nós-pessoa ficaram ligados** ao `people[]`. Os outros 47 não existem no cadastro com
+  aquele nome exato — "Cristiani" vs "Cris", "Diego" vs "Diego Konrad". ⚠️ **Não chutei**: a fase 3
+  é que mostra essas divergências. Acento não atrapalha ("Debora" casa com "Débora").
+- ⏳ **Próximo:** fase 1 (lista lateral + árvore clássica + vaga aberta). Ainda sem resposta:
+  excluir promove a equipe? quem pode editar? os dois "Estoque" são um ou dois?
+
 ### ✅ 2026-11-30 (e) — PC da Empresa — **Organograma**: vaga aberta aprovada e levada ao Visualizar
 O Diego viu a vaga em âmbar no mockup do editar e pediu para trazer a ideia. Decisão 14 fechada, e
 criei a 15. Desenho atualizado em `claude.ai/artifact/7ckQdGyndHUvA3TnDz8372` (v2).

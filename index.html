@@ -4664,7 +4664,9 @@ async function _cloudAutoSeedIfEmpty(){
 //     LS_ROTINAS, LS_TAGS, LS_TRASH, LS_COMMENTS, LS_PRO_COMMENTS, LS_HISTORY,
 //     LS_NOTIFS, LS_CUTUCADAS, LS_COMPROMISSOS, LS_SALAS, LS_MACRO, LS_SETORES_GESTAO,
 //     LS_PERSON_PHOTOS, LS_SUGESTOES, LS_TEMPLATES, LS_PROJ_TEMPLATES, LS_COMP_CATS,
-//     LS_PP_TIPOS_CUSTOM
+//     LS_PP_TIPOS_CUSTOM,
+//     LS_ORG  ⚠️ acrescentado 30/11: o organograma e a ESTRUTURA DA EMPRESA, nao preferencia de
+//     usuario — estava fora das duas listas e ficaria de fora da migracao.
 //
 // (B) PREFERÊNCIAS DO USUÁRIO → tabela user_preferences POR USUÁRIO (user_id + key + value).
 //     É o "mantém a última escolha de cada um" — carregar no login, salvar a cada mudança:
@@ -16896,32 +16898,145 @@ function _orgSeed(){
     {nome:'Suelen',cargo:'Embalagens Doce',filhos:[{nome:'Dalane, Dalva, Eliel, Netlin, Sidimara, Matheus, Rafaela, Jessica (limpeza)'}]}
   ]});
 }
-function _orgLoad(){ try{ const s=safeLSGet(LS_ORG); _orgData=s?JSON.parse(s):null; }catch(e){ _orgData=null; } if(!_orgData||!_orgData.id){ _orgData=_orgSeed(); _orgSave(); } return _orgData; }
+// ═══ DADO DO ORGANOGRAMA — migração v1 → v2 (fase 0 do RH_Organograma__Blueprint.md) ═══
+// v1: {id, nome, cargo, filhos[]} — `nome` às vezes era UMA pessoa ("Debora") e às vezes uma LISTA
+//     ("Samuel, Luiza, Camila"). A tela separava os dois por heurística: `!cargo && /,/.test(nome)`.
+// v2: cada nó é uma FUNÇÃO (`cargo`) que pode estar ocupada por uma PESSOA (`nome`). As listas
+//     viram um nó `tipo:'grupo'` com um filho `tipo:'pessoa'` para cada nome.
+// ⚠️ A FASE 0 MUDA O DADO E NÃO MUDA A TELA. É de propósito: mover e redesenhar em cima de uma
+//    string com vírgulas seria construir no barro, e a fase 2 teria de ser refeita. Por isso o
+//    `_orgNodeHTML` junta os nomes dos filhos de um grupo numa caixa só, reproduzindo exatamente a
+//    string de antes. 📌 É ALI, e só ali, que a fase 1 mexe para cada pessoa virar um cartão.
+const ORG_V = 2;
+const LS_ORG_BKP = 'taskflow_org_bkp_v1';
+
+function _orgEhLista(n){ return !n.cargo && /,/.test(n.nome||''); }
+function _orgNorm(s){ return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase(); }
+
+// "Rosangela (limpeza)" → {nome:'Rosangela', cargo:'limpeza'}. O parêntese sempre foi cargo
+// escrito à mão dentro do nome; agora vira campo, e o rótulo do grupo o remonta igualzinho.
+function _orgParteNome(txt){
+  const s=(txt||'').trim(), m=s.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  return m ? {nome:m[1].trim(), cargo:m[2].trim()} : {nome:s, cargo:''};
+}
+function _orgNoNovo(txt, tipo){
+  const p=_orgParteNome(txt||'');
+  return {id:_orgNewId(), nome:p.nome, cargo:p.cargo, tipo:tipo||'pessoa',
+          braco:false, pessoaId:null, vagaDesde:null, filhos:[]};
+}
+
+function _orgMigrar(n){
+  if(!n.id) n.id=_orgNewId();
+  // ⚠️ '—' era o que o `_orgSalvar` antigo gravava quando o nome ficava vazio. Tem de virar vazio
+  //    de verdade: na fase 1 é o nome vazio que define uma VAGA ABERTA, e um travessão a esconderia.
+  if((n.nome||'').trim()==='—') n.nome='';
+  if(n.braco===undefined) n.braco=false;
+  if(n.pessoaId===undefined) n.pessoaId=null;
+  // ⚠️ A migração NUNCA cria vaga. Nome vazio herdado do dado velho não é a mesma coisa que uma
+  //    vaga que alguém abriu, e é o `vagaDesde` em branco que distingue os dois casos. Sem isso a
+  //    tela anunciaria "vagas abertas" no primeiro dia só por causa de lixo antigo.
+  if(n.vagaDesde===undefined) n.vagaDesde=null;
+  const antigos = Array.isArray(n.filhos) ? n.filhos : [];
+  if(_orgEhLista(n)){
+    n.tipo='grupo';
+    n.filhos=(n.nome||'').split(',').map(s=>s.trim()).filter(Boolean)
+      .map(t=>_orgNoNovo(t,'pessoa')).concat(antigos);
+    n.nome='';
+  }else{
+    n.tipo = n.tipo || 'pessoa';
+    n.filhos = antigos;
+  }
+  n.filhos.forEach(_orgMigrar);
+  return n;
+}
+
+// Liga o nó à pessoa do cadastro do app (`people[]`), preparando a fase 3.
+// ⚠️ Só liga quando há UMA candidata. Há dois "Luciano" na Manutenção, dois "Matheus" em equipes
+//    diferentes e dois "Diego" (você e o da Linha Salgados): chutar é pior que não ligar.
+function _orgLigarPessoas(raiz){
+  if(typeof people==='undefined' || !Array.isArray(people)) return 0;
+  const idx={};
+  people.forEach(p=>{ if(p.archived) return; const k=_orgNorm(p.name); if(!k) return; (idx[k]=idx[k]||[]).push(p.id); });
+  let n=0;
+  (function w(no){
+    if(no.tipo==='pessoa' && !no.pessoaId && no.nome){
+      const c=idx[_orgNorm(no.nome)];
+      if(c && c.length===1){ no.pessoaId=c[0]; n++; }
+    }
+    (no.filhos||[]).forEach(w);
+  })(raiz);
+  return n;
+}
+
+function _orgLoad(){
+  try{ const s=safeLSGet(LS_ORG); _orgData=s?JSON.parse(s):null; }catch(e){ _orgData=null; }
+  if(!_orgData||!_orgData.id){ _orgData=_orgMigrar(_orgSeed()); _orgLigarPessoas(_orgData); _orgData.v=ORG_V; _orgSave(); return _orgData; }
+  if((_orgData.v||1) < ORG_V){
+    // ⚠️ Guarda o v1 UMA vez antes de mexer: o organograma é dado compartilhado e a migração não
+    //    tem volta. Se algo der errado, o original está em taskflow_org_bkp_v1.
+    try{ if(!safeLSGet(LS_ORG_BKP)) safeSetItem(LS_ORG_BKP, JSON.stringify(_orgData)); }catch(e){}
+    _orgMigrar(_orgData);
+    const lig=_orgLigarPessoas(_orgData);
+    _orgData.v=ORG_V; _orgSave();
+    console.info('[org] dado migrado para v'+ORG_V+' · '+lig+' nós ligados ao cadastro de pessoas');
+  }
+  return _orgData;
+}
 function _orgSave(){ try{ safeSetItem(LS_ORG, JSON.stringify(_orgData)); }catch(e){ console.warn('[org] save falhou',e); } }
 function _orgFind(id,n){ n=n||_orgData; if(!n) return null; if(n.id===id) return n; if(n.filhos) for(const f of n.filhos){ const r=_orgFind(id,f); if(r) return r; } return null; }
 function _orgFindParent(id,n){ n=n||_orgData; if(!n||!n.filhos) return null; for(const f of n.filhos){ if(f.id===id) return n; const r=_orgFindParent(id,f); if(r) return r; } return null; }
+
+// O rótulo de um grupo é a string que o v1 guardava, remontada a partir dos filhos-pessoa.
+// É isto que mantém o desenho idêntico ao de hoje enquanto o dado por baixo já é o novo.
+function _orgRotuloGrupo(n){
+  return (n.filhos||[]).filter(f=>f.tipo==='pessoa'&&f.nome)
+    .map(f=>f.nome+(f.cargo?' ('+f.cargo+')':'')).join(', ');
+}
+// Caminho de volta: o texto editado vira de novo um filho-pessoa por nome, preservando o
+// `pessoaId` de quem continua na lista — reescrever todos perderia os vínculos a cada edição.
+function _orgGrupoDeTexto(n, txt){
+  const antes={}; (n.filhos||[]).filter(f=>f.tipo==='pessoa').forEach(f=>{ antes[_orgNorm(f.nome)]=f; });
+  const outros=(n.filhos||[]).filter(f=>f.tipo!=='pessoa');
+  const novos=(txt||'').split(',').map(s=>s.trim()).filter(Boolean).map(t=>{
+    const p=_orgParteNome(t), velho=antes[_orgNorm(p.nome)];
+    if(velho){ velho.nome=p.nome; velho.cargo=p.cargo; return velho; }
+    return _orgNoNovo(t,'pessoa');
+  });
+  n.filhos=novos.concat(outros);
+}
+function _orgRotulo(n){ return n && n.tipo==='grupo' ? _orgRotuloGrupo(n) : ((n&&n.nome)||''); }
+// O que de fato desce como nó filho. Num grupo, os filhos-pessoa JÁ estão no rótulo da caixa:
+// renderizá-los também duplicaria a equipe na tela.
+function _orgFilhosVisiveis(n){
+  const f=(n&&n.filhos)||[];
+  return n && n.tipo==='grupo' ? f.filter(x=>x.tipo!=='pessoa') : f;
+}
+
 function _orgNodeHTML(node){
   const editar=_orgModo==='editar', editando=editar&&_orgEditId===node.id, raiz=node.id===_orgData.id;
-  const filhos=(node.filhos&&node.filhos.length)?`<ul>${node.filhos.map(_orgNodeHTML).join('')}</ul>`:'';
+  const aDescer=_orgFilhosVisiveis(node);
+  const filhos=aDescer.length?`<ul>${aDescer.map(_orgNodeHTML).join('')}</ul>`:'';
+  const rotulo=_orgRotulo(node);
   let box;
   if(editando){
     const kd=`onkeydown="if(event.key==='Enter'){event.preventDefault();_orgSalvar('${node.id}')}else if(event.key==='Escape'){event.preventDefault();_orgCancelar()}"`;
     box=`<div class="org-node" style="min-width:172px">
-      <input id="org-nome-${node.id}" class="org-inp" value="${escapeAttr(node.nome||'')}" placeholder="Nome(s)" ${kd}>
+      <input id="org-nome-${node.id}" class="org-inp" value="${escapeAttr(rotulo)}" placeholder="Nome(s)" ${kd}>
       <input id="org-cargo-${node.id}" class="org-inp" value="${escapeAttr(node.cargo||'')}" placeholder="Cargo / setor (opcional)" ${kd}>
       <div style="display:flex;gap:6px;justify-content:center;margin-top:2px">
         <button onclick="_orgSalvar('${node.id}')" style="padding:4px 12px;border:none;border-radius:6px;background:var(--blue-mid);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit">Salvar</button>
         <button onclick="_orgCancelar()" style="padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text2);font-size:11.5px;cursor:pointer;font-family:inherit">Cancelar</button>
       </div></div>`;
   } else {
-    const ehEquipe=(!node.cargo && /,/.test(node.nome||''))?' equipe':'';
+    // antes a classe vinha da heurística do nome; agora vem do tipo. Mesmo visual, sem adivinhação.
+    const ehEquipe=node.tipo==='grupo'?' equipe':'';
     const acoes=editar?`<div class="org-acoes">
       <button onclick="_orgEditar('${node.id}')" title="Editar"><i class="ti ti-pencil"></i></button>
       <button onclick="_orgAddFilho('${node.id}')" title="Adicionar abaixo"><i class="ti ti-plus"></i></button>
       ${!raiz?`<button onclick="_orgDel('${node.id}')" title="Excluir"><i class="ti ti-trash"></i></button>`:''}
     </div>`:'';
     box=`<div class="org-node${raiz?' raiz':''}${ehEquipe}">${acoes}
-      <div class="org-nome">${escapeHTML(node.nome||'—')}</div>
+      <div class="org-nome">${escapeHTML(rotulo||'—')}</div>
       ${node.cargo?`<div class="org-cargo">${escapeHTML(node.cargo)}</div>`:''}</div>`;
   }
   return `<li>${box}${filhos}</li>`;
@@ -16933,9 +17048,39 @@ function _orgChartHTML(){
 function _orgRender(){ const r=document.getElementById('org-root'); if(r){ r.innerHTML=_orgChartHTML(); requestAnimationFrame(_orgFit); } }
 function _orgEditar(id){ _orgEditId=id; _orgRender(); const el=document.getElementById('org-nome-'+id); if(el){ el.focus(); try{el.select();}catch(e){} } }
 function _orgCancelar(){ _orgEditId=null; _orgRender(); }
-function _orgSalvar(id){ const n=_orgFind(id); if(n){ const ne=document.getElementById('org-nome-'+id), ce=document.getElementById('org-cargo-'+id); if(ne) n.nome=(ne.value||'').trim()||'—'; if(ce) n.cargo=(ce.value||'').trim(); _orgSave(); } _orgEditId=null; _orgRender(); }
-function _orgAddFilho(id){ const n=_orgFind(id); if(!n) return; if(!n.filhos) n.filhos=[]; const novo={id:_orgNewId(),nome:'',cargo:''}; n.filhos.push(novo); _orgEditId=novo.id; _orgSave(); _orgRender(); const el=document.getElementById('org-nome-'+novo.id); if(el) el.focus(); }
-function _orgDel(id){ if(!_orgData||id===_orgData.id) return; const n=_orgFind(id); const nome=n?(n.nome||'este item'):'este item'; const tem=n&&n.filhos&&n.filhos.length; confirmModal({title:'Excluir do organograma', message:`Excluir <b>${escapeHTML(nome)}</b>${tem?' e tudo abaixo':''}?`, danger:true, confirmLabel:'Excluir', onConfirm:()=>{ const p=_orgFindParent(id); if(p){ p.filhos=p.filhos.filter(x=>x.id!==id); _orgSave(); _orgRender(); } } }); }
+function _orgSalvar(id){
+  const n=_orgFind(id);
+  if(n){
+    const ne=document.getElementById('org-nome-'+id), ce=document.getElementById('org-cargo-'+id);
+    const cargo=ce?(ce.value||'').trim():(n.cargo||'');
+    if(n.tipo==='grupo' && !cargo){
+      _orgGrupoDeTexto(n, ne?ne.value:''); n.cargo='';
+    }else{
+      // pôr um cargo num grupo transforma-o numa função só — é o que a heurística antiga já fazia,
+      // porque `!cargo` fazia parte do teste de "isto é uma lista de nomes".
+      if(n.tipo==='grupo'){ n.tipo='pessoa'; n.filhos=(n.filhos||[]).filter(f=>f.tipo!=='pessoa'); }
+      if(ne) n.nome=(ne.value||'').trim();   // ⬅ sem o `||'—'` de antes: vazio fica vazio
+      n.cargo=cargo;
+    }
+    _orgSave();
+  }
+  _orgEditId=null; _orgRender();
+}
+function _orgAddFilho(id){
+  const n=_orgFind(id); if(!n) return; if(!n.filhos) n.filhos=[];
+  // ⚠️ Filho de grupo nasce grupo: num grupo os filhos-pessoa são absorvidos pelo rótulo da caixa,
+  //    então um 'pessoa' em branco sumiria dentro do texto em vez de virar um cartão novo — que é
+  //    o que o `+` sempre fez. Na fase 1, com cada pessoa virando cartão, isto deixa de valer.
+  const novo=_orgNoNovo('', n.tipo==='grupo'?'grupo':'pessoa');
+  n.filhos.push(novo); _orgEditId=novo.id; _orgSave(); _orgRender();
+  const el=document.getElementById('org-nome-'+novo.id); if(el) el.focus();
+}
+function _orgDel(id){
+  if(!_orgData||id===_orgData.id) return;
+  const n=_orgFind(id); const nome=(n?_orgRotulo(n):'')||'este item';
+  const tem=n&&_orgFilhosVisiveis(n).length;
+  confirmModal({title:'Excluir do organograma', message:`Excluir <b>${escapeHTML(nome)}</b>${tem?' e tudo abaixo':''}?`, danger:true, confirmLabel:'Excluir', onConfirm:()=>{ const p=_orgFindParent(id); if(p){ p.filhos=p.filhos.filter(x=>x.id!==id); _orgSave(); _orgRender(); } } });
+}
 function _orgSetModo(m){ _orgModo=m; _orgEditId=null; renderRH(); }
 function _orgRestaurarExemplo(){ confirmModal({title:'Restaurar exemplo', message:'Substituir o organograma atual pelo exemplo? As alterações serão perdidas.', danger:true, confirmLabel:'Restaurar', onConfirm:()=>{ _orgData=_orgSeed(); _orgSave(); _orgEditId=null; _orgModo='ver'; renderRH(); } }); }
 function _orgToolbarHTML(){
