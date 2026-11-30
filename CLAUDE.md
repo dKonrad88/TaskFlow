@@ -422,6 +422,25 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-11-30 (w) — PC da Empresa — **Organograma**: a mesma pessoa em dois setores não conta duas vezes
+O Diego vai separar "Linha Doces / Pipoca" em **Doces** e **Pipoca**, com o **Rogério liderando os
+dois**. Dá para fazer tudo pela tela hoje — não mexi na estrutura dele. Mas a mudança tinha uma
+consequência que ele ia ver na hora.
+- 🐞 **O contador diria "63 pessoas" sem ninguém ter entrado na empresa.** `contaPessoas` contava
+  CARTÕES com nome, e o Rogério passaria a ter dois. ⭐ Agora quem tem `pessoaId` conta **uma vez
+  por PESSOA**, não por cartão.
+- 📌 **Quem NÃO tem vínculo continua contando por cartão, de propósito.** Sem `pessoaId` não dá
+  para saber se dois "Matheus" são a mesma pessoa em dois setores ou duas pessoas diferentes — e
+  **existem dois Matheus de verdade** nesta estrutura. Juntar pelo nome erraria para o lado de
+  **esconder gente**, que é o pior dos dois erros.
+- ✅ Conferido refazendo a separação inteira pela tela: renomear para "Doces", criar "Pipoca" e pôr
+  o Rogério nela. **"62 pessoas em 19 áreas" → "62 pessoas em 20 áreas"** — a contagem de pessoas
+  ficou parada e só a de áreas subiu, que é exatamente o que aconteceu de verdade. Os dois setores
+  ficaram com o Rogério, e o vínculo com o cadastro veio nos dois.
+- 📌 O caminho que passei para ele: renomear o setor para Doces · ⚙ → ＋ Novo setor → "Pipoca" ·
+  escrever "Rogério" no Responsável dela · arrastar Claudia, João e Julia para dentro da Pipoca
+  (meio da linha) ou trocar o "Responde a" de cada um.
+
 ### ⭐ 2026-11-30 (v) — PC da Empresa — **Organograma**: arrastar no índice e cores por papel
 "Quero reorganizar do meu jeito, ou seja, mover" + "Klain azul, Diego e Mauro verde" + "roxo os
 braços direito".

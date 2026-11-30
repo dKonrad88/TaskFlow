@@ -135,9 +135,24 @@
     (n.filhos||[]).forEach(function(f){ t += conta(f, fn); });
     return t;
   }
-  // qualquer nó COM NOME é uma pessoa no organograma — ela pode estar ocupando uma direção, um
-  // setor ou um cartão solto. Prender a contagem ao `tipo` deixava de fora os líderes.
-  function contaPessoas(n){ return conta(n, function(x){ return !!x.nome; }); }
+  // ⚠️ A MESMA pessoa pode ocupar DUAS funções — o Rogério liderando Doces e Pipoca, por exemplo.
+  //    Contar os cartões diria "63 pessoas" sem ninguém ter entrado na empresa. Então quem tem
+  //    `pessoaId` conta UMA vez por PESSOA, não por cartão.
+  // 📌 Quem não tem vínculo conta por cartão, de propósito: sem `pessoaId` não dá para saber se
+  //    dois "Matheus" são a mesma pessoa em dois setores ou duas pessoas diferentes — e existem
+  //    dois Matheus de verdade na estrutura. Juntar pelo nome erraria para o lado de ESCONDER
+  //    gente, que é o erro pior dos dois.
+  function contaPessoas(n){
+    var vistos={}, total=0;
+    (function w(x){
+      if(x.nome){
+        if(x.pessoaId){ if(!vistos[x.pessoaId]){ vistos[x.pessoaId]=true; total++; } }
+        else total++;
+      }
+      (x.filhos||[]).forEach(w);
+    })(n);
+    return total;
+  }
   function contaVagas(n){ return conta(n, ehVaga); }
 
   function listaVagas(){
