@@ -95,7 +95,7 @@ Minha recomendação em **negrito**. Responda só os números que quiser mudar.
 |---|---|---|---|
 | 1 | **Fonte da verdade** | (a) organograma segue árvore própria de texto · (b) passa a ler as pessoas reais do app · **(c) híbrido: o nó aponta para uma pessoa do cadastro quando ela existe, e aceita texto livre quando não existe** | **(c)** — (b) puro trava enquanto o cadastro não estiver completo; (a) perpetua a divergência |
 | 2 | **Granularidade** | (a) equipe continua uma caixa com vários nomes · **(b) cada pessoa é um nó** | **(b)**, com a caixa de equipe virando um nó-grupo que *contém* pessoas |
-| 3 | **Como mover** | (a) arrastar e soltar · (b) menu "mover para…" · **(c) os dois** | **(c)** — arrastar é o que você pediu; o menu é o que funciona no celular e quando o alvo está fora da tela |
+| 3 | **Como mover** | ~~arrastar · menu · os dois~~ | ✅ **DECIDIDO 30/11: formato 1.** Arrastar move a **função** (com tudo abaixo), e a lista lateral é destino — o alvo está sempre na tela, mesmo sendo a 17ª área. O menu `⋯` do cartão cobre o que arrastar não faz: trocar a pessoa, e o celular. Desenho em `claude.ai/artifact/3XZXCqPx9Y25Jo3XbhKEcn` |
 | 4 | **Ao mover, leva quem está abaixo?** | **(a) sim, o ramo inteiro vai junto** · (b) pergunta toda vez | **(a)** — é o que Lucid e Syncfusion fazem, e é o que a cabeça espera |
 | 5 | **Ao excluir, o que acontece com quem está abaixo?** | (a) apaga tudo (hoje) · **(b) sobe um nível, para o avô** · (c) pergunta | **(b)** — hoje um clique errado apaga um setor inteiro, sem desfazer |
 | 6 | **Desfazer** | (a) não tem · **(b) desfazer do último movimento** | **(b)** — mover sem desfazer dá medo de usar, e medo de usar mata a tela |
@@ -106,6 +106,7 @@ Minha recomendação em **negrito**. Responda só os números que quiser mudar.
 | 11 | **Como marcar o braço direito** | (a) campo `bracoId` no líder, apontando um filho · **(b) marca `braco:true` no próprio nó da pessoa** · (c) um tipo de nó à parte | **(b)** — ele continua filho do líder, e a marca é só *o papel que ele exerce ali*. (a) cria um segundo jeito de dizer de quem a pessoa é filha, e dois jeitos sempre divergem |
 | 12 | **Quantos braços direitos por líder** | **(a) um — marcar outro passa a marca** · (b) quantos quiser | **(a)** — foi o que você descreveu, e assim não existe estado de erro para tratar |
 | 13 | **O braço direito pode ter equipe embaixo dele?** | **(a) sim** · (b) não | **(a)** — é comum o braço tocar a linha enquanto o líder faz o resto; e proibir seria regra inventada por mim |
+| 14 | **Função pode ficar vaga?** | (a) não — cartão sem pessoa não existe · **(b) sim, a função fica e mostra "vaga"** | **(b)** — ⚠️ **é isto que separa "mover pessoa" de "mover função"**; sem função vaga as duas viram a mesma operação. E resolve um apagão de informação: quando o Airton sai, hoje você apagaria o cartão e sumiria junto o fato de que a Linha Salgados *precisa* de um encarregado |
 
 **Duas perguntas abertas, que só você responde:**
 
@@ -142,6 +143,9 @@ A ordem não é arbitrária: cada fase existe para a seguinte não precisar ser 
 - Arrastar e soltar com indicador de onde vai cair, mais "mover para…" por menu.
 - O ramo vai junto. Bloqueio contra soltar um nó dentro do próprio ramo (ciclo).
 - **Marcar e desmarcar braço direito** num clique, pelas mesmas ações do cartão. Marcar um segundo passa a marca do primeiro, sem erro nem aviso.
+- ⚠️ **Um gesto, um significado:** arrastar move SEMPRE a função. Trocar a pessoa é ação com nome escrito, no `⋯`, e o menu é dividido em *função* e *pessoa* com a divisão visível — é exatamente a confusão que a tela precisa evitar.
+- Soltar **em cima** de um cartão = novo chefe; soltar **entre dois** = só reordena. O desenho avisa qual antes de largar.
+- Criar função pela `＋` do cartão ou por **＋ Nova área** no pé da lista. A função vem primeiro e **a pessoa é opcional** — é o que deixa desenhar a estrutura antes de ter gente para ela.
 - Desfazer do último movimento.
 - Excluir passa a promover os filhos, em vez de apagá-los.
 - *Pronto quando:* entra gente nova e você reorganiza sem apagar nada.
@@ -163,6 +167,11 @@ Busca com foco num ramo · contagem de pessoas por área · exportar/imprimir ·
 ```js
 { id, nome, cargo, tipo:'pessoa'|'grupo', braco:false, pessoaId:null, aberto:true, filhos:[] }
 ```
+
+**O nó é uma FUNÇÃO que pode estar ocupada por uma PESSOA** — e o dado de hoje já faz essa separação
+sem saber: `cargo` é a função ("Encarregado de turno"), `nome` é quem ocupa ("Airton"). A única coisa
+que falta é a tela tratar como duas coisas, e aceitar `nome` vazio como **vaga** em vez de `'—'`.
+Daí saem os três gestos: criar função · mover função (vai com a equipe) · mover pessoa (a função fica).
 
 ⚠️ `tipo` e `braco` são **eixos diferentes** e não podem virar um campo só: `tipo` diz *o que o nó é*
 (uma pessoa ou um grupo), `braco` diz *que papel ele exerce sob aquele líder*. Um braço direito é uma

@@ -422,6 +422,34 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ✅ 2026-11-30 (d) — PC da Empresa — **Organograma**: modo editar desenhado (formato 1)
+O Diego aprovou o **formato 1** (a lista lateral vira destino de arrastar) e levantou o ponto que
+organizou o resto: o editar precisa **criar novas funções, mover funções e mover pessoas**. Desenho
+em `claude.ai/artifact/3XZXCqPx9Y25Jo3XbhKEcn`. Decisão 3 do blueprint fechada, decisão 14 criada.
+- 🔑 **FUNÇÃO e PESSOA são coisas diferentes, e o dado de hoje JÁ separa as duas sem saber:** `cargo`
+  é a função ("Encarregado de turno"), `nome` é quem ocupa ("Airton"). A tela é que nunca tratou
+  como duas coisas. Falta só aceitar `nome` vazio como **vaga**, em vez do `'—'` que o
+  `_orgSalvar` grava hoje.
+- ⭐ **A função vaga não é enfeite: é o que separa "mover pessoa" de "mover função".** Sem ela as
+  duas operações viram a mesma. E tapa um apagão de informação — quando alguém sai, hoje você
+  apagaria o cartão e sumiria junto o fato de que aquela área *precisa* daquela função.
+- 📌 **Um gesto, um significado.** Arrastar move SEMPRE a função, com tudo abaixo. Trocar quem ocupa
+  é ação com nome escrito no `⋯`, e o menu é **dividido em "função" e "pessoa" com a divisão
+  visível** — é exatamente a confusão que a tela precisa evitar. ⚠️ Quem for mexer: não ceda à
+  tentação de deixar arrastar "a pessoa" também; é aí que o usuário perde a noção do que moveu.
+- Soltar **em cima** de um cartão = novo chefe · **entre dois** = só reordena (barra azul) · **numa
+  área da lista** = muda de setor. O desenho avisa qual antes de largar. Soltar dentro do próprio
+  ramo é bloqueado.
+- Criar função pela `＋` do cartão ou por **＋ Nova área** no pé da lista. **A função vem primeiro e
+  a pessoa é opcional** — dá para desenhar a estrutura antes de ter gente para ela.
+- Excluir diz, ANTES do clique, para onde vai a equipe ("equipe sobe para Samuel W."). Barra de
+  desfazer depois de cada operação. ⚠️ Desfazer não é enfeite aqui: dado compartilhado + tela no HUB
+  = um arrastar sem querer reorganiza a empresa para todo mundo.
+- ⏳ **Antes de construir, falta o Diego responder:** função vaga entra? · excluir promove a equipe
+  em vez de apagar em cascata? · quem pode editar? · os dois "Estoque" são um setor ou dois?
+- ⚠️ **Nada foi construído.** O código do Organograma segue como está no ar. A ordem continua a do
+  blueprint: **fase 0 primeiro** (arrumar o dado sem mudar nada visível), depois esta tela.
+
 ### ✅ 2026-11-30 (c) — PC da Empresa — **Organograma**: tela de visualizar DECIDIDA
 O Diego olhou os 14 modelos e escolheu **a árvore clássica (visualizar 2) com o menu lateral
 (visualizar 5)** — uma combinação dos dois, não um deles. Desenho com as 19 áreas reais em
