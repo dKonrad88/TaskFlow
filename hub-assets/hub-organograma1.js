@@ -233,8 +233,19 @@
   //    cada uma. Com ~100 nós o custo é irrelevante e não existe operação cujo inverso eu possa
   //    errar. Desfazer aqui não é enfeite: o dado é compartilhado e a tela fica no HUB — um
   //    arrastar sem querer reorganiza a empresa para todo mundo.
-  var ultimo = null;   // {json, rotulo}
-  function instantaneo(rot){ var r=raiz(); if(r) ultimo={json:JSON.stringify(r), rotulo:rot||'a última mudança'}; }
+  // ⚠️ O instantâneo é tirado em TODA operação, mas a barra só aparece depois de uma EXCLUSÃO.
+  //    Por quê: o argumento original do desfazer era do tempo do arrastar, quando um gesto sem
+  //    querer reorganizava a empresa. No formulário o que você digitou você vê e digita de volta,
+  //    e a barra piscando a cada campo virou ruído (Diego, 30/11). Excluir é a única ação que
+  //    NÃO se desfaz digitando: ela leva a função e remaneja a equipe.
+  //    📌 O instantâneo continua sendo o da ÚLTIMA operação, qualquer que seja. Por isso a barra
+  //    some assim que você faz outra coisa: desfazer um excluir de dez edições atrás restauraria
+  //    a árvore inteira e apagaria as dez — pior do que não oferecer.
+  var ultimo = null;   // {json, rotulo, perigoso}
+  function instantaneo(rot, perigoso){
+    var r=raiz();
+    if(r) ultimo={json:JSON.stringify(r), rotulo:rot||'a última mudança', perigoso:!!perigoso};
+  }
   function desfazer(){
     if(!ultimo) return;
     var novo=JSON.parse(ultimo.json), r=raiz(); if(!r) return;
@@ -467,8 +478,9 @@
         if(norm(f.nome).indexOf(q)>=0 || norm(f.cargo).indexOf(q)>=0) tem=true; w(f); }); })(a);
       return tem;
     });
-    var desf = ultimo ? '<div class="og-desfazer"><button data-desfazer>↶ Desfazer</button>'+
-      '<span>'+escapeHTML(ultimo.rotulo)+'</span></div>' : '';
+    var desf = (ultimo && ultimo.perigoso)
+      ? '<div class="og-desfazer"><button data-desfazer>↶ Desfazer</button>'+
+        '<span>'+escapeHTML(ultimo.rotulo)+'</span></div>' : '';
     // ⚠️ Filtro de setor vindo do ⚙: quando há um escolhido, o editar mostra SÓ aquele bloco, sem
     //    a faixa de categoria em volta — a faixa é organização, e não faz sentido em volta de um
     //    resultado só. Pedido do Diego, 30/11: "quando filtrar, traga só o setor filtrado".

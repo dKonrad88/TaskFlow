@@ -422,6 +422,25 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-11-30 (s) — PC da Empresa — **Organograma**: barra de desfazer só depois de excluir
+"Não precisa isso", apontando a barra "Desfazer — mudou o cargo de Mauro".
+- 🔑 **O argumento original do desfazer caducou, e vale registrar por quê.** Eu o defendi com
+  força na fase 2: dado compartilhado + tela no HUB + **arrastar** = um gesto sem querer
+  reorganiza a empresa para todo mundo. ⚠️ Mas o arrastar morreu quando o editar virou formulário
+  (30/11). **Num formulário o que você digitou você vê, e digita de volta** — a barra piscando a
+  cada campo virou só ruído. 📌 Argumento de segurança amarrado a um gesto morre junto com o gesto.
+- ⭐ A barra agora só aparece depois de **excluir**, que é a única ação que não se desfaz digitando:
+  ela leva a função e remaneja a equipe. `instantaneo(rotulo, perigoso)` — só o `_orgDel` passa
+  `true`.
+- 📌 **O instantâneo continua sendo o da ÚLTIMA operação, qualquer que seja**, e é de propósito: a
+  barra some assim que você faz outra coisa. Desfazer um excluir de dez edições atrás restauraria
+  a árvore inteira e apagaria as dez — pior do que não oferecer.
+- 🐞 De quebra: o aviso dizia **"excluiu Cristiani"** ao apagar o setor RH. Num setor o `cargo` é
+  o nome da coisa e o `nome` é só quem a ocupa — para setor e empresa o cargo passa a vir primeiro.
+  Agora: "Excluir RH?" e "excluiu RH".
+- ✅ Conferido: editar cargo e renomear setor **não** mostram barra (e gravam) · excluir mostra, com
+  o nome certo · desfazer traz de volta e a barra some. Sem erro no console.
+
 ### ⭐ 2026-11-30 (r) — PC da Empresa — **Organograma v5**: setor pode ficar dentro de outro setor
 O Diego vai ter um **Gerente de Produção** entre ele e parte dos setores, quer o cargo criado sem
 nome por enquanto, e **quer criar ele mesmo, pelo editar**. Perguntou se dava. **Não dava** — e a
