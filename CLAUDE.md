@@ -422,6 +422,38 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-11-30 (b) — PC da Empresa — **Organograma**: braço direito, o HUB, e 14 mockups
+Duas informações do Diego mudaram o blueprint (`claude.ai/artifact/QyQrkW37fFiuL4HChA74X2`, v3), e
+saíram os mockups: **7 de Visualizar + 7 de Editar** em
+`claude.ai/artifact/U55Qye6CGtR1EbU1TgJXr6`. ⚠️ Ele pediu **7 de cada tela**, não 7 no total.
+- ⭐ **Braço direito.** Cada área tem líder **e** braço direito, e isso precisa aparecer. Virou a
+  lacuna (d) do blueprint. É o nó **assistente** dos organogramas clássicos: o Visio o posiciona
+  *abaixo e ao lado* do chefe, preso à linha vertical **antes** da fila de subordinados.
+- 📌 **Decisão de modelo (11):** a marca é `braco:true` **no nó da pessoa**, não um `bracoId` no
+  líder. ⚠️ `tipo` e `braco` são eixos diferentes e não podem virar um campo só — `tipo` é *o que o
+  nó é* (pessoa ou grupo), `braco` é *o papel que ele exerce sob aquele líder*. Com a marca no filho,
+  trocar de braço direito mexe num booleano, não em dois registros, e mover/excluir/colapsar seguem
+  sem caso especial.
+- ⏳ **Suspeita a confirmar:** alguns filhos únicos de hoje têm cara de braço direito, não de equipe
+  — **Valesca** sob o Stefano é o caso mais claro. A migração da fase 0 **não adivinha**: deixa todo
+  mundo falso e espera marcação.
+- ⭐ **A tela fica no HUB, para todo mundo ver como a empresa está organizada hoje.** Isso separa os
+  dois modos por público: **Visualizar é publicação** (ler sem aprender nada, funcionar no celular,
+  nenhum botão de editar — é onde um operador novo descobre a quem recorrer); **Editar é ferramenta**
+  (precisão, desfazer, cadastro em lote).
+- 🔄 **Mudei de recomendação na decisão 10.** Antes era "qualquer um edita, como hoje". Com a tela no
+  HUB, dado compartilhado e arrastar liberado, um toque errado de qualquer pessoa reorganiza a
+  empresa para todos. Agora: **ver é de todos, editar é de quem mantém.**
+- Os 14 modelos usam o mesmo recorte de 5 áreas, **com o Joel (Compras) sem braço e sem equipe de
+  propósito** — todo modelo precisa aguentar o caso vazio. Visualizar: árvore condensada · clássica
+  com colapsar · cartões por área · lista indentada · mestre-detalhe · colunas · radial. Editar:
+  arrastar · painel de propriedades · menu no cartão · tabela · gaveta de quem está fora · edição no
+  cartão · assistente de área.
+- 📌 **A tabela (editar 4) resolve algo que nenhuma outra resolve:** cadastrar os 19 braços direitos
+  de uma sentada. Provavelmente entra como tela de apoio, qualquer que seja a principal.
+- ⏳ **Esperando o Diego:** escolher 1 de Visualizar e 1 (ou 2) de Editar, mais as 13 decisões do
+  blueprint. Nada de código mudou — as duas telas seguem exatamente como estavam.
+
 ### 2026-11-30 — PC da Empresa — **Organograma**: blueprint da reforma (antes de qualquer tela)
 O Diego quer reorganizar o Organograma: manter o modo Editar que já existe, mas **poder mover gente**
 quando entra pessoa nova, e melhorar a visualização. Pediu **7 mockups** — e, antes deles, um

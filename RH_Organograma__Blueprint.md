@@ -30,9 +30,21 @@ Abri a tela e li o estado real, não o código só.
 - **Não existe mover.** Nenhuma função reparenteia um nó.
 - `_orgDel` exclui o nó **e tudo que está abaixo dele** ("Excluir Fulano e tudo abaixo?").
 
+### Os dois modos têm públicos diferentes — e isso manda no desenho
+
+| | **Visualizar** | **Editar** |
+|---|---|---|
+| Quem usa | **todo mundo no HUB** | quem mantém a estrutura |
+| Quantas vezes | olha, entende, fecha | sessões longas, muitas mudanças |
+| O que precisa | ler sem aprender nada, funcionar no celular, caber na tela | precisão, desfazer, cadastrar em lote |
+| O que não pode | mostrar botão de editar, exigir zoom, pedir manual | perder uma mudança |
+
+**Visualizar é uma publicação, não uma ferramenta.** É a tela em que um operador novo descobre a
+quem recorrer. Isso é exatamente o oposto de hoje, onde o nome sai em 6&nbsp;px.
+
 ---
 
-## 2. Os três problemas, que são diferentes entre si
+## 2. As quatro lacunas, que são diferentes entre si
 
 Vale separar, porque cada um se resolve numa fase distinta e misturá-los é o que faz redesenho virar reforma.
 
@@ -44,6 +56,18 @@ O `_orgFit` resolve "não ter rolagem lateral" sacrificando o texto. Com 19 irm�
 
 **(c) Falta mover.**
 Era o seu pedido: *entrou gente nova, preciso organizar*. Hoje o caminho é **apagar e recriar** no pai certo — e, se o nó tinha filhos, eles vão junto para o lixo.
+
+**(d) O braço direito não tem onde existir.**
+Cada área tem um líder e um **braço direito**, e isso precisa aparecer. Hoje a árvore só sabe dizer
+"é filho de" — um braço direito fica na mesma fila dos subordinados, indistinguível deles.
+
+Isso tem nome e tem solução conhecida: é o nó **assistente** dos organogramas clássicos. O Visio o
+posiciona *abaixo e ao lado* do chefe, pendurado na linha vertical **antes** da fila de subordinados
+— o desenho já diz "este não é mais um da fila". É o tratamento que vou usar nos mockups.
+
+⚠️ **E isso pode já estar no dado, escondido.** Alguns filhos únicos de hoje têm cara de braço
+direito, não de equipe: **Valesca** sob o Stefano (PCP) é o caso mais claro. Se for, a migração da
+fase 0 pode marcá-los — mas só com a sua confirmação, item a item.
 
 ---
 
@@ -78,12 +102,18 @@ Minha recomendação em **negrito**. Responda só os números que quiser mudar.
 | 7 | **Layout para 19 irmãos** | (a) uma linha e zoom · **(b) empilhar em coluna sob o pai (condensado)** · (c) quebrar em várias linhas | **(b)** — é o padrão "condensed tree"/"fishbone" dos produtos do ramo, e usa a vertical que hoje está sobrando |
 | 8 | **Colapsar ramos** | (a) não · **(b) sim, e lembra o que estava fechado** | **(b)** |
 | 9 | **O organograma é de pessoas ou de cargos?** | (a) pessoas · (b) cargos/setores · **(c) pessoa com o cargo embaixo, como hoje** | **(c)** — é o que já está e funciona |
-| 10 | **Quem pode editar** | **(a) qualquer um que abre a tela (hoje)** · (b) só RH/admin | **(a)** por ora — mas o dado é compartilhado, então **o que um mexe, todos veem**. Vale saber antes de soltar o arrastar |
+| 10 | **Quem pode editar** | (a) qualquer um que abre a tela (hoje) · **(b) ver é de todos, editar é de quem mantém** | **(b)** — ⚠️ *mudei de ideia aqui.* Recomendava (a) antes de você me dizer que a tela fica no HUB para todo mundo. Com 1 estrutura, dado compartilhado e arrastar liberado, um toque errado de qualquer pessoa reorganiza a empresa para todos. Ver continua aberto a todos |
+| 11 | **Como marcar o braço direito** | (a) campo `bracoId` no líder, apontando um filho · **(b) marca `braco:true` no próprio nó da pessoa** · (c) um tipo de nó à parte | **(b)** — ele continua filho do líder, e a marca é só *o papel que ele exerce ali*. (a) cria um segundo jeito de dizer de quem a pessoa é filha, e dois jeitos sempre divergem |
+| 12 | **Quantos braços direitos por líder** | **(a) um — marcar outro passa a marca** · (b) quantos quiser | **(a)** — foi o que você descreveu, e assim não existe estado de erro para tratar |
+| 13 | **O braço direito pode ter equipe embaixo dele?** | **(a) sim** · (b) não | **(a)** — é comum o braço tocar a linha enquanto o líder faz o resto; e proibir seria regra inventada por mim |
 
 **Duas perguntas abertas, que só você responde:**
 
 - Os **dois "Estoque"** (Samuel L. e Cleusa) são o mesmo setor com dois responsáveis, ou setores diferentes?
 - Na equipe do Rogério existe um terceiro nível solto — "Claudia, João, Julia" pendurado na lista de nomes. É sub-equipe de verdade ou foi engano?
+- **Quem é o braço direito de cada uma das 19 áreas?** Vou precisar da lista. Alguns talvez já estejam
+  na árvore como filho único (a Valesca do Stefano); os outros são gente nova a cadastrar. Se preferir,
+  faço a tela primeiro e você preenche direto nela — é mais rápido que me ditar 19 nomes.
 
 ---
 
@@ -95,11 +125,13 @@ A ordem não é arbitrária: cada fase existe para a seguinte não precisar ser 
 - `taskflow_org` entra na **lista (A)** do guia de migração pro backend.
 - Migração dos nós de texto: `"Samuel, Luiza, Camila"` vira três nós-pessoa dentro de um nó-grupo, **uma vez só**, com versão no dado (`v:2`) para não rodar duas vezes.
 - Cada nó ganha `pessoaId` (opcional) apontando para o `people[]`, casado por nome quando bater sem ambiguidade — e **deixado em branco quando não bater**, nunca chutado.
+- Cada nó ganha `braco` (falso por padrão). A migração **não adivinha** quem é braço direito: deixa todo mundo falso e espera a marcação.
 - *Pronto quando:* a tela desenha igualzinho à de hoje, com o dado novo por baixo. Nenhuma mudança visível.
 - *Por que primeiro:* mover e desenhar em cima de string com vírgula é construir no barro.
 
 ### Fase 1 — Legibilidade *(só visualização)*
 - Layout condensado: filhos empilhados em coluna sob o pai, em vez de uma linha de 2369 px.
+- **Braço direito sai da fila:** vai para um ramo lateral, pendurado na linha do líder antes dos subordinados, com um marcador próprio no cartão. É o que faz "líder + braço" ser lido como uma dupla, e não como chefe e mais um.
 - Colapsar/expandir ramo, com o estado lembrado.
 - Controle de zoom explícito (−/+/ajustar) no lugar do ajuste automático silencioso, e **piso de legibilidade**: nunca abaixo do tamanho em que o nome ainda se lê.
 - *Pronto quando:* dá para ler os 31 nós na tela sem apertar os olhos, e sem rolagem horizontal **de página**.
@@ -107,6 +139,7 @@ A ordem não é arbitrária: cada fase existe para a seguinte não precisar ser 
 ### Fase 2 — Mover *(o seu pedido)*
 - Arrastar e soltar com indicador de onde vai cair, mais "mover para…" por menu.
 - O ramo vai junto. Bloqueio contra soltar um nó dentro do próprio ramo (ciclo).
+- **Marcar e desmarcar braço direito** num clique, pelas mesmas ações do cartão. Marcar um segundo passa a marca do primeiro, sem erro nem aviso.
 - Desfazer do último movimento.
 - Excluir passa a promover os filhos, em vez de apagá-los.
 - *Pronto quando:* entra gente nova e você reorganiza sem apagar nada.
@@ -126,10 +159,20 @@ Busca com foco num ramo · contagem de pessoas por área · exportar/imprimir ·
 **Modelo alvo** (compatível com o de hoje; campos novos são opcionais)
 
 ```js
-{ id, nome, cargo, tipo:'pessoa'|'grupo', pessoaId:null, aberto:true, filhos:[] }
+{ id, nome, cargo, tipo:'pessoa'|'grupo', braco:false, pessoaId:null, aberto:true, filhos:[] }
 ```
 
+⚠️ `tipo` e `braco` são **eixos diferentes** e não podem virar um campo só: `tipo` diz *o que o nó é*
+(uma pessoa ou um grupo), `braco` diz *que papel ele exerce sob aquele líder*. Um braço direito é uma
+pessoa como qualquer outra — muda só a posição dele no desenho.
+
 **Layout condensado.** O desenho de hoje é `<ul>/<li>` com `display:inline-block` e as linhas feitas de `::before`/`::after`. Empilhar em coluna é trocar o `inline-block` por bloco num modo alternativo e redesenhar os conectores em L — mesma estrutura de HTML, CSS diferente. Não precisa de biblioteca.
+
+**Braço direito.** Na hora de desenhar, os filhos de um nó saem separados em dois grupos: o marcado
+vai para um ramo lateral, preso à linha vertical do líder acima da fila; o resto segue na fila normal.
+No dado ele continua um filho igual aos outros, o que mantém mover, excluir e colapsar funcionando
+sem caso especial. Como a marca vive no filho e não no pai, trocar de braço direito é mexer em um
+campo booleano, não em dois registros.
 
 **Mover.** HTML5 drag-and-drop nativo (`draggable`, `dragover`, `drop`) resolve no desktop; o menu "mover para…" cobre o resto. A operação é uma só — `mover(idQueVai, idDoNovoPai)` — que valida ciclo, remove do pai antigo, insere no novo e salva. O desfazer guarda `{id, paiAntigo, índice}`: uma pilha de um nível basta.
 
@@ -156,3 +199,4 @@ Padrões conferidos em produtos do ramo, não em estudo de usabilidade — são 
 - [Syncfusion — Organizational Charts](https://www.syncfusion.com/diagram-sdk/organizational-charts): colapsar esconde filhos sem apagar; orientação e alinhamento definidos por sub-árvore, não só para o gráfico inteiro.
 - [Anaplan — hierarchy chart](https://community.anaplan.com/discussion/162159/redesign-your-organization-in-seconds-a-leaders-and-builders-guide-to-the-new-hierarchy-chart): paginação por cartão — mostra os primeiros filhos e um "ver próximos".
 - [Creately — large org charts](https://creately.com/blog/hr-planning/how-to-make-a-large-org-chart-readable/): colapsar ramos e focar num setor; e a vista nunca altera a hierarquia por baixo.
+- [Visio — organization chart](https://support.microsoft.com/en-us/visio/create-an-organization-chart-in-visio) e a [documentação do Organization Chart Solution](https://technet.microsoft.com/en-us/library/cc751341.aspx): o nó **Assistant** é posicionado *abaixo e ao lado* do chefe, fora da fila dos subordinados — é o tratamento do braço direito. A Microsoft também sugere **linha pontilhada** para relações secundárias de reporte.
