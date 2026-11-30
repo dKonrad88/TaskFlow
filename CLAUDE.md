@@ -422,6 +422,32 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ✅ 2026-11-30 (c) — PC da Empresa — **Organograma**: tela de visualizar DECIDIDA
+O Diego olhou os 14 modelos e escolheu **a árvore clássica (visualizar 2) com o menu lateral
+(visualizar 5)** — uma combinação dos dois, não um deles. Desenho com as 19 áreas reais em
+`claude.ai/artifact/7ckQdGyndHUvA3TnDz8372`. Decisão 7 do blueprint fechada.
+- ⭐ **Por que a combinação funciona:** a lista lateral conserta justamente o que a árvore clássica
+  perdia. **A largura passa a depender do que está selecionado, não das 19 áreas** — clicou numa
+  área, a árvore mostra Diego → aquela área, com o braço direito no ramo lateral. A árvore nunca
+  precisa encolher, então o `_orgFit` de hoje sai de cena.
+- A lista traz **área + nome do líder + contagem de pessoas**, e a **busca acha pessoa, não só área**
+  — é a resposta para "onde está o Gelson?", que a árvore sozinha nunca deu.
+- Item **"Visão geral"** no topo mostra as 19 de uma vez, **quebrando em linhas**. É o único lugar do
+  desenho que abre mão da fila única; em troca, nada fica em 6px.
+- 📌 **No celular a lista vira caixa de seleção no topo e a árvore empilha** — mesma tela, sem versão
+  separada. Isso importa porque a tela fica no HUB, para todo mundo.
+- Para **editar**, sugeri 3 formatos em cima desse layout: **(1) a lista vira destino de arrastar** —
+  solta a pessoa em cima da área na lista; **(2) a lista vira painel da pessoa** — mesma geometria,
+  "responde a" como select; **(3) tabela da área selecionada**, com a lista filtrando em vez de
+  desenhar.
+- 💡 **O formato 1 é a ideia que só existe por causa dessa escolha:** o maior defeito de arrastar é o
+  destino estar fora da tela, e a lista lateral está **sempre visível e sempre completa** — mover
+  alguém de Qualidade para o Almoxarifado vira um gesto só. Recomendei 1 + 3 (a tabela atrás de um
+  botão, para o mutirão dos 19 braços direitos). O 2 eu descartei: o painel ocupa exatamente o lugar
+  da lista, que é a melhor parte da tela escolhida.
+- ⏳ **Ainda aberto:** qual formato de editar, mais as decisões 5 (excluir: hoje apaga tudo abaixo) e
+  10 (quem pode editar, agora que a tela fica no HUB). Nenhum código mudou ainda.
+
 ### 2026-11-30 (b) — PC da Empresa — **Organograma**: braço direito, o HUB, e 14 mockups
 Duas informações do Diego mudaram o blueprint (`claude.ai/artifact/QyQrkW37fFiuL4HChA74X2`, v3), e
 saíram os mockups: **7 de Visualizar + 7 de Editar** em

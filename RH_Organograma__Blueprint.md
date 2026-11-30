@@ -99,7 +99,7 @@ Minha recomendação em **negrito**. Responda só os números que quiser mudar.
 | 4 | **Ao mover, leva quem está abaixo?** | **(a) sim, o ramo inteiro vai junto** · (b) pergunta toda vez | **(a)** — é o que Lucid e Syncfusion fazem, e é o que a cabeça espera |
 | 5 | **Ao excluir, o que acontece com quem está abaixo?** | (a) apaga tudo (hoje) · **(b) sobe um nível, para o avô** · (c) pergunta | **(b)** — hoje um clique errado apaga um setor inteiro, sem desfazer |
 | 6 | **Desfazer** | (a) não tem · **(b) desfazer do último movimento** | **(b)** — mover sem desfazer dá medo de usar, e medo de usar mata a tela |
-| 7 | **Layout para 19 irmãos** | (a) uma linha e zoom · **(b) empilhar em coluna sob o pai (condensado)** · (c) quebrar em várias linhas | **(b)** — é o padrão "condensed tree"/"fishbone" dos produtos do ramo, e usa a vertical que hoje está sobrando |
+| 7 | **Layout para 19 irmãos** | ~~uma linha e zoom · empilhar em coluna · quebrar em linhas~~ | ✅ **DECIDIDO 30/11: árvore clássica + menu lateral.** O Diego escolheu. A lista de áreas é a navegação, então **a largura passa a depender do que está selecionado, não das 19 áreas** — a árvore nunca encolhe. A "Visão geral" é o único ponto que quebra em linhas. Desenho em `claude.ai/artifact/7ckQdGyndHUvA3TnDz8372` |
 | 8 | **Colapsar ramos** | (a) não · **(b) sim, e lembra o que estava fechado** | **(b)** |
 | 9 | **O organograma é de pessoas ou de cargos?** | (a) pessoas · (b) cargos/setores · **(c) pessoa com o cargo embaixo, como hoje** | **(c)** — é o que já está e funciona |
 | 10 | **Quem pode editar** | (a) qualquer um que abre a tela (hoje) · **(b) ver é de todos, editar é de quem mantém** | **(b)** — ⚠️ *mudei de ideia aqui.* Recomendava (a) antes de você me dizer que a tela fica no HUB para todo mundo. Com 1 estrutura, dado compartilhado e arrastar liberado, um toque errado de qualquer pessoa reorganiza a empresa para todos. Ver continua aberto a todos |
@@ -130,7 +130,9 @@ A ordem não é arbitrária: cada fase existe para a seguinte não precisar ser 
 - *Por que primeiro:* mover e desenhar em cima de string com vírgula é construir no barro.
 
 ### Fase 1 — Legibilidade *(só visualização)*
-- Layout condensado: filhos empilhados em coluna sob o pai, em vez de uma linha de 2369 px.
+- ✅ **Menu lateral com as 19 áreas** (busca de pessoa inclusa) + árvore clássica à direita, mostrando Diego → a área selecionada. É o que tira a largura da equação, sem abrir mão do desenho que todo mundo reconhece.
+- Item **"Visão geral"** no topo da lista, com as 19 áreas quebrando em linhas — o único lugar que abre mão da fila única.
+- No celular a lista vira caixa de seleção no topo e a árvore empilha. **Mesma tela, sem versão separada.**
 - **Braço direito sai da fila:** vai para um ramo lateral, pendurado na linha do líder antes dos subordinados, com um marcador próprio no cartão. É o que faz "líder + braço" ser lido como uma dupla, e não como chefe e mais um.
 - Colapsar/expandir ramo, com o estado lembrado.
 - Controle de zoom explícito (−/+/ajustar) no lugar do ajuste automático silencioso, e **piso de legibilidade**: nunca abaixo do tamanho em que o nome ainda se lê.
