@@ -68,15 +68,23 @@
   // ⚠️ A raiz é a EMPRESA. Abaixo dela vêm as DIREÇÕES (o Diego e o Mauro), e só então os SETORES.
   //    📌 Quem mexer: NÃO volte a ler `raiz().filhos` como se fossem os setores — são as direções.
   function direcoes(){ var r=raiz(); return r ? (r.filhos||[]) : []; }
+  // ⚠️ SETOR é `tipo:'setor'`, em QUALQUER profundidade — não "o que está logo abaixo de uma
+  //    direção". Foi o que destravou o nível intermediário (um "Gerente de Produção" entre o
+  //    Diego e parte dos setores). A ordem é a da árvore, com o pai antes dos filhos.
   function areas(){
     var out=[];
-    direcoes().forEach(function(d){ (d.filhos||[]).forEach(function(a){ out.push(a); }); });
+    direcoes().forEach(function(d){
+      (function w(n){ (n.filhos||[]).forEach(function(f){
+        if(f.tipo==='setor'){ out.push(f); w(f); } }); })(d);
+    });
     return out;
   }
+  function setorPai(a){ var p=a&&pai(a.id); return (p && p.tipo==='setor') ? p : null; }
+  function fundura(a){ var n=0, p=setorPai(a); while(p){ n++; p=setorPai(p); } return n; }
   function direcaoDe(a){
-    var achou=null;
-    direcoes().forEach(function(d){ if((d.filhos||[]).indexOf(a)>=0) achou=d; });
-    return achou;
+    var p=a&&pai(a.id);
+    while(p && p.tipo==='setor') p=pai(p.id);
+    return (p && p.tipo==='direcao') ? p : null;
   }
 
   // ── categorias: Administrativo, Produção, … ───────────────────────────────────────────────
@@ -110,7 +118,11 @@
   // Vaga aberta = nó-pessoa SEM alguém, mas COM uma função (ou marcado como vago).
   // ⚠️ Um nó totalmente em branco NÃO é vaga: é um nó por preencher, e continua saindo como '—'
   //    igual a antes. Sem essa distinção a tela anunciaria vagas vindas de lixo do dado antigo.
-  function ehVaga(n){ return n && n.tipo==='pessoa' && !n.nome && (n.cargo || n.vagaDesde); }
+  // ⚠️ Vale para SETOR também, não só para `pessoa`: um setor sem responsável é exatamente uma
+  //    vaga aberta — é assim que o "Gerente de Produção" sem nome aparece.
+  function ehVaga(n){
+    return n && (n.tipo==='pessoa' || n.tipo==='setor') && !n.nome && (n.cargo || n.vagaDesde);
+  }
   function bracoDe(n){ return filhos(n).filter(function(f){ return f.braco; })[0] || null; }
   function filhosSemBraco(n){ var b=bracoDe(n); return filhos(n).filter(function(f){ return f!==b; }); }
 
@@ -120,7 +132,9 @@
     (n.filhos||[]).forEach(function(f){ t += conta(f, fn); });
     return t;
   }
-  function contaPessoas(n){ return conta(n, function(x){ return x.tipo==='pessoa' && !!x.nome; }); }
+  // qualquer nó COM NOME é uma pessoa no organograma — ela pode estar ocupando uma direção, um
+  // setor ou um cartão solto. Prender a contagem ao `tipo` deixava de fora os líderes.
+  function contaPessoas(n){ return conta(n, function(x){ return !!x.nome; }); }
   function contaVagas(n){ return conta(n, ehVaga); }
 
   function listaVagas(){
@@ -210,7 +224,7 @@
   function pai(id){ return (typeof _orgFindParent==='function') ? _orgFindParent(id) : null; }
   function ehRaiz(n){ var r=raiz(); return !!(r && n && n.id===r.id); }
   // ÁREA = filho de uma DIREÇÃO. Nela o `cargo` não é um cargo: é o NOME DO SETOR.
-  function ehArea(n){ var p=n&&pai(n.id); return !!(p && p.tipo==='direcao'); }
+  function ehArea(n){ return !!(n && n.tipo==='setor'); }
   function ehDirecao(n){ return !!(n && n.tipo==='direcao'); }
   function hojeBR(){ var d=new Date(); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
 
@@ -290,13 +304,15 @@
     _orgSave(); return true;
   }
 
+  // ⚠️ Nasce sob a PRIMEIRA direção, não sob a raiz: filho da raiz seria uma direção nova, não um
+  //    setor. Depois é só trocar o "responde a" dele para onde quiser, inclusive outro setor.
   function novaArea(){
-    var r=raiz(); if(!r) return null;
-    instantaneo('criou uma área');
-    if(!r.filhos) r.filhos=[];
-    var n={ id:_orgNewId(), nome:'', cargo:'', tipo:'pessoa', braco:false,
+    var d=direcoes()[0]; if(!d) return null;
+    instantaneo('criou um setor');
+    if(!d.filhos) d.filhos=[];
+    var n={ id:_orgNewId(), nome:'', cargo:'', tipo:'setor', braco:false,
             pessoaId:null, vagaDesde:null, filhos:[] };
-    r.filhos.push(n); _orgSave(); return n.id;
+    d.filhos.push(n); _orgSave(); return n.id;
   }
 
   // ══ QUEM RESPONDE PELA FUNÇÃO ══════════════════════════════════════════════════════════════
@@ -374,6 +390,7 @@
       if(dentroDe(no.id, a.id)) return;             // não pode responder ao próprio ramo
       var itens='<option value="'+a.id+'"'+(pai(no.id)===a?' selected':'')+'>— direto no setor —</option>';
       (function w(n,prof){ (n.filhos||[]).forEach(function(f){
+        if(f.tipo==='setor') return;          // setor tem optgroup próprio
         if(f.id===no.id || dentroDe(no.id, f.id)) return;
         itens+='<option value="'+f.id+'"'+(pai(no.id)===f?' selected':'')+'>'+
           new Array(prof+1).join('　')+escapeHTML(f.nome||f.cargo||'—')+'</option>';
@@ -398,7 +415,9 @@
 
   function blocoSetor(a){
     var pessoas=[];
+    // ⚠️ setor filho NÃO entra na lista de pessoas: ele tem bloco próprio, logo abaixo e indentado
     (function w(n,prof){ (n.filhos||[]).forEach(function(f){
+      if(f.tipo==='setor') return;
       pessoas.push({no:f, area:a, prof:prof}); w(f,prof+1); }); })(a,0);
     var cats=categoriasApp(), atual=catDe(a);
     var opc='<option value="">sem categoria</option>'+cats.map(function(c){
@@ -407,16 +426,26 @@
       ? people.filter(function(p){ return p&&!p.archived&&p.name&&p.id!=='p1779098378105'; }) : [];
     var sug=lista.map(function(p){ return '<option value="'+escapeAttr(p.name)+'">'; }).join('')+
       pessoas.map(function(x){ return x.no.nome?'<option value="'+escapeAttr(x.no.nome)+'">':''; }).join('');
-    return '<section class="oge-set"><header class="oge-h">'+
+    // indentação pela fundura: um setor dentro de outro aparece encaixado, logo abaixo do pai
+    var sp=setorPai(a);
+    return '<section class="oge-set'+(sp?' oge-filho':'')+'" style="margin-left:'+(fundura(a)*26)+'px">'+
+      '<header class="oge-h">'+
+        (sp?'<span class="oge-dentro">dentro de '+escapeHTML(sp.cargo||rotulo(sp)||'—')+'</span>':'')+
         '<input class="oge-setor" data-esetor="'+a.id+'" value="'+escapeAttr(a.cargo||'')+'" placeholder="Nome do setor">'+
         '<label class="oge-f"><span>Responsável</span>'+
           '<input class="oge-i" list="oge-sug-'+a.id+'" data-eresp="'+a.id+'" value="'+escapeAttr(a.nome||'')+'" placeholder="ninguém — vaga aberta">'+
           '<datalist id="oge-sug-'+a.id+'">'+sug+'</datalist></label>'+
         '<label class="oge-f"><span>Categoria</span><select class="oge-i" data-ecat="'+a.id+'">'+opc+'</select></label>'+
-        // a quem o setor responde no topo: Diego ou Mauro
-        '<label class="oge-f"><span>Direção</span><select class="oge-i" data-edir="'+a.id+'">'+
+        // ⚠️ A QUEM o setor responde: uma direção OU outro setor. É o que permite criar um nível
+        //    intermediário ("Gerente de Produção") e pendurar parte dos setores nele.
+        '<label class="oge-f"><span>Responde a</span><select class="oge-i" data-edir="'+a.id+'">'+
           direcoes().map(function(d){ return '<option value="'+d.id+'"'+
-            (direcaoDe(a)===d?' selected':'')+'>'+escapeHTML(d.nome||d.cargo||'—')+'</option>'; }).join('')+
+            (pai(a.id)===d?' selected':'')+'>'+escapeHTML(d.nome||d.cargo||'—')+'</option>'; }).join('')+
+          '<optgroup label="Dentro de outro setor">'+
+            areas().filter(function(x){ return x.id!==a.id && !dentroDe(a.id, x.id); })
+              .map(function(x){ return '<option value="'+x.id+'"'+(pai(a.id)===x?' selected':'')+'>'+
+                new Array(fundura(x)+1).join('　')+escapeHTML(x.cargo||rotulo(x)||'—')+'</option>'; }).join('')+
+          '</optgroup>'+
         '</select></label>'+
         '<span class="oge-cont">'+contaPessoas(a)+' pessoas</span>'+
         '<button class="oge-lixo" data-edel="'+a.id+'" title="Excluir o setor">✕</button>'+
@@ -617,10 +646,15 @@
     if(!a) return geralHTML();
     // empresa e direção aparecem como contexto: sem elas o desenho não diz a QUEM o setor responde,
     // que é justamente o que passou a ter duas respostas possíveis
+    // a cadeia inteira até o setor: empresa → direção → [setores acima] → o setor. Sem ela o
+    // desenho não diria que a Qualidade responde ao Gerente de Produção, e não ao Diego.
+    var acima=[], p=setorPai(a);
+    while(p){ acima.unshift(p); p=setorPai(p); }
     var d=direcaoDe(a);
     return '<div class="og-tr">'+noHTML(r,'raiz')+
       '<div class="og-vlin"></div>'+
       (d ? noHTML(d,'lider')+'<div class="og-vlin"></div>' : '')+
+      acima.map(function(x){ return noHTML(x,'lider')+'<div class="og-vlin"></div>'; }).join('')+
       '<ul>'+ramoHTML(a,'lider')+'</ul></div>';
   }
 

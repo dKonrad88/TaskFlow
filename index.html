@@ -16925,8 +16925,21 @@ function _orgSeed(){
 // só; com dois, não havia onde pendurar o segundo sem pô-lo abaixo do primeiro, que seria mentira.
 // 📌 A migração põe TODOS os setores sob a primeira direção: não dá para adivinhar quais são do
 //    Mauro, e chutar daria trabalho de conferir. O Diego move no editar.
-const ORG_V = 4;
+// v5 (30/11): SETOR vira um tipo próprio, em vez de "o que estiver logo abaixo de uma direção".
+// ⚠️ Antes um setor era definido pela POSIÇÃO (filho de direção), e por isso não dava para pôr um
+//    setor debaixo de outro: ele deixaria de ser setor. O Diego precisa de um "Gerente de
+//    Produção" entre ele e parte dos setores — um nível intermediário. Com `tipo:'setor'` a
+//    posição deixa de definir o que a coisa é, e o aninhamento passa a ser possível.
+const ORG_V = 5;
 function _orgBkpKey(v){ return 'taskflow_org_bkp_v'+v; }
+
+function _orgMarcarSetores(raiz){
+  (raiz.filhos||[]).forEach(function(d){
+    if(d.tipo!=='direcao') return;
+    (d.filhos||[]).forEach(function(s){ if(s.tipo!=='setor') s.tipo='setor'; });
+  });
+  return raiz;
+}
 
 function _orgSubirDirecao(raiz){
   if(raiz.tipo==='empresa') return raiz;
@@ -16991,7 +17004,9 @@ function _orgLigarPessoas(raiz){
   people.forEach(p=>{ if(p.archived) return; const k=_orgNorm(p.name); if(!k) return; (idx[k]=idx[k]||[]).push(p.id); });
   let n=0;
   (function w(no){
-    if(no.tipo==='pessoa' && !no.pessoaId && no.nome){
+    // vale para qualquer nó COM NOME: a partir da v4/v5 uma pessoa também ocupa uma direção ou
+    // um setor, e não só um nó `tipo:'pessoa'`
+    if(!no.pessoaId && no.nome){
       const c=idx[_orgNorm(no.nome)];
       if(c && c.length===1){ no.pessoaId=c[0]; n++; }
     }
@@ -17013,7 +17028,7 @@ function _orgDissolverGrupos(n){
 function _orgLoad(){
   try{ const s=safeLSGet(LS_ORG); _orgData=s?JSON.parse(s):null; }catch(e){ _orgData=null; }
   if(!_orgData||!_orgData.id){
-    _orgData=_orgSubirDirecao(_orgDissolverGrupos(_orgMigrar(_orgSeed())));
+    _orgData=_orgMarcarSetores(_orgSubirDirecao(_orgDissolverGrupos(_orgMigrar(_orgSeed()))));
     _orgLigarPessoas(_orgData); _orgData.v=ORG_V; _orgSave(); return _orgData;
   }
   const de=_orgData.v||1;
@@ -17024,6 +17039,7 @@ function _orgLoad(){
     _orgMigrar(_orgData);            // idempotente: num dado já v2 só garante os campos novos
     _orgDissolverGrupos(_orgData);   // v3: cada pessoa vira um cartão seu
     _orgSubirDirecao(_orgData);      // v4: empresa no topo, direções abaixo dela
+    _orgMarcarSetores(_orgData);     // v5: setor vira tipo, e pode aninhar
     const lig=_orgLigarPessoas(_orgData);
     _orgData.v=ORG_V; _orgSave();
     console.info('[org] dado migrado de v'+de+' para v'+ORG_V+' · '+lig+' nós ligados ao cadastro de pessoas');

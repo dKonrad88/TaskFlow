@@ -422,6 +422,35 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-11-30 (r) — PC da Empresa — **Organograma v5**: setor pode ficar dentro de outro setor
+O Diego vai ter um **Gerente de Produção** entre ele e parte dos setores, quer o cargo criado sem
+nome por enquanto, e **quer criar ele mesmo, pelo editar**. Perguntou se dava. **Não dava** — e a
+razão é de modelo, não de tela.
+- 🔑 **Setor era definido pela POSIÇÃO** ("o que estiver logo abaixo de uma direção"). Por isso não
+  dava para pôr um setor debaixo de outro: ele deixaria de ser setor e viraria uma pessoa solta
+  dentro do bloco de cima. ⭐ **v5: `tipo:'setor'`.** A posição deixa de definir o que a coisa é, e
+  o aninhamento passa a ser possível em qualquer profundidade.
+- `areas()` agora varre a árvore procurando `tipo==='setor'`, em vez de ler `direcao.filhos`.
+  Novos: `setorPai()`, `fundura()`, e `direcaoDe()` subindo até achar a direção.
+- O select do cabeçalho do setor virou **"Responde a"**, com as direções **e** um grupo "Dentro de
+  outro setor". É só isso que o Diego precisa para montar o nível dele.
+- 🐞 **Duas coisas que a v5 teria quebrado em silêncio, pegas antes:**
+  (1) `ehVaga` exigia `tipo==='pessoa'` — um setor sem responsável deixaria de ser vaga, justamente
+  o caso do "Gerente de Produção" sem nome. Agora aceita `setor` também.
+  (2) `contaPessoas` contava só `tipo==='pessoa'` — os líderes de setor e as direções sumiriam da
+  contagem. Agora conta **qualquer nó com nome**, que é o que "pessoa no organograma" quer dizer.
+  O mesmo valia para o `_orgLigarPessoas`.
+- No editar o setor filho aparece **indentado, logo abaixo do pai**, com a tarja "dentro de X", e
+  não entra na lista de pessoas do pai — tem bloco próprio. Na árvore a cadeia mostra tudo:
+  empresa → direção → setores acima → setor → equipe.
+- 📌 **＋ Novo setor nasce sob a PRIMEIRA direção**, não sob a raiz: filho da raiz seria uma direção
+  nova. Depois é só trocar o "responde a".
+- ✅ Conferido fazendo o caminho dele inteiro, sem tocar no dado por fora: ⚙ → ＋ Novo setor →
+  nomear "Gerente de Produção" (fica vaga aberta, entra no contador) → pôr Linha Salgados e
+  Qualidade dentro dele pelo "Responde a". Árvore mostrando
+  **Klain → Diego → Vaga aberta/Gerente de Produção → Samuel W./Linha Salgados → equipe**.
+  Sem erro no console.
+
 ### ⭐ 2026-11-30 (q) — PC da Empresa — **Organograma**: controles num ícone, e a DIREÇÃO no topo
 Dois pedidos do Diego numa tacada.
 - ⭐ **"Coloca em um ícone, dentro, e organiza."** Modo, agrupamento, filtro de setor, novo setor,
