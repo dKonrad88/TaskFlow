@@ -94,7 +94,7 @@ Minha recomendação em **negrito**. Responda só os números que quiser mudar.
 | # | Pergunta | Opções | Recomendo |
 |---|---|---|---|
 | 1 | **Fonte da verdade** | (a) organograma segue árvore própria de texto · (b) passa a ler as pessoas reais do app · **(c) híbrido: o nó aponta para uma pessoa do cadastro quando ela existe, e aceita texto livre quando não existe** | **(c)** — (b) puro trava enquanto o cadastro não estiver completo; (a) perpetua a divergência |
-| 2 | **Granularidade** | (a) equipe continua uma caixa com vários nomes · **(b) cada pessoa é um nó** | **(b)**, com a caixa de equipe virando um nó-grupo que *contém* pessoas |
+| 2 | **Granularidade** | ~~caixa com vários nomes · cada pessoa é um nó~~ | ✅ **FEITO 30/11, na v3.** Estava decidido desde o começo e no dado desde a fase 0, mas o desenho só cumpriu agora: os nós `grupo` se dissolveram e cada pessoa é um cartão. Sem isso não havia como marcar ninguém como braço direito |
 | 3 | **Como mover** | ~~arrastar · menu · os dois~~ | ✅ **DECIDIDO 30/11: formato 1.** Arrastar move a **função** (com tudo abaixo), e a lista lateral é destino — o alvo está sempre na tela, mesmo sendo a 17ª área. O menu `⋯` do cartão cobre o que arrastar não faz: trocar a pessoa, e o celular. Desenho em `claude.ai/artifact/3XZXCqPx9Y25Jo3XbhKEcn` |
 | 4 | **Ao mover, leva quem está abaixo?** | **(a) sim, o ramo inteiro vai junto** · (b) pergunta toda vez | **(a)** — é o que Lucid e Syncfusion fazem, e é o que a cabeça espera |
 | 5 | **Ao excluir, o que acontece com quem está abaixo?** | ~~apaga tudo · sobe um nível · pergunta~~ | ✅ **DECIDIDO 30/11: sobe um nível.** Construído na fase 2: o aviso diz para onde a equipe vai **antes do clique**, no menu e no modal |
@@ -108,6 +108,7 @@ Minha recomendação em **negrito**. Responda só os números que quiser mudar.
 | 13 | **O braço direito pode ter equipe embaixo dele?** | **(a) sim** · (b) não | **(a)** — é comum o braço tocar a linha enquanto o líder faz o resto; e proibir seria regra inventada por mim |
 | 14 | **Função pode ficar vaga?** | ~~não · sim~~ | ✅ **DECIDIDO 30/11: sim — "vaga aberta", em âmbar tracejado.** O Diego pediu. ⚠️ É isto que separa "mover pessoa" de "mover função": sem ela as duas viram a mesma operação. E resolve um apagão de informação — quando alguém sai, apagar o cartão apagaria junto o fato de que a área *precisa* daquela função |
 | 15 | **A vaga aberta aparece no Visualizar, para todo mundo?** | (a) só para quem edita · **(b) sim, aparece no HUB** | **(b)** — é informação tanto quanto as pessoas, e o HUB é interno. Mostrada em três lugares ao mesmo tempo: contador no cabeçalho (que vira atalho), bolinha âmbar na área dentro da lista lateral, e o cartão com o cargo vago **e desde quando** — é o que transforma "falta gente" em "falta desde 12/11" |
+| 16 | **Categorias das áreas** (Administrativo, Produção…) | ~~lista nova · a do app~~ | ✅ **DECIDIDO 30/11: a do app.** Campo `categoria` na ÁREA, escolhido de `macroSetores` — a mesma gaveta do `macroSetor` do cadastro de pessoas. Agrupa a lista lateral e a Visão geral. ⚠️ Nada é pré-atribuído: casaria 6 das 19 e erraria o resto |
 
 **Duas perguntas abertas, que só você responde:**
 

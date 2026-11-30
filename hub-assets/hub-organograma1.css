@@ -65,19 +65,30 @@ body.dark .og{ --og-vaga:#fbbf24; }
 
 /* ── árvore clássica ─────────────────────────────────────────────────────────────────────── */
 .og-tr{ text-align:center; white-space:nowrap; }
+/* ⚠️ A linha que DESCE do pai para a fila existe em TODO `ul` — inclusive o primeiro, e inclusive
+   quando há um filho só. Antes ela só valia em `ul ul`, e o `li:only-child` apagava as próprias:
+   numa área com um subordinado só, o desenho saía SEM LINHA NENHUMA, cartões soltos no ar. Foi
+   o "a ideia era a árvore clássica e não veio nesse formato" do Diego, 30/11. */
 .og-tr ul{ padding-top:20px; position:relative; margin:0; white-space:nowrap; }
+.og-tr ul::before{ content:''; position:absolute; top:0; left:50%; width:0; height:20px;
+  border-left:1.5px solid var(--border); }
 .og-tr li{ display:inline-block; vertical-align:top; text-align:center; list-style:none;
   position:relative; padding:20px 5px 0; }
 .og-tr li::before, .og-tr li::after{ content:''; position:absolute; top:0; right:50%;
   border-top:1.5px solid var(--border); width:50%; height:20px; }
 .og-tr li::after{ right:auto; left:50%; border-left:1.5px solid var(--border); }
-.og-tr li:only-child::before, .og-tr li:only-child::after{ display:none; }
-.og-tr li:only-child{ padding-top:0; }
 .og-tr li:first-child::before, .og-tr li:last-child::after{ border:0 none; }
 .og-tr li:last-child::before{ border-right:1.5px solid var(--border); border-radius:0 6px 0 0; }
 .og-tr li:first-child::after{ border-radius:6px 0 0 0; }
-.og-tr ul ul::before{ content:''; position:absolute; top:0; left:50%; border-left:1.5px solid var(--border);
-  width:0; height:20px; }
+/* filho único: sem a barra horizontal, só a vertical, que emenda com a do `ul` acima.
+   ⚠️ Precisa devolver a `border-left` porque a regra de `:last-child` acima zerou todas. */
+.og-tr li:only-child::before{ display:none; }
+.og-tr li:only-child::after{ border-left:1.5px solid var(--border); border-top:0 none;
+  border-right:0 none; border-radius:0; }
+
+/* ⚠️ O botão de colapsar fica PRESO ao cartão, não entre o cartão e a fila. No meio, ele partia a
+   linha que desce e era metade do motivo de a árvore parecer uma pilha de caixas soltas. */
+.og-cel{ position:relative; display:inline-block; }
 
 /* ── cartão ──────────────────────────────────────────────────────────────────────────────── */
 .og-no{ position:relative; display:inline-block; white-space:normal; text-align:center;
@@ -115,9 +126,11 @@ body.dark .og-no.braco{ border-color:#a78bfa; background:color-mix(in srgb, #a78
 body.dark .og-tagbr{ color:#a78bfa; }
 
 /* colapsar */
-.og-exp{ display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px;
-  border:1.5px solid var(--border); background:var(--card); border-radius:50%; font-size:11px;
-  color:var(--text3); cursor:pointer; font-family:inherit; line-height:1; margin-top:5px; padding:0; }
+.og-exp{ position:absolute; left:50%; bottom:-10px; transform:translateX(-50%);
+  display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px;
+  padding:0 5px; border:1.5px solid var(--border); background:var(--card); border-radius:999px;
+  font-size:11px; font-weight:600; color:var(--text3); cursor:pointer; font-family:inherit;
+  line-height:1; z-index:3; }
 .og-exp:hover{ color:var(--blue-mid); border-color:var(--blue-mid); }
 .og-qtd{ display:block; font-size:10px; color:var(--text3); margin-top:3px; }
 
@@ -235,3 +248,10 @@ body.dark .og-menu button.gr{ color:#4ade80; }
 .og-no.og-depois{ box-shadow:4px 0 0 var(--blue-mid); }
 .og-it.og-it-alvo{ outline:2px dashed var(--blue-mid); outline-offset:-2px;
   background:color-mix(in srgb, var(--blue-mid) 12%, transparent); }
+
+/* categorias na visão geral: uma faixa por Administrativo / Produção / … */
+.og-cat{ margin-bottom:16px; }
+.og-cat-t{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--text3);
+  font-weight:700; margin-bottom:7px; display:flex; align-items:baseline; gap:8px; justify-content:center;
+  white-space:normal; }
+.og-cat-t span{ font-size:10.5px; letter-spacing:0; text-transform:none; font-weight:400; opacity:.85; }

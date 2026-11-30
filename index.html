@@ -16912,8 +16912,15 @@ function _orgSeed(){
 //    string com vírgulas seria construir no barro, e a fase 2 teria de ser refeita. Por isso o
 //    `_orgNodeHTML` junta os nomes dos filhos de um grupo numa caixa só, reproduzindo exatamente a
 //    string de antes. 📌 É ALI, e só ali, que a fase 1 mexe para cada pessoa virar um cartão.
-const ORG_V = 2;
-const LS_ORG_BKP = 'taskflow_org_bkp_v1';
+// v3 (30/11): os nós `tipo:'grupo'` SE DISSOLVEM — cada pessoa vira um nó solto sob o mesmo chefe.
+// ⚠️ A v2 manteve o grupo desenhando a string antiga ("Marciel, Hitalo, …") só para a fase 0 não
+//    mexer na tela. Mas enquanto a equipe for UMA caixa, não há como marcar o Hitalo como braço
+//    direito, nem movê-lo, nem contá-lo — era a decisão 2 do blueprint por cumprir.
+// 📌 O aninhamento que existia ("Claudia, João, Julia" pendurado na lista de nomes) não sobrevive:
+//    eles sobem para o mesmo chefe. Aquilo nunca foi hierarquia — era uma caixa de texto pendurada
+//    em outra. Agora cada um é um cartão e dá para arrastar para o lugar certo.
+const ORG_V = 3;
+function _orgBkpKey(v){ return 'taskflow_org_bkp_v'+v; }
 
 function _orgEhLista(n){ return !n.cargo && /,/.test(n.nome||''); }
 function _orgNorm(s){ return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase(); }
@@ -16973,17 +16980,32 @@ function _orgLigarPessoas(raiz){
   return n;
 }
 
+// Dissolve de BAIXO PARA CIMA: um grupo dentro de outro já foi desfeito quando chega a vez do pai.
+function _orgDissolverGrupos(n){
+  if(!Array.isArray(n.filhos)) n.filhos=[];
+  n.filhos.forEach(_orgDissolverGrupos);
+  const saida=[];
+  n.filhos.forEach(f=>{ if(f.tipo==='grupo') saida.push(...(f.filhos||[])); else saida.push(f); });
+  n.filhos=saida;
+  return n;
+}
+
 function _orgLoad(){
   try{ const s=safeLSGet(LS_ORG); _orgData=s?JSON.parse(s):null; }catch(e){ _orgData=null; }
-  if(!_orgData||!_orgData.id){ _orgData=_orgMigrar(_orgSeed()); _orgLigarPessoas(_orgData); _orgData.v=ORG_V; _orgSave(); return _orgData; }
-  if((_orgData.v||1) < ORG_V){
-    // ⚠️ Guarda o v1 UMA vez antes de mexer: o organograma é dado compartilhado e a migração não
-    //    tem volta. Se algo der errado, o original está em taskflow_org_bkp_v1.
-    try{ if(!safeLSGet(LS_ORG_BKP)) safeSetItem(LS_ORG_BKP, JSON.stringify(_orgData)); }catch(e){}
-    _orgMigrar(_orgData);
+  if(!_orgData||!_orgData.id){
+    _orgData=_orgDissolverGrupos(_orgMigrar(_orgSeed()));
+    _orgLigarPessoas(_orgData); _orgData.v=ORG_V; _orgSave(); return _orgData;
+  }
+  const de=_orgData.v||1;
+  if(de < ORG_V){
+    // ⚠️ Guarda a versão ANTERIOR antes de mexer, uma chave por versão: o organograma é dado
+    //    compartilhado e nenhuma migração tem volta. taskflow_org_bkp_v1, _v2, …
+    try{ const k=_orgBkpKey(de); if(!safeLSGet(k)) safeSetItem(k, JSON.stringify(_orgData)); }catch(e){}
+    _orgMigrar(_orgData);            // idempotente: num dado já v2 só garante os campos novos
+    _orgDissolverGrupos(_orgData);   // v3: cada pessoa vira um cartão seu
     const lig=_orgLigarPessoas(_orgData);
     _orgData.v=ORG_V; _orgSave();
-    console.info('[org] dado migrado para v'+ORG_V+' · '+lig+' nós ligados ao cadastro de pessoas');
+    console.info('[org] dado migrado de v'+de+' para v'+ORG_V+' · '+lig+' nós ligados ao cadastro de pessoas');
   }
   return _orgData;
 }

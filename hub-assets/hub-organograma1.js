@@ -62,6 +62,32 @@
 
   function raiz(){ return (typeof _orgData!=='undefined') ? _orgData : null; }
   function areas(){ var r=raiz(); return r ? (r.filhos||[]) : []; }
+
+  // ── categorias: Administrativo, Produção, … ───────────────────────────────────────────────
+  // ⚠️ NÃO invento a lista: uso a do próprio app (`macroSetores`, semeado com Diretoria,
+  //    Administrativo, Produção, Comercial, Pessoal). É a MESMA gaveta que o cadastro de pessoas
+  //    usa no campo `macroSetor` — inventar uma segunda lista aqui seria criar mais uma fonte de
+  //    verdade para divergir, que é justamente o problema que este blueprint existe para evitar.
+  var SEM_CAT = '__sem';
+  // ⚠️ `macroSetores` é `let` no index.html, e `let` de topo NÃO vira propriedade de `window`.
+  //    Tem de ser lido pelo identificador nu, com guarda de `typeof` — mesmo caso do `_orgData`.
+  //    `window.macroSetores` devolve undefined e a lista de categorias sai vazia, sem erro nenhum.
+  function categoriasApp(){
+    try{ return (typeof macroSetores!=='undefined' && macroSetores) ? Object.keys(macroSetores) : []; }
+    catch(e){ return []; }
+  }
+  function catDe(a){ return (a && a.categoria) ? a.categoria : ''; }
+  // as do app primeiro, na ordem delas; depois qualquer outra em uso; "sem categoria" por último
+  function categoriasEmOrdem(){
+    var usadas={}, out=[];
+    areas().forEach(function(a){ var c=catDe(a); if(c) usadas[c]=true; });
+    categoriasApp().forEach(function(c){ if(usadas[c]){ out.push(c); delete usadas[c]; } });
+    Object.keys(usadas).sort(function(x,y){ return x.localeCompare(y,'pt-BR'); })
+      .forEach(function(c){ out.push(c); });
+    if(areas().some(function(a){ return !catDe(a); })) out.push(SEM_CAT);
+    return out;
+  }
+  function rotuloCat(c){ return c===SEM_CAT ? 'Sem categoria' : c; }
   function rotulo(n){ return (typeof _orgRotulo==='function') ? _orgRotulo(n) : (n.nome||''); }
   function filhos(n){ return (typeof _orgFilhosVisiveis==='function') ? _orgFilhosVisiveis(n) : ((n&&n.filhos)||[]); }
 
@@ -164,13 +190,15 @@
   function ramoHTML(n, cls){
     var fs = filhosSemBraco(n);
     var fechado = !!S.fech[n.id];
+    // fechado, o botão vira a contagem ("+6"): a informação cabe no próprio botão e não precisa
+    // de um rótulo solto embaixo, que empurrava o cartão e entortava a fila
     var botao = fs.length
-      ? '<br><button class="og-exp" data-exp="'+n.id+'" title="'+(fechado?'Abrir':'Fechar')+'">'+(fechado?'+':'−')+'</button>'+
-        (fechado?'<span class="og-qtd">'+contaPessoas(n)+' pessoas</span>':'')
+      ? '<button class="og-exp" data-exp="'+n.id+'" title="'+(fechado?'Abrir':'Fechar')+'">'+
+        (fechado ? '+'+contaPessoas(n) : '−')+'</button>'
       : '';
     var dentro = (fs.length && !fechado)
       ? '<ul>'+fs.map(function(f){ return ramoHTML(f); }).join('')+'</ul>' : '';
-    return '<li>'+duplaHTML(n, cls)+botao+dentro+'</li>';
+    return '<li><span class="og-cel">'+duplaHTML(n, cls)+botao+'</span>'+dentro+'</li>';
   }
 
   // ══ OPERAÇÕES — fase 2 ═════════════════════════════════════════════════════════════════
@@ -277,6 +305,15 @@
     if(!menuAberto) return '';
     var n=acha(menuAberto.id); if(!n) return '';
     var p=pai(n.id);
+    if(menuAberto.modo==='categoria'){
+      var atual=catDe(n);
+      return '<div class="og-mt">categoria da área</div>'+
+        categoriasApp().map(function(c){
+          return '<button data-mcat="'+escapeAttr(c)+'"'+(c===atual?' class="hi"':'')+'>'+
+            escapeHTML(c)+(c===atual?' ✓':'')+'</button>'; }).join('')+
+        '<hr><button data-mcat="">Sem categoria</button>'+
+        '<button data-mi="voltar">← voltar</button>';
+    }
     if(menuAberto.modo!=='acoes'){
       var quem = menuAberto.modo==='areaPessoa' ? (n.nome||'a pessoa') : (rotulo(n)||n.cargo||'a função');
       return '<div class="og-mt">mover '+escapeHTML(quem)+' para</div>'+
@@ -292,6 +329,12 @@
     // também pode ter um braço direito. Limitar isso seria regra inventada por mim.
     if(p) h+='<button data-mi="braco" class="hi">'+(n.braco?'Desmarcar braço direito':'◆ Marcar como braço direito')+'</button>';
     if(p && !ehRaiz(n)) h+='<button data-mi="moverfuncao">Mover a função para outra área…</button>';
+    // categoria só faz sentido em ÁREA (filho direto da raiz): é o agrupamento das 19, não um
+    // atributo de cada pessoa — a pessoa herda a categoria da área em que está
+    if(p && ehRaiz(p)){
+      h+='<div class="og-mt">categoria</div>'+
+         '<button data-mi="categoria">'+escapeHTML(catDe(n)||'Sem categoria')+' — mudar…</button>';
+    }
     if(n.tipo==='pessoa'){
       h+='<div class="og-mt">pessoa</div>'+
          '<button data-mi="editar" class="gr">'+(n.nome?'Trocar quem ocupa…':'Preencher a vaga…')+'</button>';
@@ -322,7 +365,7 @@
       e.style.left=Math.max(8, Math.min(r.left-40, window.innerWidth-e.offsetWidth-12))+'px';
     }
     e._btn=btn;
-    e.querySelectorAll('[data-mi],[data-mdest]').forEach(function(b){
+    e.querySelectorAll('[data-mi],[data-mdest],[data-mcat]').forEach(function(b){
       b.onclick=function(ev){ ev.stopPropagation(); acaoMenu(b); };
     });
   }
@@ -330,6 +373,12 @@
   function acaoMenu(b){
     var id = menuAberto && menuAberto.id; if(!id) return;
     var n = acha(id); if(!n) return;
+    var cat = b.getAttribute('data-mcat');
+    if(cat!==null){
+      instantaneo('mudou a categoria de '+(n.cargo||rotulo(n)||'uma área'));
+      if(cat) n.categoria=cat; else delete n.categoria;
+      _orgSave(); fecharMenu(); render(MAIN); return;
+    }
     var dest = b.getAttribute('data-mdest');
     if(dest){
       if(menuAberto.modo==='areaPessoa') moverPessoa(id, dest); else mover(id, dest);
@@ -337,6 +386,7 @@
     }
     var a = b.getAttribute('data-mi');
     if(a==='voltar'){ menuAberto.modo='acoes'; pintarMenu(MAIN.querySelector('.og-menu')._btn); return; }
+    if(a==='categoria'){ menuAberto.modo='categoria'; pintarMenu(MAIN.querySelector('.og-menu')._btn); return; }
     if(a==='moverfuncao'){ menuAberto.modo='areaFuncao'; pintarMenu(MAIN.querySelector('.og-menu')._btn); return; }
     if(a==='moverpessoa'){ menuAberto.modo='areaPessoa'; pintarMenu(MAIN.querySelector('.og-menu')._btn); return; }
     fecharMenu();
@@ -421,15 +471,30 @@
   // ── painéis ───────────────────────────────────────────────────────────────────────────────
   function geralHTML(){
     var r=raiz();
-    var cards = areas().map(function(a){
+    function cardA(a){
       var v=contaVagas(a);
       return '<button class="og-ga'+(v?' temvaga':'')+'" data-area="'+a.id+'">'+
         '<span class="og-ga-c">'+escapeHTML(a.cargo||rotulo(a)||'—')+(v?' ●':'')+'</span>'+
         '<span class="og-ga-l">'+escapeHTML(rotulo(a)||'')+' · '+contaPessoas(a)+'</span></button>';
-    }).join('');
+    }
+    var porCat={}; areas().forEach(function(a){ var c=catDe(a)||SEM_CAT; (porCat[c]=porCat[c]||[]).push(a); });
+    var cats=categoriasEmOrdem().filter(function(c){ return porCat[c]; });
+    var corpo;
+    if(cats.length===1 && cats[0]===SEM_CAT){
+      corpo='<div class="og-geral">'+porCat[SEM_CAT].map(cardA).join('')+'</div>';
+    }else{
+      // uma faixa por categoria, com a contagem de gente ao lado: é a leitura que o Diego pediu —
+      // quanta gente tem no Administrativo, quanta na Produção
+      corpo=cats.map(function(c){
+        var qtd=porCat[c].reduce(function(s,a){ return s+contaPessoas(a); },0);
+        return '<div class="og-cat"><div class="og-cat-t">'+escapeHTML(rotuloCat(c))+
+          '<span>'+porCat[c].length+(porCat[c].length>1?' áreas':' área')+' · '+qtd+' pessoas</span></div>'+
+          '<div class="og-geral">'+porCat[c].map(cardA).join('')+'</div></div>';
+      }).join('');
+    }
     return '<div class="og-tr">'+noHTML(r,'raiz')+
       '<div style="width:1.5px;height:20px;background:var(--border);margin:0 auto"></div>'+
-      '<div class="og-geral">'+cards+'</div></div>';
+      corpo+'</div>';
   }
 
   function vagasHTML(){
@@ -478,13 +543,23 @@
         '<span><span class="og-it-a">Visão geral</span><span class="og-it-l">as '+as.length+' áreas</span></span>'+
         '<span class="og-it-q">'+contaPessoas(raiz())+'</span></button>';
     }
-    h += '<div class="og-lb">Áreas</div>';
-    h += vis.map(function(x){
+    function itemHTML(x){
       return '<button class="og-it'+(S.area===x.a.id?' on':'')+'" data-area="'+x.a.id+'">'+
         '<span><span class="og-it-a">'+escapeHTML(x.nome)+'</span>'+
         '<span class="og-it-l">'+escapeHTML(x.lider)+'</span></span>'+
         '<span class="og-it-q">'+(x.v?'<span class="og-ponto" title="'+x.v+' vaga(s) aberta(s)"></span> ':'')+x.n+'</span></button>';
-    }).join('');
+    }
+    var porCat={}; vis.forEach(function(x){ var c=catDe(x.a)||SEM_CAT; (porCat[c]=porCat[c]||[]).push(x); });
+    var cats=categoriasEmOrdem().filter(function(c){ return porCat[c]; });
+    // enquanto ninguém categorizou nada, o cabeçalho é o de sempre: "Sem categoria" sozinho só
+    // chamaria atenção para uma arrumação que ainda não foi feita
+    if(cats.length===1 && cats[0]===SEM_CAT){
+      h += '<div class="og-lb">Áreas</div>'+porCat[SEM_CAT].map(itemHTML).join('');
+    }else{
+      cats.forEach(function(c){
+        h += '<div class="og-lb">'+escapeHTML(rotuloCat(c))+'</div>'+porCat[c].map(itemHTML).join('');
+      });
+    }
     if(q){
       var pes=buscarPessoas(S.busca);
       if(pes.length){

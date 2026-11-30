@@ -422,6 +422,49 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 🐞 2026-11-30 (j) — PC da Empresa — **Organograma**: cada pessoa virou cartão, linhas da árvore e categorias
+Três apontamentos do Diego numa tacada, e **os dois primeiros eram falha minha**.
+- 🐞 **"Como coloco o Hitalo como braço direito?" — não dava, porque o Hitalo não era um cartão.**
+  A decisão 2 do blueprint dizia "cada pessoa é um nó", e no dado ela estava cumprida desde a fase
+  0 — mas o DESENHO continuava juntando a equipe numa caixa só. ⚠️ Eu mesmo escrevi no código da
+  fase 0 que "é ali, e só ali, que a fase 1 mexe", e na fase 1 **não mexi**. Sem cartão não há o
+  que marcar, mover nem contar.
+  ⭐ **Migração v3: os nós `tipo:'grupo'` se dissolvem** — cada pessoa vira um nó solto sob o mesmo
+  chefe, de baixo para cima (grupo dentro de grupo já desfeito quando chega a vez do pai).
+  📌 O aninhamento "Claudia, João, Julia" pendurado na lista de nomes **não sobreviveu**: eles
+  subiram para o Rogério. Aquilo nunca foi hierarquia — era uma caixa de texto pendurada em outra.
+  Agora são cartões e dá para arrastar cada um para o lugar certo.
+  📌 Backup por versão agora: `taskflow_org_bkp_v1`, `_v2`, … (`_orgBkpKey`).
+- 🐞 **"A ideia era a árvore clássica e não veio nesse formato, essas linhas."** Estava certo: numa
+  área com um subordinado só, **o desenho saía sem linha nenhuma**. Duas causas: a vertical que
+  desce do pai só existia em `ul ul` (nunca no primeiro `ul`), e o `li:only-child` apagava as
+  próprias linhas e ainda zerava o `padding-top`.
+  ⭐ Agora **todo `ul` tem a sua vertical** (`og-tr ul::before`) e o filho único mantém a vertical
+  do `::after`. ⚠️ Precisa devolver a `border-left` explicitamente: a regra de `:last-child` acima
+  faz `border:0 none` e zera todas.
+  ⭐ **O botão de colapsar saiu do meio e foi para o cartão** (`.og-cel` + `.og-exp` absoluto no pé
+  do cartão). No meio, ele partia a linha — era a outra metade do "parece uma pilha de caixas".
+  Fechado, o botão vira a contagem ("+6") em vez de um rótulo solto embaixo.
+- ⭐ **Categorias (Administrativo, Produção, …)**, pedido do Diego. ⚠️ **Não inventei lista**: uso a
+  do próprio app, `macroSetores` (Diretoria, Administrativo, Produção, Comercial, Pessoal) — a
+  MESMA gaveta do campo `macroSetor` do cadastro de pessoas. Uma segunda lista aqui seria mais uma
+  fonte de verdade para divergir.
+  Campo `categoria` **só na área** (filho direto da raiz); a pessoa herda a da área. A lista
+  lateral ganha cabeçalho por categoria e a **Visão geral** ganha uma faixa por categoria com
+  "N áreas · N pessoas". Enquanto ninguém categorizar nada, o cabeçalho continua "Áreas", como
+  antes — "Sem categoria" sozinho só apontaria para uma arrumação que ainda não foi feita.
+  ⏳ **Não pré-atribuí nada**, mesmo com o `DEFAULT_MACRO` tendo "Custos", "PCP", "Qualidade" etc.:
+  casaria 6 das 19 e erraria o resto ("TI" vs "T.I.", "Linha Salgados" vs "Salgados"). Categoria
+  errada é pior que vazia, porque ele teria de caçar.
+- 🐞 **`window.macroSetores` é `undefined`.** `macroSetores` é `let` no index.html, e `let` de topo
+  **não vira propriedade de `window`** — a lista saía vazia, sem erro nenhum. Tem de ser lido pelo
+  identificador nu com guarda de `typeof`, igual ao `_orgData`. 📌 Vale para qualquer `let` do
+  index.html que um módulo de `hub-assets/` queira ler.
+- ✅ Conferido em claro e escuro: v3 migrou (0 grupos, Hitalo é cartão, 9 filhos no Rogério) ·
+  árvore com as linhas certas, inclusive com filho único · marcar o Hitalo como braço o tira da
+  fila e põe no ramo lateral · categorias gravando, agrupando a lista e a Visão geral ("Produção
+  7 áreas · 39 pessoas") · sem erro no console · sem rolagem de página.
+
 ### ✅ 2026-11-30 (i) — PC da Empresa — **Organograma**: quem edita é o servidor que decide (Gui)
 Decisão 10 fechada, e de um jeito melhor do que eu tinha proposto: **"o Gui vai dar acesso, via
 servidor e parte dele"**. O portão não é da tela. Deixei só o gancho pronto.
