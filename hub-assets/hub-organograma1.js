@@ -31,7 +31,10 @@
   var MAIN = null;
   // `eAgrupa` é só do editar: 'setor' (lista corrida) ou 'categoria' (blocos sob Administrativo,
   // Produção…). Com 20 setores a lista corrida fica longa — pedido do Diego, 30/11.
-  var S = { area:GERAL, zoom:1, busca:'', fech:{}, eAgrupa:'setor', eAjuda:false };
+  // `eAberto` = quais linhas do índice do editar estão abertas; `eEdit` = a linha cujos campos
+  // estão à mostra (uma por vez, e de propósito: duas abertas já é a página gorda de novo).
+  var S = { area:GERAL, zoom:1, busca:'', fech:{}, eAgrupa:'categoria', eAjuda:false,
+            eAberto:{}, eEdit:null };
 
   // ⚠️ UMA vez só. Ler a preferência a cada render atropelaria qualquer mudança de estado feita
   //    em memória entre um desenho e outro — e deixa o repintar() dependente do que está gravado.
@@ -40,11 +43,11 @@
     if(prefLida) return; prefLida = true;
     try{ var p=JSON.parse(localStorage.getItem(LS_PREF)||'{}');
       if(p && typeof p==='object'){ S.area=p.area||GERAL; S.zoom=p.zoom||1; S.fech=p.fech||{};
-        S.eAgrupa=p.eAgrupa||'setor'; S.eAjuda=!!p.eAjuda; } }catch(e){}
+        S.eAgrupa=p.eAgrupa||'categoria'; S.eAjuda=!!p.eAjuda; S.eAberto=p.eAberto||{}; } }catch(e){}
   }
   function salvar(){
     try{ localStorage.setItem(LS_PREF, JSON.stringify({area:S.area, zoom:S.zoom, fech:S.fech,
-      eAgrupa:S.eAgrupa, eAjuda:S.eAjuda})); }catch(e){}
+      eAgrupa:S.eAgrupa, eAjuda:S.eAjuda, eAberto:S.eAberto})); }catch(e){}
   }
 
   // ── leitura do dado ───────────────────────────────────────────────────────────────────────
@@ -389,133 +392,132 @@
     return out;
   }
 
-  function linhaHTML(x){
-    var n=x.no, p=pai(n.id), ehBraco=!!n.braco;
-    return '<div class="oge-l'+(ehVaga(n)?' vaga':'')+'" style="padding-left:'+(x.prof*18)+'px">'+
-      '<input class="oge-i oge-i-nome" data-enome="'+n.id+'" value="'+escapeAttr(n.nome||'')+'" placeholder="Vaga aberta — sem ninguém">'+
-      '<input class="oge-i oge-i-cargo" data-ecargo="'+n.id+'" value="'+escapeAttr(n.cargo||'')+'" placeholder="cargo">'+
-      botaoPai(n)+
-      '<label class="oge-br" title="Braço direito de '+escapeAttr(p?(p.nome||p.cargo||'quem está acima'):'')+'">'+
-        '<input type="checkbox" data-ebraco="'+n.id+'"'+(ehBraco?' checked':'')+'><span>braço</span></label>'+
-      '<button class="oge-sobe" data-esobe="'+n.id+'" title="Tornar responsável por '+escapeAttr(p?(p.cargo||p.nome||'quem está acima'):'')+'"'+(n.nome?'':' disabled')+'>↑</button>'+
-      '<button class="oge-lixo" data-edel="'+n.id+'" title="Excluir">✕</button>'+
-      '</div>';
+  // ══ EDITAR: ÍNDICE RECOLHÍVEL ══════════════════════════════════════════════════════════════
+  // ⚠️ Antes era um bloco gordo por setor, com todos os campos sempre à mostra: 21 setores viravam
+  //    uma página interminável. Agora é um ÍNDICE — uma linha por item, só o nome — que abre em
+  //    árvore, e os campos aparecem sob demanda no "editar" de cada linha. Pedido do Diego em
+  //    30/11: "só os nomes, pra enxugar o tamanho, e do lado um editar".
+  // 📌 As operações são as MESMAS de antes. O que mudou é quanto se mostra de uma vez.
+
+  function novoSetorEm(paiId){
+    var p=acha(paiId); if(!p) return null;
+    instantaneo('criou um setor');
+    if(!p.filhos) p.filhos=[];
+    var n={ id:_orgNewId(), nome:'', cargo:'', tipo:'setor', braco:false,
+            pessoaId:null, vagaDesde:null, filhos:[] };
+    p.filhos.push(n); _orgSave(); return n.id;
   }
 
-  function blocoSetor(a){
-    var pessoas=[];
-    // ⚠️ setor filho NÃO entra na lista de pessoas: ele tem bloco próprio, logo abaixo e indentado
-    (function w(n,prof){ (n.filhos||[]).forEach(function(f){
-      if(f.tipo==='setor') return;
-      pessoas.push({no:f, area:a, prof:prof}); w(f,prof+1); }); })(a,0);
-    var cats=categoriasApp(), atual=catDe(a);
-    var opc='<option value="">sem categoria</option>'+cats.map(function(c){
-      return '<option value="'+escapeAttr(c)+'"'+(c===atual?' selected':'')+'>'+escapeHTML(c)+'</option>'; }).join('');
-    var lista=(typeof people!=='undefined'&&Array.isArray(people))
-      ? people.filter(function(p){ return p&&!p.archived&&p.name&&p.id!=='p1779098378105'; }) : [];
-    var sug=lista.map(function(p){ return '<option value="'+escapeAttr(p.name)+'">'; }).join('')+
-      pessoas.map(function(x){ return x.no.nome?'<option value="'+escapeAttr(x.no.nome)+'">':''; }).join('');
-    // indentação pela fundura: um setor dentro de outro aparece encaixado, logo abaixo do pai
-    var sp=setorPai(a);
-    // ⚠️ A tarja "dentro de X" fica DENTRO do bloco, no fluxo. Antes era absoluta, pendurada
-    //    acima da borda — e o `overflow:hidden` que arredonda o bloco cortava ela pela metade.
-    //    Pendurar coisa fora de quem recorta é pedir para ser cortado.
-    return '<section class="oge-set'+(sp?' oge-filho':'')+'" style="margin-left:'+(fundura(a)*26)+'px">'+
-      (sp?'<div class="oge-dentro">↳ dentro de <b>'+escapeHTML(sp.cargo||rotulo(sp)||'—')+'</b></div>':'')+
-      '<header class="oge-h">'+
-        '<input class="oge-setor" data-esetor="'+a.id+'" value="'+escapeAttr(a.cargo||'')+'" placeholder="Nome do setor">'+
-        '<label class="oge-f"><span>Responsável</span>'+
-          '<input class="oge-i" list="oge-sug-'+a.id+'" data-eresp="'+a.id+'" value="'+escapeAttr(a.nome||'')+'" placeholder="ninguém — vaga aberta">'+
-          '<datalist id="oge-sug-'+a.id+'">'+sug+'</datalist></label>'+
-        '<label class="oge-f"><span>Categoria</span><select class="oge-i" data-ecat="'+a.id+'">'+opc+'</select></label>'+
-        // ⚠️ A QUEM o setor responde: uma direção OU outro setor. É o que permite criar um nível
-        //    intermediário ("Gerente de Produção") e pendurar parte dos setores nele.
-        '<label class="oge-f"><span>Responde a</span>'+botaoPai(a)+'</label>'+
-        '<span class="oge-cont">'+contaPessoas(a)+' pessoas</span>'+
-        '<button class="oge-lixo" data-edel="'+a.id+'" title="Excluir o setor">✕</button>'+
-      '</header>'+
-      '<div class="oge-ls">'+
-        (pessoas.length ? '<div class="oge-cab"><span>pessoa</span><span>cargo</span><span>responde a</span><span></span><span></span><span></span></div>' : '')+
-        pessoas.map(linhaHTML).join('')+
-        '<button class="oge-add" data-eadd="'+a.id+'">＋ pessoa na equipe</button>'+
-      '</div></section>';
+  function aberto(n){
+    // empresa e direções abrem por padrão; setor fecha. É o que deixa a tela curta ao entrar.
+    if(S.eAberto && Object.prototype.hasOwnProperty.call(S.eAberto, n.id)) return !!S.eAberto[n.id];
+    return n.tipo==='empresa' || n.tipo==='direcao';
+  }
+
+  function rotuloLinha(n){
+    if(n.tipo==='empresa') return { nome:(n.cargo||'Empresa'), sub:'' };
+    if(n.tipo==='setor')   return { nome:(n.cargo||'Setor sem nome'),
+                                    sub:(n.nome||'vaga aberta') };
+    return { nome:(n.nome||'vaga aberta'), sub:(n.cargo||'') };
+  }
+
+  function formHTML(n){
+    var t=n.tipo, h='<div class="ogl-form">';
+    if(t==='empresa'){
+      h+= campo('Nome da empresa','<input class="oge-i" data-eempresa value="'+escapeAttr(n.cargo||'')+'" placeholder="Nome da empresa">')+
+          '<div class="ogl-acoes"><button class="oge-add" data-eadddir>＋ pessoa na direção</button></div>';
+    } else if(t==='direcao'){
+      var sec=(n.filhos||[]).filter(function(f){ return f.tipo==='setor'; }).length;
+      h+= campo('Nome','<input class="oge-i" data-enome="'+n.id+'" value="'+escapeAttr(n.nome||'')+'" placeholder="Nome">')+
+          campo('Cargo','<input class="oge-i" data-ecargo="'+n.id+'" value="'+escapeAttr(n.cargo||'')+'" placeholder="cargo">')+
+          '<div class="ogl-acoes">'+
+            '<button class="oge-add" data-eaddsetor="'+n.id+'">＋ setor</button>'+
+            // ⚠️ excluir bloqueado com setores embaixo: promover transformaria os setores dele
+            //    em direções, o oposto do que se quer
+            '<button class="ogl-del" data-edel="'+n.id+'"'+(sec?' disabled title="Mova os setores antes de excluir"':'')+'>Excluir</button>'+
+          '</div>';
+    } else if(t==='setor'){
+      var cats=categoriasApp(), atual=catDe(n);
+      var opc='<option value="">sem categoria</option>'+cats.map(function(c){
+        return '<option value="'+escapeAttr(c)+'"'+(c===atual?' selected':'')+'>'+escapeHTML(c)+'</option>'; }).join('');
+      var lista=(typeof people!=='undefined'&&Array.isArray(people))
+        ? people.filter(function(p){ return p&&!p.archived&&p.name&&p.id!=='p1779098378105'; }) : [];
+      h+= campo('Nome do setor','<input class="oge-i" data-esetor="'+n.id+'" value="'+escapeAttr(n.cargo||'')+'" placeholder="Nome do setor">')+
+          campo('Responsável','<input class="oge-i" list="ogl-sug-'+n.id+'" data-eresp="'+n.id+'" value="'+escapeAttr(n.nome||'')+'" placeholder="ninguém — vaga aberta">'+
+            '<datalist id="ogl-sug-'+n.id+'">'+lista.map(function(p){ return '<option value="'+escapeAttr(p.name)+'">'; }).join('')+'</datalist>')+
+          campo('Categoria','<select class="oge-i" data-ecat="'+n.id+'">'+opc+'</select>')+
+          campo('Responde a', botaoPai(n))+
+          '<div class="ogl-acoes">'+
+            '<button class="oge-add" data-eadd="'+n.id+'">＋ pessoa</button>'+
+            '<button class="oge-add" data-eaddsetor="'+n.id+'">＋ subsetor</button>'+
+            '<button class="ogl-del" data-edel="'+n.id+'">Excluir</button>'+
+          '</div>';
+    } else {
+      var p=pai(n.id);
+      h+= campo('Pessoa','<input class="oge-i" data-enome="'+n.id+'" value="'+escapeAttr(n.nome||'')+'" placeholder="Vaga aberta — sem ninguém">')+
+          campo('Cargo','<input class="oge-i" data-ecargo="'+n.id+'" value="'+escapeAttr(n.cargo||'')+'" placeholder="cargo">')+
+          campo('Responde a', botaoPai(n))+
+          '<div class="ogl-acoes">'+
+            '<label class="oge-br"><input type="checkbox" data-ebraco="'+n.id+'"'+(n.braco?' checked':'')+'><span>braço direito</span></label>'+
+            (n.nome?'<button class="oge-add" data-esobe="'+n.id+'">↑ tornar responsável por '+escapeHTML(p?(p.cargo||p.nome||'quem está acima'):'')+'</button>':'')+
+            '<button class="ogl-del" data-edel="'+n.id+'">Excluir</button>'+
+          '</div>';
+    }
+    return h+'</div>';
+  }
+  function campo(rot, dentro){
+    return '<label class="ogl-c"><span>'+escapeHTML(rot)+'</span>'+dentro+'</label>';
+  }
+
+  function linhaHTML(n, nivel, visiveis){
+    if(visiveis && !visiveis[n.id]) return '';
+    var fs=(n.filhos||[]);
+    var ab=aberto(n), r=rotuloLinha(n), ed=(S.eEdit===n.id);
+    var qtd=(n.tipo==='pessoa')?0:contaPessoas(n);
+    var h='<div class="ogl-l'+(ed?' on':'')+(ehVaga(n)?' vaga':'')+'" style="padding-left:'+(10+nivel*18)+'px">'+
+      (fs.length
+        ? '<button class="ogl-tog" data-tog="'+n.id+'">'+(ab?'▾':'▸')+'</button>'
+        : '<span class="ogl-tog vazio">·</span>')+
+      '<span class="ogl-nome">'+escapeHTML(r.nome)+'</span>'+
+      (r.sub?'<span class="ogl-sub">'+escapeHTML(r.sub)+'</span>':'')+
+      (qtd?'<span class="ogl-qtd">'+qtd+'</span>':'')+
+      '<button class="ogl-ed" data-oed="'+n.id+'">'+(ed?'fechar':'editar')+'</button>'+
+      '</div>';
+    if(ed) h+=formHTML(n);
+    if(ab || visiveis) h+=fs.map(function(f){ return linhaHTML(f, nivel+1, visiveis); }).join('');
+    return h;
   }
 
   function editorHTML(){
-    var q=norm(S.busca);
-    var as=areas().filter(function(a){
-      if(!q) return true;
-      if(norm(a.cargo).indexOf(q)>=0 || norm(a.nome).indexOf(q)>=0) return true;
-      var tem=false;
-      (function w(n){ (n.filhos||[]).forEach(function(f){
-        if(norm(f.nome).indexOf(q)>=0 || norm(f.cargo).indexOf(q)>=0) tem=true; w(f); }); })(a);
-      return tem;
-    });
+    var r=raiz(), q=norm(S.busca);
+    // na busca, mostra quem casa E todos os pais dele — senão o resultado fica sem contexto
+    var visiveis=null;
+    if(q){
+      visiveis={};
+      (function w(n, pais){
+        var txt=norm((n.nome||'')+' '+(n.cargo||''));
+        var cadeia=pais.concat([n.id]);
+        if(txt.indexOf(q)>=0) cadeia.forEach(function(id){ visiveis[id]=true; });
+        (n.filhos||[]).forEach(function(f){ w(f, cadeia); });
+      })(r, []);
+      if(!Object.keys(visiveis).length) visiveis=null;
+    }
     var desf = (ultimo && ultimo.perigoso)
       ? '<div class="og-desfazer"><button data-desfazer>↶ Desfazer</button>'+
         '<span>'+escapeHTML(ultimo.rotulo)+'</span></div>' : '';
-    // ⚠️ Filtro de setor vindo do ⚙: quando há um escolhido, o editar mostra SÓ aquele bloco, sem
-    //    a faixa de categoria em volta — a faixa é organização, e não faz sentido em volta de um
-    //    resultado só. Pedido do Diego, 30/11: "quando filtrar, traga só o setor filtrado".
-    var umSo = (S.area && S.area!==VAGAS) ? as.filter(function(a){ return a.id===S.area; }) : null;
-    if(umSo && umSo.length) as = umSo;
-    var porCat = S.eAgrupa==='categoria' && !(umSo && umSo.length) && !q;
-
-    // agrupado: uma faixa por Administrativo / Produção / … com a contagem, e "sem categoria" no
-    // fim. ⚠️ Os blocos são os MESMOS — muda só como eles ficam empilhados.
-    var corpo;
-    if(!as.length) corpo='<div class="og-nada">Nada com esse nome.</div>';
-    else if(!porCat) corpo=as.map(blocoSetor).join('');
-    else{
-      var mapa={}; as.forEach(function(a){ var c=catDe(a)||SEM_CAT; (mapa[c]=mapa[c]||[]).push(a); });
-      corpo=categoriasEmOrdem().filter(function(c){ return mapa[c]; }).map(function(c){
-        var qtd=mapa[c].reduce(function(s,a){ return s+contaPessoas(a); },0);
-        return '<div class="oge-cat"><div class="oge-cat-t">'+escapeHTML(rotuloCat(c))+
-          '<span>'+mapa[c].length+(mapa[c].length>1?' setores':' setor')+' · '+qtd+' pessoas</span></div>'+
-          mapa[c].map(blocoSetor).join('')+'</div>';
-      }).join('');
-    }
-
-    // ⚠️ O bloco da DIREÇÃO vem primeiro e sempre: é o topo da empresa, e é onde se renomeia a
-    //    empresa, se troca o Diego/Mauro e se acrescenta um terceiro. Sem filtro de setor ativo.
-    var dirBloco = (umSo && umSo.length) ? '' : blocoDirecao();
-    var filtro = (umSo && umSo.length)
-      ? '<button class="og-chip" data-cfgarea="" title="Ver todos os setores">'+
-        escapeHTML(umSo[0].cargo||rotulo(umSo[0])||'—')+' <b>×</b></button>' : '';
+    var corpo = (q && !visiveis)
+      ? '<div class="og-nada" style="padding:14px">Nada com esse nome.</div>'
+      : linhaHTML(r, 0, visiveis);
     return '<div class="oge">'+
       '<div class="oge-barra">'+
         '<input class="og-busca oge-busca" data-busca placeholder="Buscar pessoa ou setor" value="'+escapeAttr(S.busca)+'">'+
-        filtro + desf +
+        '<button class="oge-aj'+(S.eAjuda?' on':'')+'" data-eajuda title="Como funciona">?</button>'+ desf +
       '</div>'+
-      // ⚠️ A ajuda fica FECHADA atrás do "?", não parada na tela. Mesmo padrão da Contagem
-      //    (25/11): explicação permanente é tutorial, não interface, e o Diego pede tela limpa.
-      //    📌 Só o que NÃO se descobre olhando é que mora aqui.
-      (S.eAjuda ? '<p class="oge-ajuda">Escreva direto nos campos — salva ao sair do campo. '+
-        '<b>Responsável</b> é quem responde pelo setor: se o nome já estiver na equipe, a pessoa '+
-        'sobe e some da lista de baixo. <b>Responde a</b> muda de chefe ou de setor. '+
-        '<b>↑</b> promove alguém da equipe a responsável.</p>' : '')+
-      dirBloco+corpo+'</div>';
+      (S.eAjuda ? '<p class="oge-ajuda">Clique em <b>editar</b> na linha para abrir os campos dela. '+
+        '<b>Responsável</b> é quem responde pelo setor: se o nome já estiver na equipe, a pessoa sobe '+
+        'e some da lista de baixo. <b>Responde a</b> muda de chefe ou de setor.</p>' : '')+
+      '<div class="ogl">'+corpo+'</div></div>';
   }
-
-  function blocoDirecao(){
-    var r=raiz(), ds=direcoes();
-    return '<section class="oge-set oge-dir"><header class="oge-h">'+
-      '<input class="oge-setor" data-eempresa value="'+escapeAttr(r.cargo||'')+'" placeholder="Nome da empresa">'+
-      '<span class="oge-cont">quem toca a empresa</span></header>'+
-      '<div class="oge-ls">'+ds.map(function(d){
-        var sec=(d.filhos||[]).length;
-        return '<div class="oge-l oge-ldir">'+
-          '<input class="oge-i" data-enome="'+d.id+'" value="'+escapeAttr(d.nome||'')+'" placeholder="Nome">'+
-          '<input class="oge-i" data-ecargo="'+d.id+'" value="'+escapeAttr(d.cargo||'')+'" placeholder="cargo">'+
-          '<span class="oge-cont2">'+sec+(sec===1?' setor':' setores')+' · '+contaPessoas(d)+' pessoas</span>'+
-          // ⚠️ só dá para excluir quem está sem setor: a regra de "a equipe sobe um nível"
-          //    transformaria os setores dele em direções, que é o oposto do que se quis fazer
-          '<button class="oge-lixo" data-edel="'+d.id+'" title="'+(sec?'Mova os setores antes de excluir':'Excluir')+'"'+(sec?' disabled':'')+'>✕</button>'+
-          '</div>';
-      }).join('')+
-      '<button class="oge-add" data-eadddir>＋ pessoa na direção</button></div></section>';
-  }
-
   function aplicarResponsavel(areaId, valor){
     var v=(valor||'').trim();
     var naEquipe = v ? daEquipe(areaId, v) : null;
@@ -561,7 +563,8 @@
     q('[data-eadd]').forEach(function(b){ b.onclick=function(){
       var id=b.getAttribute('data-eadd'), p=acha(id); if(!p) return;
       instantaneo('acrescentou uma pessoa'); if(!p.filhos) p.filhos=[];
-      var novo=cartaoPessoa('', null); p.filhos.push(novo); _orgSave(); render(MAIN);
+      var novo=cartaoPessoa('', null); p.filhos.push(novo); _orgSave();
+      if(!S.eAberto) S.eAberto={}; S.eAberto[id]=true; S.eEdit=novo.id; render(MAIN);
       var i=MAIN.querySelector('[data-enome="'+novo.id+'"]'); if(i) i.focus(); }; });
     q('[data-edel]').forEach(function(b){ b.onclick=function(){ _orgDel(b.getAttribute('data-edel')); }; });
     var em=MAIN.querySelector('[data-eempresa]'); if(em) em.onchange=function(){
@@ -570,8 +573,28 @@
     var ad=MAIN.querySelector('[data-eadddir]'); if(ad) ad.onclick=function(){
       var r=raiz(); instantaneo('acrescentou alguém na direção');
       var novo=cartaoPessoa('', null); novo.tipo='direcao';
-      r.filhos.push(novo); _orgSave(); render(MAIN);
+      r.filhos.push(novo); _orgSave(); S.eEdit=novo.id; render(MAIN);
       var i=MAIN.querySelector('[data-enome="'+novo.id+'"]'); if(i) i.focus(); };
+
+    // ── índice: abrir/fechar e o "editar" de cada linha ──
+    q('[data-tog]').forEach(function(b){ b.onclick=function(){
+      var id=b.getAttribute('data-tog'), n=acha(id);
+      if(!S.eAberto) S.eAberto={};
+      S.eAberto[id] = !aberto(n);   // parte do estado efetivo, não do objeto cru
+      salvar(); render(MAIN); }; });
+    q('[data-oed]').forEach(function(b){ b.onclick=function(){
+      var id=b.getAttribute('data-oed');
+      S.eEdit = (S.eEdit===id) ? null : id;
+      // abrir o editar de um item fechado também o abre: senão o que você acabou de criar
+      // dentro dele não aparece
+      if(S.eEdit){ if(!S.eAberto) S.eAberto={}; S.eAberto[id]=true; }
+      render(MAIN); }; });
+    q('[data-eaddsetor]').forEach(function(b){ b.onclick=function(){
+      var paiId=b.getAttribute('data-eaddsetor');
+      var id=novoSetorEm(paiId);
+      if(!S.eAberto) S.eAberto={}; S.eAberto[paiId]=true;
+      S.eEdit=id; salvar(); render(MAIN);
+      var i=MAIN.querySelector('[data-esetor="'+id+'"]'); if(i) i.focus(); }; });
   }
 
   // ── painéis ───────────────────────────────────────────────────────────────────────────────
@@ -637,11 +660,18 @@
     var acima=[], p=setorPai(a);
     while(p){ acima.unshift(p); p=setorPai(p); }
     var d=direcaoDe(a);
-    return '<div class="og-tr">'+noHTML(r,'raiz')+
-      '<div class="og-vlin"></div>'+
-      (d ? noHTML(d,'lider')+'<div class="og-vlin"></div>' : '')+
-      acima.map(function(x){ return noHTML(x,'lider')+'<div class="og-vlin"></div>'; }).join('')+
-      '<ul>'+ramoHTML(a,'lider')+'</ul></div>';
+    // ⚠️ A cadeia inteira é <ul>/<li> ANINHADOS, e isso é o ponto: assim TODO conector sai das
+    //    mesmas duas regras (`ul::before` e `li:only-child::after`). Antes eu alternava entre um
+    //    `<div class="og-vlin">` centrado por `margin:auto` e bordas de pseudo-elemento em
+    //    `left:50%`. Medidos, os dois caíam no mesmo x — mas são mecanismos de layout DIFERENTES,
+    //    e basta o navegador arredondar um de um jeito e o outro de outro (zoom, DPI fracionária)
+    //    para aparecer o degrau. 📌 Um mecanismo só não tem como desalinhar consigo mesmo.
+    var dentro = '<ul>'+ramoHTML(a,'lider')+'</ul>';
+    for(var i=acima.length-1;i>=0;i--){
+      dentro = '<ul><li><span class="og-cel">'+noHTML(acima[i],'lider')+'</span>'+dentro+'</li></ul>';
+    }
+    if(d) dentro = '<ul><li><span class="og-cel">'+noHTML(d,'lider')+'</span>'+dentro+'</li></ul>';
+    return '<div class="og-tr">'+noHTML(r,'raiz')+dentro+'</div>';
   }
 
   function palHTML(){
@@ -740,12 +770,9 @@
       '<button data-cfgmodo="ver"'+(!ed?' class="hi"':'')+'>Visualizar'+marca(!ed)+'</button>';
     if(podeEditar()) h += '<button data-cfgmodo="editar"'+(ed?' class="hi"':'')+'>Editar'+marca(ed)+'</button>';
 
-    if(ed){
-      h += '<hr><div class="og-mt">organizar por</div>'+
-        '<button data-cfgagr="setor"'+(S.eAgrupa==='setor'?' class="hi"':'')+'>Setor'+marca(S.eAgrupa==='setor')+'</button>'+
-        '<button data-cfgagr="categoria"'+(S.eAgrupa==='categoria'?' class="hi"':'')+'>Categoria'+marca(S.eAgrupa==='categoria')+'</button>';
-    }else{
-      // na árvore o agrupamento vale para a Visão geral: por categoria ou por direção
+    // ⚠️ "organizar por" saiu do editar: o índice JÁ é hierárquico, agrupar por categoria em cima
+    //    da hierarquia seriam duas organizações brigando. Vale só para a Visão geral da árvore.
+    if(!ed){
       h += '<hr><div class="og-mt">visão geral por</div>'+
         '<button data-cfgagr="categoria"'+(S.eAgrupa!=='direcao'?' class="hi"':'')+'>Categoria'+marca(S.eAgrupa!=='direcao')+'</button>'+
         '<button data-cfgagr="direcao"'+(S.eAgrupa==='direcao'?' class="hi"':'')+'>Direção'+marca(S.eAgrupa==='direcao')+'</button>';
@@ -786,7 +813,8 @@
         if(b.hasAttribute('data-cfgmodo')){ fecharCfg(); _orgSetModo(b.getAttribute('data-cfgmodo')); return; }
         if(b.hasAttribute('data-cfgagr')){ S.eAgrupa=b.getAttribute('data-cfgagr'); salvar(); fecharCfg(); render(MAIN); return; }
         if(b.hasAttribute('data-cfgarea')){ S.area=b.getAttribute('data-cfgarea'); S.busca=''; salvar(); fecharCfg(); render(MAIN); return; }
-        if(b.hasAttribute('data-cfgnovo')){ fecharCfg(); var id=novaArea(); render(MAIN);
+        if(b.hasAttribute('data-cfgnovo')){ fecharCfg(); var id=novaArea();
+          S.eEdit=id; render(MAIN);
           var i=MAIN.querySelector('[data-esetor="'+id+'"]'); if(i) i.focus(); return; }
         if(b.hasAttribute('data-cfgfoco')){ fecharCfg(); document.body.classList.toggle('og-focus'); render(MAIN); return; }
         if(b.hasAttribute('data-cfgajuda')){ S.eAjuda=!S.eAjuda; salvar(); fecharCfg(); render(MAIN); return; }

@@ -422,6 +422,35 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-11-30 (u) — PC da Empresa — **Organograma**: editar virou índice, e a cadeia virou um mecanismo só
+Dois pedidos: "ainda tem linhas desalinhadas" e "traz o editar só com os nomes, e do lado um
+editar... estilo mapa mental".
+- 🔍 **Sobre as linhas: medi tudo antes de mexer.** Auditoria de todos os segmentos contra o centro
+  dos cartões, em 5 formatos de área: **espalhamento de 0,01px** na cadeia vertical, **0,00px** na
+  barra horizontal (as 4 descidas exatamente no centro de cada cartão), e **zero folga** vertical
+  entre segmentos. Geometricamente não havia erro.
+- 🔑 **Mas havia um risco real, e era de construção:** a cadeia do topo alternava **dois
+  mecanismos** de desenhar a mesma linha — um `<div class="og-vlin">` centrado por `margin:auto` e
+  bordas de pseudo-elemento em `left:50%`. Medidos caíam no mesmo x, mas são caminhos de layout
+  diferentes: basta o navegador arredondar um de um jeito e o outro de outro — zoom de 110%, DPI
+  fracionária — para aparecer o degrau. ⭐ Agora a cadeia inteira é **`<ul>`/`<li>` aninhados**, e
+  todo conector sai das mesmas duas regras. 📌 **Um mecanismo só não tem como desalinhar consigo
+  mesmo.** Conferido: 0,00px de espalhamento e nenhum `.og-vlin` na cadeia.
+- ⭐ **O editar virou um ÍNDICE recolhível.** Uma linha por item, só o nome (+ responsável e
+  contagem), em árvore — empresa → direção → setor → subsetor → pessoas. Os campos aparecem sob
+  demanda, no **"editar"** da linha. 📌 **De 21 blocos gordos para 22 linhas e 696px de altura.**
+- Abre com empresa e direções abertas e os setores fechados: é o que deixa a tela curta ao entrar.
+  Estado gravado em `org_pref_v1` (`eAberto`). **Um formulário aberto por vez** — dois já seriam a
+  página gorda de volta.
+- O que criar um item faz: abre o pai, abre o formulário do novo e põe o foco no primeiro campo.
+  Novos: `＋ setor` (na direção), `＋ subsetor` e `＋ pessoa` (no setor).
+- 🧹 **"Organizar por" saiu do editar:** o índice JÁ é hierárquico, e agrupar por categoria em cima
+  da hierarquia seriam duas organizações brigando. Continua valendo só para a Visão geral da árvore.
+- ⚠️ As operações são **as mesmas** de antes (`mover`, `marcarBraco`, `definirResponsavel`,
+  `tornarResponsavel`, `_orgDel`…). Mudou quanto se mostra de uma vez, não o que se pode fazer.
+- ✅ Conferido: 22 linhas e nenhum formulário ao abrir · abrir o Financeiro acrescenta as 4 pessoas ·
+  "editar" abre os 4 campos certos do setor · a árvore segue alinhada em 0,00px. Sem erro no console.
+
 ### ⭐ 2026-11-30 (t) — PC da Empresa — **Organograma**: seletor de "responde a" e dois cortes
 "Esse menu podia ficar mais clean e fácil de entender" + "está cortando os nomes".
 - 🧹 **O `<select>` nativo saiu.** Era `optgroup` com **espaços ideográficos** fingindo indentação
