@@ -1,0 +1,194 @@
+/* ══ RH › Organograma — fase 1 do RH_Organograma__Blueprint.md ═══════════════════════════════
+   Prefixo .og- · par do hub-organograma1.js (namespace ORG).
+   ⚠️ A tela de hoje vivia dentro de um <style> do renderRH() com o prefixo .org-. Este arquivo NÃO
+      reaproveita aquele prefixo de propósito: enquanto a fase 1 não cobrir o editar inteiro, as
+      duas folhas convivem, e nomes iguais fariam uma pintar por cima da outra.
+   ⚠️ Neste app `--bg` é o fundo real da página e `--card` é um CINZA. Não troque um pelo outro:
+      foi o que gerou a mancha cinza da Contagem em 25/11.
+   ────────────────────────────────────────────────────────────────────────────────────────── */
+.og{ --og-lat:230px; --og-vaga:#d97706; }
+body.dark .og{ --og-vaga:#fbbf24; }
+
+/* ── cabeçalho ───────────────────────────────────────────────────────────────────────────── */
+.og-sub-vaga{ color:var(--og-vaga); font-weight:600; }
+.og-sub-vaga[role=button]{ cursor:pointer; }
+.og-sub-vaga:hover{ text-decoration:underline; }
+.og-seg{ display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.og-seg button{ padding:5px 12px; font-size:12.5px; font-weight:600; border:none; cursor:pointer;
+  font-family:inherit; background:var(--card); color:var(--text2); border-right:1px solid var(--border);
+  display:inline-flex; align-items:center; gap:5px; }
+.og-seg button:last-child{ border-right:none; }
+.og-seg button.on{ background:color-mix(in srgb, var(--blue-mid) 13%, transparent); color:var(--blue-mid); }
+.og-btn{ display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border:1px solid var(--border);
+  border-radius:8px; background:var(--card); color:var(--text2); font-size:12px; font-weight:600;
+  cursor:pointer; font-family:inherit; }
+.og-btn:hover{ color:var(--blue-mid); border-color:var(--blue-mid); }
+
+/* ── corpo: lista + painel ───────────────────────────────────────────────────────────────── */
+.og-corpo{ display:grid; grid-template-columns:var(--og-lat) 1fr; gap:14px; align-items:start; }
+.og-lat{ background:var(--card); border:1px solid var(--border); border-radius:12px; padding:8px;
+  position:sticky; top:8px; max-height:calc(100vh - 150px); display:flex; flex-direction:column; }
+.og-busca{ width:100%; border:1px solid var(--border); border-radius:8px; background:var(--bg);
+  color:var(--text); padding:6px 9px; font-size:12.5px; font-family:inherit; outline:none; margin-bottom:6px; }
+.og-busca:focus{ border-color:var(--blue-mid); }
+.og-selmob{ display:none; }
+.og-rol{ overflow-y:auto; flex:1; margin:0 -2px; padding:0 2px; }
+.og-lb{ font-size:10px; text-transform:uppercase; letter-spacing:.07em; color:var(--text3);
+  padding:7px 6px 3px; font-weight:600; }
+.og-it{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; width:100%;
+  padding:5px 7px; border-radius:7px; font-size:12.5px; line-height:1.3; text-align:left;
+  border:none; background:none; color:var(--text); cursor:pointer; font-family:inherit; }
+.og-it:hover{ background:var(--bg); }
+.og-it.on{ background:color-mix(in srgb, var(--blue-mid) 13%, transparent); }
+.og-it.on .og-it-a{ color:var(--blue-mid); }
+.og-it-a{ font-weight:600; display:block; }
+.og-it-l{ display:block; font-size:10.5px; color:var(--text3); font-weight:400; }
+.og-it-q{ font-size:10.5px; color:var(--text3); flex:none; white-space:nowrap; }
+.og-todas{ border-bottom:1px solid var(--border); border-radius:7px 7px 0 0; margin-bottom:3px; padding-bottom:7px; }
+.og-ponto{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--og-vaga); vertical-align:middle; }
+.og-achados{ border-top:1px solid var(--border); margin-top:4px; padding-top:4px; }
+.og-nada{ font-size:11.5px; color:var(--text3); padding:8px 7px; }
+
+/* ── painel ──────────────────────────────────────────────────────────────────────────────── */
+.og-pal{ min-width:0; }
+.og-tools{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; font-size:11.5px; color:var(--text3); }
+.og-zoom{ display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+.og-zoom button{ border:none; background:var(--card); color:var(--text2); cursor:pointer; font-family:inherit;
+  font-size:12px; padding:3px 9px; border-right:1px solid var(--border); min-width:30px; }
+.og-zoom button:last-child{ border-right:none; }
+.og-zoom button:hover:not(:disabled){ color:var(--blue-mid); }
+.og-zoom button:disabled{ opacity:.4; cursor:default; }
+.og-zoom .og-pct{ font-variant-numeric:tabular-nums; min-width:48px; cursor:default; }
+/* ⚠️ A grade rola DENTRO deste bloco, nunca a página — regra da casa desde 29/09. */
+.og-mapa{ overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; padding:4px 2px 18px; }
+.og-esc{ transform-origin:top center; display:inline-block; min-width:100%; }
+
+/* ── árvore clássica ─────────────────────────────────────────────────────────────────────── */
+.og-tr{ text-align:center; white-space:nowrap; }
+.og-tr ul{ padding-top:20px; position:relative; margin:0; white-space:nowrap; }
+.og-tr li{ display:inline-block; vertical-align:top; text-align:center; list-style:none;
+  position:relative; padding:20px 5px 0; }
+.og-tr li::before, .og-tr li::after{ content:''; position:absolute; top:0; right:50%;
+  border-top:1.5px solid var(--border); width:50%; height:20px; }
+.og-tr li::after{ right:auto; left:50%; border-left:1.5px solid var(--border); }
+.og-tr li:only-child::before, .og-tr li:only-child::after{ display:none; }
+.og-tr li:only-child{ padding-top:0; }
+.og-tr li:first-child::before, .og-tr li:last-child::after{ border:0 none; }
+.og-tr li:last-child::before{ border-right:1.5px solid var(--border); border-radius:0 6px 0 0; }
+.og-tr li:first-child::after{ border-radius:6px 0 0 0; }
+.og-tr ul ul::before{ content:''; position:absolute; top:0; left:50%; border-left:1.5px solid var(--border);
+  width:0; height:20px; }
+
+/* ── cartão ──────────────────────────────────────────────────────────────────────────────── */
+.og-no{ position:relative; display:inline-block; white-space:normal; text-align:center;
+  border:1.5px solid var(--border); border-radius:11px; background:var(--card); padding:7px 11px;
+  min-width:82px; max-width:160px; vertical-align:middle; }
+.og-no.raiz{ border-color:var(--blue-mid); background:color-mix(in srgb, var(--blue-mid) 8%, var(--card)); }
+.og-no.lider{ border-color:var(--blue-mid); }
+.og-no.grupo{ background:var(--bg2); }
+.og-no.grupo .og-nome{ font-weight:600; color:var(--text2); font-size:11.5px; }
+.og-nome{ font-size:12.5px; font-weight:700; color:var(--text); line-height:1.25; }
+.og-cargo{ font-size:10.5px; font-style:italic; color:var(--text3); margin-top:2px; }
+/* vaga aberta: tracejado âmbar. ⚠️ Vaga é `pessoa` sem nome COM função (ou com vagaDesde) — um nó
+   totalmente em branco é só um nó por preencher, e continua saindo como '—' igual a antes. */
+.og-no.vaga{ border-style:dashed; border-color:var(--og-vaga);
+  background:color-mix(in srgb, var(--og-vaga) 9%, transparent); }
+.og-no.vaga .og-nome{ color:var(--og-vaga); }
+.og-no.vaga .og-cargo{ color:var(--og-vaga); font-style:normal; opacity:.95; }
+.og-desde{ display:block; font-size:9.5px; color:var(--text3); margin-top:1px; }
+.og-fotos{ display:block; font-size:10px; color:var(--text3); margin-top:2px; }
+
+/* braço direito: ramo lateral, preso à linha do líder ANTES da fila (padrão "assistant") */
+/* ⚠️ O braço sai do FLUXO, absoluto à direita do líder. Se ficasse num inline-flex, o par inteiro
+   seria centralizado e a linha que desce para a equipe nasceria ENTRE os dois — o líder tem de
+   ficar no eixo, que é o padrão "assistant" (o Visio põe o assistente ao lado, nao no meio).
+   📌 Limite conhecido: dois irmãos COM braço lado a lado podem se sobrepor. Hoje só as áreas têm
+   braço e a vista mostra uma por vez; se a fase 2 permitir braço em nível mais fundo, revisitar. */
+.og-dupla{ position:relative; display:inline-block; vertical-align:middle; }
+.og-lig{ position:absolute; left:100%; top:50%; width:30px; height:1.5px; background:var(--purple, #7c3aed); }
+body.dark .og-lig{ background:#a78bfa; }
+.og-dupla > .og-no.braco{ position:absolute; left:calc(100% + 30px); top:50%; transform:translateY(-50%); z-index:1; }
+.og-no.braco{ border-color:var(--purple, #7c3aed); background:color-mix(in srgb, var(--purple, #7c3aed) 10%, var(--card)); }
+body.dark .og-no.braco{ border-color:#a78bfa; background:color-mix(in srgb, #a78bfa 14%, var(--card)); }
+.og-tagbr{ display:block; font-size:8.5px; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--purple, #7c3aed); }
+body.dark .og-tagbr{ color:#a78bfa; }
+
+/* colapsar */
+.og-exp{ display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px;
+  border:1.5px solid var(--border); background:var(--card); border-radius:50%; font-size:11px;
+  color:var(--text3); cursor:pointer; font-family:inherit; line-height:1; margin-top:5px; padding:0; }
+.og-exp:hover{ color:var(--blue-mid); border-color:var(--blue-mid); }
+.og-qtd{ display:block; font-size:10px; color:var(--text3); margin-top:3px; }
+
+/* ações de edição no cartão (mesmas três de hoje; os gestos novos são a fase 2) */
+.og-acoes{ position:absolute; top:-11px; right:-9px; display:flex; gap:2px; opacity:0; transition:opacity .12s;
+  background:var(--card); border:1px solid var(--border); border-radius:20px; padding:2px 4px;
+  box-shadow:0 2px 7px rgba(0,0,0,.14); z-index:2; }
+.og-no:hover .og-acoes{ opacity:1; }
+.og-acoes button{ border:none; background:none; cursor:pointer; color:var(--text3); padding:2px;
+  display:inline-flex; font-size:13.5px; line-height:1; }
+.og-acoes button:hover{ color:var(--blue-mid); }
+.og-inp{ display:block; width:150px; max-width:100%; border:1px solid var(--border); border-radius:6px;
+  padding:4px 7px; font-size:12px; font-family:inherit; background:var(--bg2); color:var(--text);
+  outline:none; margin:0 auto 4px; }
+.og-inp:focus{ border-color:var(--blue-mid); }
+
+/* ── visão geral: as 19 áreas quebrando em linhas ────────────────────────────────────────── */
+.og-geral{ display:flex; flex-wrap:wrap; gap:7px; justify-content:center; max-width:900px; margin:0 auto;
+  white-space:normal; }
+.og-ga{ border:1.5px solid var(--blue-mid); border-radius:10px; padding:6px 10px; cursor:pointer;
+  background:color-mix(in srgb, var(--blue-mid) 7%, var(--card)); font-family:inherit; text-align:center;
+  min-width:96px; }
+.og-ga:hover{ background:color-mix(in srgb, var(--blue-mid) 16%, var(--card)); }
+.og-ga-c{ display:block; font-size:12px; font-weight:700; color:var(--blue-mid); line-height:1.25; }
+.og-ga-l{ display:block; font-size:10.5px; color:var(--text3); }
+.og-ga.temvaga{ border-color:var(--og-vaga); }
+.og-ga.temvaga .og-ga-c{ color:var(--og-vaga); }
+
+.og-legenda{ display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:14px; font-size:11.5px; color:var(--text3);
+  justify-content:center; }
+.og-legenda span{ display:inline-flex; align-items:center; gap:5px; }
+.og-sw{ width:13px; height:13px; border-radius:4px; display:inline-block; border:1.5px solid var(--border); }
+.og-sw.b{ border-color:var(--purple,#7c3aed); background:color-mix(in srgb,var(--purple,#7c3aed) 22%,transparent); }
+body.dark .og-sw.b{ border-color:#a78bfa; }
+.og-sw.v{ border-style:dashed; border-color:var(--og-vaga); background:color-mix(in srgb,var(--og-vaga) 16%,transparent); }
+
+/* ── tela cheia ──────────────────────────────────────────────────────────────────────────── */
+body.og-focus .hdr, body.og-focus .sidebar, body.og-focus #sidebar-resizer,
+body.og-focus .topbar, body.og-focus .fab-create, body.og-focus .fab-menu{ display:none !important; }
+body.og-focus #task-container{ position:fixed; inset:0; z-index:600; overflow:auto;
+  background:var(--bg); padding:0; margin:0; max-width:none; }
+
+/* ── celular: a lista vira caixa de seleção e a árvore empilha ───────────────────────────── */
+@media (max-width:820px){
+  .og-corpo{ grid-template-columns:1fr; }
+  .og-lat{ position:static; max-height:none; }
+  .og-rol{ display:none; }
+  .og-selmob{ display:block; width:100%; border:1px solid var(--border); border-radius:8px;
+    background:var(--bg); color:var(--text); padding:7px 9px; font-size:13px; font-family:inherit; }
+  /* empilhar: os <li> deixam de ser lado a lado e os conectores viram uma linha à esquerda */
+  .og-tr, .og-tr ul{ text-align:left; white-space:normal; }
+  .og-tr ul{ padding-top:0; padding-left:18px; }
+  .og-tr li{ display:block; padding:4px 0 0 14px; }
+  .og-tr li::before{ left:-4px; right:auto; top:18px; width:14px; height:0; border-top:1.5px solid var(--border); }
+  .og-tr li::after{ left:-4px; right:auto; top:0; height:100%; width:0; border-left:1.5px solid var(--border); border-radius:0; }
+  .og-tr li:last-child::after{ height:18px; border-left:1.5px solid var(--border); }
+  .og-tr li:first-child::after{ border-radius:0; }
+  .og-tr li:only-child{ padding-top:4px; }
+  .og-tr li:only-child::before, .og-tr li:only-child::after{ display:block; }
+  .og-tr ul ul::before{ display:none; }
+  .og-no{ max-width:none; }
+  /* empilhado, o braço volta ao fluxo: absoluto só faz sentido quando há "ao lado" */
+  .og-dupla{ display:block; }
+  .og-dupla > .og-no.braco{ position:static; transform:none; display:inline-block; margin:4px 0 0 16px; }
+  .og-lig{ display:none; }
+  .og-esc{ transform:none !important; }
+  .og-geral{ justify-content:flex-start; }
+  /* ⚠️ A barra de ações não cabe em 165px — que é o que sobra dos 375 depois da sidebar fixa de
+     210px do app. Encolher o que é nosso reduz o estrago; o resto é a casca do app, que não
+     colapsa a sidebar em largura de celular (registrado em aberto no CLAUDE.md, 25/11). */
+  .og-seg button{ padding:5px 7px; font-size:11.5px; gap:3px; }
+  .og-btn{ padding:5px 7px; font-size:11.5px; }
+  .og-tools{ font-size:10.5px; }
+}

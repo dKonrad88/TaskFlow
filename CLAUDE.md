@@ -422,6 +422,48 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ✅ 2026-11-30 (g) — PC da Empresa — **Organograma FASE 1**: lista lateral + árvore clássica no ar
+Tela nova em `hub-assets/hub-organograma1.js` + `.css` (namespace **ORG**, prefixo `.og-`), ligada
+pelo `renderRH()`. O ajuste automático que escalava para 0,48 e deixava o nome em 6px **saiu**.
+- ⭐ **O que resolve o problema:** a lista lateral é a navegação, então **a largura passa a depender
+  do que está selecionado, não das 19 áreas**. Clicou numa área, a árvore mostra Diego → aquela
+  área. A árvore nunca precisa encolher.
+- **Piso de zoom (`PISO=0.7`).** ⚠️ É o ponto todo da fase: *nunca encolher abaixo do que ainda se
+  lê*. Se não couber, **rola dentro do bloco** — rolar é chato, 6px é impossível. O "ajustar" fica
+  preso nesse piso.
+- **Visão geral** quebra as 19 áreas em linhas (único lugar que abre mão da fila única). **Busca
+  acha pessoa**, não só área, e o clique leva à área dela — é o "onde está o Gelson?".
+- **Vaga aberta em três lugares**, como desenhado: contador no cabeçalho (vira atalho para a lista
+  só delas), bolinha âmbar na área dentro da lista, cartão tracejado com cargo e "desde".
+  ⚠️ `ehVaga` exige **nome vazio E (cargo ou vagaDesde)** — nó totalmente em branco NÃO é vaga,
+  continua saindo como '—'. Sem isso, lixo do dado antigo viraria vaga.
+- **Braço direito** em ramo lateral. 📌 O cartão do braço é **absoluto** à direita do líder: num
+  inline-flex o par inteiro seria centralizado e a linha da equipe nasceria ENTRE os dois. O líder
+  tem de ficar no eixo. ⚠️ Limite: dois irmãos com braço lado a lado podem se sobrepor — hoje só
+  as áreas têm braço e a vista mostra uma por vez.
+- Colapsar ramo (com a contagem aparecendo quando fechado) e **preferências em `org_pref_v1`,
+  SEM o prefixo `taskflow_`** — área escolhida, zoom e ramos fechados são de quem olha, não da
+  empresa. É a lista (B) do guia de migração.
+- ⚠️ **O editar NÃO mudou**: continua com as três ações de cartão (✏ ＋ 🗑) chamando as mesmas
+  funções globais do index.html, e o formulário em linha mantém os ids `org-nome-*`/`org-cargo-*`
+  porque é por eles que o `_orgSalvar` lê. **Arrastar, mover e desfazer são a fase 2.**
+- 🐞 **Dois bugs meus, pegos no teste:** (1) `render()` relia a preferência a cada desenho e
+  atropelava o estado em memória — agora lê uma vez; (2) `render()` chamava `_orgLoad()` toda vez,
+  reparseando a árvore inteira e descartando mudanças não salvas — agora só carrega se não houver
+  dado, já que o `renderRH()` carrega antes.
+- ✅ Conferido: claro e escuro · seleção de área, visão geral, busca por pessoa, colapsar, zoom ·
+  braço e vaga desenhando certo · **editar ponta a ponta** (abre o formulário, salva no dado e no
+  disco, a lista lateral acompanha) · sem erro no console · **sem rolagem horizontal de página** no
+  desktop.
+- ℹ️ **Celular (375px):** o excesso caiu de 164 para 120px depois de encolher a barra de ações.
+  ⚠️ O que sobra **não é desta tela**: a sidebar do app é fixa em 210px dos 375 e o `hdr-right`
+  estoura sozinho. Para comparar, a **Contagem estoura 404px** na mesma largura. A casca do app em
+  largura de celular segue em aberto.
+- 📌 O caminho antigo (`_orgChartHTML`, `_orgNodeHTML`, `_orgFit` e o `<style>` do `renderRH`)
+  **ficou como reserva**, caso o módulo não carregue. Limpar isso é tarefa de quando a fase 2 fechar.
+- ⏳ **Próximo: fase 2** (arrastar com a lista como destino, menu `⋯` com função/pessoa separadas,
+  desfazer, excluir promovendo a equipe). Ainda sem resposta: excluir promove mesmo? quem edita?
+
 ### ✅ 2026-11-30 (f) — PC da Empresa — **Organograma FASE 0**: dado migrado para v2, tela intacta
 Primeira fase construída. ⚠️ **O dado mudou e a tela NÃO.** Era o combinado: mover e redesenhar em
 cima de `"Samuel, Luiza, Camila"` seria construir no barro, e a fase 2 teria de ser refeita.

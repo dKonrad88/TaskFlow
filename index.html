@@ -17045,7 +17045,7 @@ function _orgChartHTML(){
   if(!_orgData) return '<div style="color:var(--text3);font-size:13px">Organograma vazio.</div>';
   return `<div class="org-wrap"><div class="org"><ul>${_orgNodeHTML(_orgData)}</ul></div></div>`;
 }
-function _orgRender(){ const r=document.getElementById('org-root'); if(r){ r.innerHTML=_orgChartHTML(); requestAnimationFrame(_orgFit); } }
+function _orgRender(){ if(window.ORG&&ORG.repintar){ ORG.repintar(); return; } const r=document.getElementById('org-root'); if(r){ r.innerHTML=_orgChartHTML(); requestAnimationFrame(_orgFit); } }
 function _orgEditar(id){ _orgEditId=id; _orgRender(); const el=document.getElementById('org-nome-'+id); if(el){ el.focus(); try{el.select();}catch(e){} } }
 function _orgCancelar(){ _orgEditId=null; _orgRender(); }
 function _orgSalvar(id){
@@ -17113,6 +17113,9 @@ function renderRH(){
   const _stats=document.getElementById('stats-box'); if(_stats) _stats.style.display='none';
   const _prog=document.getElementById('progress-box'); if(_prog) _prog.style.display='none';
   _orgLoad();
+  // ⭐ (30/11/2026) Fase 1: lista lateral + árvore clássica em hub-assets/hub-organograma1.js.
+  //    A camada de dado (migração v1→v2) continua AQUI de propósito — ver o bloco ORG_V acima.
+  if(window.ORG && typeof ORG.render==="function"){ ORG.render(main); return; }
   main.innerHTML = `
     <div style="padding:20px 4px 44px">
       ${hubHead('Organograma','Estrutura da equipe — visualize ou edite.')}
@@ -47955,4 +47958,6 @@ function importarDadosJSON(){
 <script src="hub-assets/hub-atrasados2.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-contagem-pcp1.css">
 <script src="hub-assets/hub-contagem-pcp1.js"></script>
+<link rel="stylesheet" href="hub-assets/hub-organograma1.css">
+<script src="hub-assets/hub-organograma1.js"></script>
 </body></html>
