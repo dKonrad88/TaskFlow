@@ -422,6 +422,26 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ✅ 2026-11-30 (e) — PC da Empresa — **Organograma**: vaga aberta aprovada e levada ao Visualizar
+O Diego viu a vaga em âmbar no mockup do editar e pediu para trazer a ideia. Decisão 14 fechada, e
+criei a 15. Desenho atualizado em `claude.ai/artifact/7ckQdGyndHUvA3TnDz8372` (v2).
+- ⭐ **"Vaga aberta" é melhor que "vaga"**: diz que é um buraco que a empresa quer preencher, não só
+  uma caixa vazia. Levei para o **Visualizar**, não só para o editar — é informação tanto quanto as
+  pessoas, e o HUB é interno (decisão 15, recomendo que apareça para todos).
+- Aparece em **três lugares ao mesmo tempo**: contador no cabeçalho ("● 3 vagas abertas", clicável,
+  lista só elas) · **bolinha âmbar na área dentro da lista lateral**, então dá para ver onde há vaga
+  sem abrir · cartão tracejado com o cargo vago e **desde quando**. 📌 O "desde quando" é o que
+  transforma "falta gente" em "falta desde 12/11" — sem data, a vaga vira paisagem.
+- 🐞 **Achado no código, importante para a fase 0:** `_orgSalvar` faz
+  `n.nome=(ne.value||'').trim()||'—'` — ou seja, **grava um travessão quando o nome fica vazio**.
+  ⚠️ Esse `'—'` precisa sair, senão a vaga nasce com um nome falso e o `nome===''` nunca acontece,
+  então a tela nunca reconhece a vaga. A migração também converte os `'—'` herdados em vazio.
+- ⚠️ **Mas a migração NÃO cria vaga nenhuma:** nome vazio herdado não é a mesma coisa que vaga que
+  alguém abriu. `vagaDesde` em branco é o que distingue os dois casos.
+- No modelo: **vaga aberta = `nome` vazio + `vagaDesde`** (data gravada sozinha quando a pessoa sai).
+- ⏳ **Ainda aberto:** excluir promove a equipe em vez de apagar em cascata? · quem pode editar? ·
+  os dois "Estoque" são um setor ou dois? Nenhum código mudou — segue tudo como está no ar.
+
 ### ✅ 2026-11-30 (d) — PC da Empresa — **Organograma**: modo editar desenhado (formato 1)
 O Diego aprovou o **formato 1** (a lista lateral vira destino de arrastar) e levantou o ponto que
 organizou o resto: o editar precisa **criar novas funções, mover funções e mover pessoas**. Desenho

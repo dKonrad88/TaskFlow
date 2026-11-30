@@ -106,7 +106,8 @@ Minha recomendação em **negrito**. Responda só os números que quiser mudar.
 | 11 | **Como marcar o braço direito** | (a) campo `bracoId` no líder, apontando um filho · **(b) marca `braco:true` no próprio nó da pessoa** · (c) um tipo de nó à parte | **(b)** — ele continua filho do líder, e a marca é só *o papel que ele exerce ali*. (a) cria um segundo jeito de dizer de quem a pessoa é filha, e dois jeitos sempre divergem |
 | 12 | **Quantos braços direitos por líder** | **(a) um — marcar outro passa a marca** · (b) quantos quiser | **(a)** — foi o que você descreveu, e assim não existe estado de erro para tratar |
 | 13 | **O braço direito pode ter equipe embaixo dele?** | **(a) sim** · (b) não | **(a)** — é comum o braço tocar a linha enquanto o líder faz o resto; e proibir seria regra inventada por mim |
-| 14 | **Função pode ficar vaga?** | (a) não — cartão sem pessoa não existe · **(b) sim, a função fica e mostra "vaga"** | **(b)** — ⚠️ **é isto que separa "mover pessoa" de "mover função"**; sem função vaga as duas viram a mesma operação. E resolve um apagão de informação: quando o Airton sai, hoje você apagaria o cartão e sumiria junto o fato de que a Linha Salgados *precisa* de um encarregado |
+| 14 | **Função pode ficar vaga?** | ~~não · sim~~ | ✅ **DECIDIDO 30/11: sim — "vaga aberta", em âmbar tracejado.** O Diego pediu. ⚠️ É isto que separa "mover pessoa" de "mover função": sem ela as duas viram a mesma operação. E resolve um apagão de informação — quando alguém sai, apagar o cartão apagaria junto o fato de que a área *precisa* daquela função |
+| 15 | **A vaga aberta aparece no Visualizar, para todo mundo?** | (a) só para quem edita · **(b) sim, aparece no HUB** | **(b)** — é informação tanto quanto as pessoas, e o HUB é interno. Mostrada em três lugares ao mesmo tempo: contador no cabeçalho (que vira atalho), bolinha âmbar na área dentro da lista lateral, e o cartão com o cargo vago **e desde quando** — é o que transforma "falta gente" em "falta desde 12/11" |
 
 **Duas perguntas abertas, que só você responde:**
 
@@ -127,6 +128,7 @@ A ordem não é arbitrária: cada fase existe para a seguinte não precisar ser 
 - Migração dos nós de texto: `"Samuel, Luiza, Camila"` vira três nós-pessoa dentro de um nó-grupo, **uma vez só**, com versão no dado (`v:2`) para não rodar duas vezes.
 - Cada nó ganha `pessoaId` (opcional) apontando para o `people[]`, casado por nome quando bater sem ambiguidade — e **deixado em branco quando não bater**, nunca chutado.
 - Cada nó ganha `braco` (falso por padrão). A migração **não adivinha** quem é braço direito: deixa todo mundo falso e espera a marcação.
+- Os `'—'` que o `_orgSalvar` possa ter gravado em `nome` viram vazio. ⚠️ Mas a migração **não cria vaga nenhuma**: um nome vazio herdado não é a mesma coisa que uma vaga que alguém abriu, e `vagaDesde` em branco deixa isso claro.
 - *Pronto quando:* a tela desenha igualzinho à de hoje, com o dado novo por baixo. Nenhuma mudança visível.
 - *Por que primeiro:* mover e desenhar em cima de string com vírgula é construir no barro.
 
@@ -134,6 +136,7 @@ A ordem não é arbitrária: cada fase existe para a seguinte não precisar ser 
 - ✅ **Menu lateral com as 19 áreas** (busca de pessoa inclusa) + árvore clássica à direita, mostrando Diego → a área selecionada. É o que tira a largura da equação, sem abrir mão do desenho que todo mundo reconhece.
 - Item **"Visão geral"** no topo da lista, com as 19 áreas quebrando em linhas — o único lugar que abre mão da fila única.
 - No celular a lista vira caixa de seleção no topo e a árvore empilha. **Mesma tela, sem versão separada.**
+- **Vaga aberta em três lugares de uma vez:** contador no cabeçalho (clicável, lista só as vagas), bolinha âmbar na área dentro da lista lateral, e o cartão tracejado com o cargo e o "desde quando".
 - **Braço direito sai da fila:** vai para um ramo lateral, pendurado na linha do líder antes dos subordinados, com um marcador próprio no cartão. É o que faz "líder + braço" ser lido como uma dupla, e não como chefe e mais um.
 - Colapsar/expandir ramo, com o estado lembrado.
 - Controle de zoom explícito (−/+/ajustar) no lugar do ajuste automático silencioso, e **piso de legibilidade**: nunca abaixo do tamanho em que o nome ainda se lê.
@@ -172,6 +175,11 @@ Busca com foco num ramo · contagem de pessoas por área · exportar/imprimir ·
 sem saber: `cargo` é a função ("Encarregado de turno"), `nome` é quem ocupa ("Airton"). A única coisa
 que falta é a tela tratar como duas coisas, e aceitar `nome` vazio como **vaga** em vez de `'—'`.
 Daí saem os três gestos: criar função · mover função (vai com a equipe) · mover pessoa (a função fica).
+
+**Vaga aberta** = `nome` vazio, mais um `vagaDesde` (a data em que ficou vaga, gravada sozinha quando
+a pessoa sai). ⚠️ Cuidado com o `_orgSalvar` de hoje: ele faz `n.nome = valor.trim() || '—'`, ou
+seja, **grava um travessão quando o campo fica vazio**. Esse `'—'` precisa sair, senão a vaga nasce
+com um nome falso e nunca é reconhecida como vaga.
 
 ⚠️ `tipo` e `braco` são **eixos diferentes** e não podem virar um campo só: `tipo` diz *o que o nó é*
 (uma pessoa ou um grupo), `braco` diz *que papel ele exerce sob aquele líder*. Um braço direito é uma
