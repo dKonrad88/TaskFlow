@@ -80,21 +80,31 @@ body.dark .og{ --og-vaga:#fbbf24; }
    numa área com um subordinado só, o desenho saía SEM LINHA NENHUMA, cartões soltos no ar. Foi
    o "a ideia era a árvore clássica e não veio nesse formato" do Diego, 30/11. */
 .og-tr ul{ padding-top:20px; position:relative; margin:0; white-space:nowrap; }
-.og-tr ul::before{ content:''; position:absolute; top:0; left:50%; width:0; height:20px;
-  border-left:1.5px solid var(--og-lin); }
+/* ⚠️ `margin-left:-1px` em TODA descida vertical. Sem isso o traço fica com a BORDA ESQUERDA
+   no eixo (left:50%) enquanto o `.og-vlin`, centrado por `margin:0 auto`, fica com o CENTRO no
+   eixo — 0,75px de diferença, que o arredondamento transforma num degrau visível de 1px. Foi o
+   "a linha não tá reta, tem um desnível" do Diego, 30/11. Todo traço centra no eixo.
+   📌 E tudo em 2px, não 1,5: o navegador ARREDONDA borda de 1,5px para 1px, mas um `div` de
+   1,5px continua 1,5px — sobrava 0,25px de degrau entre os dois mecanismos. Em 2px tudo é
+   inteiro e o deslocamento de -1px fecha exato. */
+.og-tr ul::before{ content:''; position:absolute; top:0; left:50%; margin-left:-1px; width:0;
+  height:20px; border-left:2px solid var(--og-lin); }
 .og-tr li{ display:inline-block; vertical-align:top; text-align:center; list-style:none;
   position:relative; padding:20px 5px 0; }
 .og-tr li::before, .og-tr li::after{ content:''; position:absolute; top:0; right:50%;
-  border-top:1.5px solid var(--og-lin); width:50%; height:20px; }
-.og-tr li::after{ right:auto; left:50%; border-left:1.5px solid var(--og-lin); }
+  border-top:2px solid var(--og-lin); width:50%; height:20px; }
+.og-tr li::after{ right:auto; left:50%; margin-left:-1px; border-left:2px solid var(--og-lin); }
 .og-tr li:first-child::before, .og-tr li:last-child::after{ border:0 none; }
-.og-tr li:last-child::before{ border-right:1.5px solid var(--og-lin); border-radius:0 6px 0 0; }
+/* o ÚLTIMO filho desce pela `border-right` do ::before, cuja borda DIREITA ficava no eixo: ele
+   descia 1,5px fora do eixo dos irmãos. Mesma correção, do outro lado. */
+.og-tr li:last-child::before{ border-right:2px solid var(--og-lin); margin-right:-1px;
+  border-radius:0 6px 0 0; }
 .og-tr li:first-child::after{ border-radius:6px 0 0 0; }
 /* filho único: sem a barra horizontal, só a vertical, que emenda com a do `ul` acima.
    ⚠️ Precisa devolver a `border-left` porque a regra de `:last-child` acima zerou todas. */
 .og-tr li:only-child::before{ display:none; }
-.og-tr li:only-child::after{ border-left:1.5px solid var(--og-lin); border-top:0 none;
-  border-right:0 none; border-radius:0; }
+.og-tr li:only-child::after{ border-left:2px solid var(--og-lin); border-top:0 none;
+  border-right:0 none; border-radius:0; margin-left:-1px; }
 
 /* ⚠️ O botão de colapsar fica PRESO ao cartão, não entre o cartão e a fila. No meio, ele partia a
    linha que desce e era metade do motivo de a árvore parecer uma pilha de caixas soltas. */
@@ -126,7 +136,7 @@ body.dark .og{ --og-vaga:#fbbf24; }
    📌 Limite conhecido: dois irmãos COM braço lado a lado podem se sobrepor. Hoje só as áreas têm
    braço e a vista mostra uma por vez; se a fase 2 permitir braço em nível mais fundo, revisitar. */
 .og-dupla{ position:relative; display:inline-block; vertical-align:middle; }
-.og-lig{ position:absolute; left:100%; top:50%; width:30px; height:1.5px; background:var(--purple, #7c3aed); }
+.og-lig{ position:absolute; left:100%; top:50%; width:30px; height:2px; background:var(--purple, #7c3aed); }
 body.dark .og-lig{ background:#a78bfa; }
 .og-dupla > .og-no.braco{ position:absolute; left:calc(100% + 30px); top:50%; transform:translateY(-50%); z-index:1; }
 .og-no.braco{ border-color:var(--purple, #7c3aed); background:color-mix(in srgb, var(--purple, #7c3aed) 10%, var(--card)); }
@@ -341,4 +351,4 @@ body.dark .og-menu button.gr{ color:#4ade80; }
 }
 
 /* o trecho entre a raiz e a primeira fila, que antes era um <div> com estilo embutido */
-.og-vlin{ width:1.5px; height:20px; background:var(--og-lin); margin:0 auto; }
+.og-vlin{ width:2px; height:20px; background:var(--og-lin); margin:0 auto; }

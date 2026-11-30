@@ -422,6 +422,27 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 🐞 2026-11-30 (n) — PC da Empresa — **Organograma**: o degrau na linha entre a raiz e a área
+"A linha não tá reta, tem um desnível." Era sub-pixel, e tinha **duas causas somadas**.
+- 🐞 **Causa 1 — dois jeitos de desenhar a mesma linha.** O `.og-vlin` (um `<div>` com
+  `margin:0 auto`) centra o TRAÇO no eixo; os pseudo-elementos com `border-left` em `left:50%`
+  põem a **borda esquerda** no eixo. Medido: 941,75 contra 942,5 — **0,75px**, que o
+  arredondamento vira um degrau de 1px bem visível.
+  ⭐ Todo traço vertical ganhou `margin-left:-1px` (e `margin-right:-1px` no caso do último filho)
+  para **centrar no eixo**, igual ao `.og-vlin`.
+- 🐞 **Causa 2 — 1,5px não é 1,5px.** O navegador **arredonda borda de 1,5px para 1px**, mas um
+  `div` com `width:1.5px` continua 1,5px. Sobrava 0,25px entre os dois mecanismos mesmo depois do
+  ajuste. ⭐ **Tudo passou para 2px**: inteiro, não arredonda, e o deslocamento de -1px fecha exato.
+- 📌 **Terceira coisa que achei no caminho, e que ninguém tinha reclamado ainda:** o ÚLTIMO filho
+  de cada fila desce pela `border-right` do `::before` (a "cotovelo" da barra), cuja borda DIREITA
+  ficava no eixo — ou seja, ele descia **1,5px fora do eixo dos irmãos**. Corrigido junto.
+- ✅ Medido depois, em três formatos de área (filho único, 4 filhos e 8 filhos): **raiz, `.og-vlin`,
+  `ul::before`, `li::after` e a descida do último filho, todos em 942,5** — o mesmo x do centro do
+  cartão, zero de desvio. Conferido também a olho em claro e escuro.
+- 📌 Para quem mexer: ao desenhar linha com `border` em `::before`/`::after`, lembre que a borda
+  nasce na BORDA da caixa, não no centro dela. Misturar isso com um `div` centrado é receita de
+  degrau.
+
 ### 🐞 2026-11-30 (m) — PC da Empresa — **Organograma**: as linhas da árvore eram invisíveis, não inexistentes
 "Falta as linhas que conectam um nome no outro." As linhas **estavam lá** — desenhadas com
 `var(--border)`, que neste app é **#dee2e6**, um cinza clarinho. Sobre o fundo claro do painel,
