@@ -423,8 +423,15 @@ body.dark .og-menu button.gr{ color:#4ade80; }
 .ogl{ background:var(--card); border:1px solid var(--border); border-radius:12px;
   padding:6px 0; max-width:820px; }
 .ogl-l{ display:flex; align-items:center; gap:8px; padding:5px 12px 5px 0; min-height:30px; }
-.ogl-l:hover{ background:var(--bg2); }
-.ogl-l.on{ background:color-mix(in srgb, var(--blue-mid) 10%, transparent); }
+/* ⚠️ Realce EXPLÍCITO, não `--bg2`: a variável é quase igual ao fundo do painel e o destaque
+   sumia — dava para ver o botão "editar" flutuando sem saber de qual linha ele era (Diego,
+   30/11). É a terceira vez que uma variável de cor do app some sobre o próprio fundo; quando o
+   realce importa, cravar a mistura. */
+.ogl-l:hover{ background:color-mix(in srgb, var(--blue-mid) 12%, transparent); }
+/* a linha em edição e o formulário dela compartilham o mesmo tom e a mesma barra à esquerda:
+   é o que diz "este formulário é DESTA linha" */
+.ogl-l.on{ background:color-mix(in srgb, var(--blue-mid) 24%, transparent);
+  box-shadow:inset 3px 0 0 var(--blue-mid); }
 .ogl-tog{ width:18px; height:18px; flex:none; border:none; background:none; cursor:pointer;
   color:var(--text3); font-size:11px; line-height:1; padding:0; font-family:inherit; }
 .ogl-tog.vazio{ cursor:default; opacity:.35; display:inline-flex; align-items:center; justify-content:center; }
@@ -443,8 +450,10 @@ body.dark .og-menu button.gr{ color:#4ade80; }
 
 /* o formulário da linha aberta */
 .ogl-form{ display:flex; flex-wrap:wrap; gap:10px 14px; align-items:flex-end;
-  padding:11px 14px 13px 40px; background:var(--bg2); border-top:1px solid var(--border);
-  border-bottom:1px solid var(--border); }
+  padding:11px 14px 13px 40px; background:color-mix(in srgb, var(--blue-mid) 7%, var(--bg2));
+  box-shadow:inset 3px 0 0 var(--blue-mid);
+  border-top:1px solid color-mix(in srgb, var(--blue-mid) 25%, transparent);
+  border-bottom:1px solid color-mix(in srgb, var(--blue-mid) 25%, transparent); }
 .ogl-c{ display:flex; flex-direction:column; gap:2px; min-width:165px; flex:1 1 auto; max-width:240px; }
 .ogl-c > span{ font-size:9.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--text3); font-weight:700; }
 .ogl-acoes{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; width:100%; margin-top:2px; }
@@ -491,3 +500,36 @@ body.dark .og-no.direcao .og-nome{ color:#4ade80; }
 .og-no.raiz{ border-color:var(--blue-mid) !important;
   background:color-mix(in srgb, var(--blue-mid) 10%, var(--card)) !important; }
 .og-no.raiz .og-nome{ color:var(--blue-mid); }
+
+/* ══ RESPIRO DO ÍNDICE ═══════════════════════════════════════════════════════════════════════
+   ⚠️ "Tripa corrida, pesado de olhar, falta respiro" (Diego, 30/11). Eram três coisas somadas:
+   indentação só por padding (nada ligando pai e filho), todas as linhas com o MESMO peso, e
+   nenhum ar entre um setor e o próximo. As três estão tratadas aqui. */
+
+/* 1. LINHA-GUIA por nível: a borda do container dos filhos. O olho segue a linha em vez de
+      contar pixels de recuo. */
+/* ⚠️ `--og-lin`, não `--border`. Já tinha caído nessa nos conectores da árvore (30/11): o
+   `--border` do app é #dee2e6 e some sobre fundo claro. Guia invisível é o mesmo que guia
+   nenhuma — e era metade do "tripa corrida". A 60% ela guia sem virar grade. */
+.ogl-kids{ margin-left:19px; border-left:1.5px solid color-mix(in srgb, var(--og-lin) 60%, transparent); }
+.ogl-kids:hover{ border-left-color:var(--og-lin); }
+
+/* 2. PESO por papel: setor é cabeçalho, pessoa é item. Com tudo no mesmo peso, nada guia o olho. */
+.ogl-l{ padding:4px 12px 4px 8px; min-height:28px; }
+.ogl-l[data-tipo="setor"] .ogl-nome{ font-size:13px; font-weight:650; }
+.ogl-l[data-tipo="pessoa"] .ogl-nome{ font-size:12.5px; font-weight:500; }
+.ogl-l[data-tipo="empresa"] .ogl-nome,
+.ogl-l[data-tipo="direcao"] .ogl-nome{ font-size:13.5px; font-weight:700; }
+
+/* 3. AR entre os grupos: cada setor começa um bloco novo, e a pessoa logo abaixo não precisa de
+      espaço nenhum. É o que quebra a tripa em pedaços legíveis. */
+.ogl-l[data-tipo="setor"], .ogl-l[data-tipo="direcao"]{ margin-top:9px; }
+.ogl-kids > .ogl-l[data-tipo="setor"]:first-child,
+.ogl-kids > .ogl-l[data-tipo="direcao"]:first-child{ margin-top:4px; }
+.ogl-kids > .ogl-l[data-tipo="pessoa"]{ margin-top:0; }
+
+/* o acessório fica discreto: o nome é o que se lê, o resto é apoio */
+.ogl-sub{ font-size:11px; opacity:.85; }
+.ogl-qtd{ font-size:10px; background:transparent; border:1px solid var(--border);
+  color:var(--text3); padding:0 6px; }
+.ogl{ padding:10px 0 12px; }

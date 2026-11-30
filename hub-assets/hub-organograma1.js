@@ -501,8 +501,7 @@
     if(ehVaga(n)) cls.push('vaga'); else if(n.braco) cls.push('braco');
     // a empresa é a raiz: não se arrasta
     var arrasta = (n.tipo==='empresa') ? '' : ' draggable="true"';
-    var h='<div class="'+cls.join(' ')+'" data-tipo="'+(n.tipo||'pessoa')+'" data-row="'+n.id+'"'+arrasta+
-      ' style="padding-left:'+(10+nivel*18)+'px">'+
+    var h='<div class="'+cls.join(' ')+'" data-tipo="'+(n.tipo||'pessoa')+'" data-row="'+n.id+'"'+arrasta+'>'+
       (fs.length
         ? '<button class="ogl-tog" data-tog="'+n.id+'">'+(ab?'▾':'▸')+'</button>'
         : '<span class="ogl-tog vazio">·</span>')+
@@ -513,7 +512,14 @@
       '<button class="ogl-ed" data-oed="'+n.id+'">'+(ed?'fechar':'editar')+'</button>'+
       '</div>';
     if(ed) h+=formHTML(n);
-    if(ab || visiveis) h+=fs.map(function(f){ return linhaHTML(f, nivel+1, visiveis); }).join('');
+    // ⚠️ Os filhos vão DENTRO de um `.ogl-kids`, não soltos com `padding-left` crescente. A
+    //    indentação por padding dava a "tripa corrida" que o Diego viu (30/11): sem nada ligando
+    //    uma linha à outra, o olho tem de contar pixels para saber de quem é filho de quem.
+    //    Aninhado, a borda esquerda do `.ogl-kids` vira a LINHA-GUIA de cada nível, de graça.
+    if(ab || visiveis){
+      var dentro=fs.map(function(f){ return linhaHTML(f, nivel+1, visiveis); }).join('');
+      if(dentro) h+='<div class="ogl-kids">'+dentro+'</div>';
+    }
     return h;
   }
 

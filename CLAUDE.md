@@ -422,6 +422,31 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-11-30 (x) — PC da Empresa — **Organograma**: respiro no índice e realce da linha editada
+"Tá parecendo uma tripa corrida, pesado de olhar, falta respiro" + "falta uma cor na linha, para
+saber de qual nome estamos querendo editar".
+- A tripa eram **três coisas somadas**, e todas tinham a mesma raiz: nada diferenciava uma linha
+  da outra.
+  ⭐ **(1) Linha-guia por nível.** Os filhos passaram a ir DENTRO de um `.ogl-kids`, em vez de
+  soltos com `padding-left` crescente. A borda esquerda do container vira a guia, de graça — o
+  olho segue a linha em vez de contar pixels de recuo.
+  ⭐ **(2) Peso por papel.** Empresa e direção 13,5px/700, setor 13px/650, pessoa 12,5px/500. Com
+  tudo no mesmo peso nada guia a leitura.
+  ⭐ **(3) Ar entre grupos.** Cada setor começa um bloco (9px acima); a pessoa logo abaixo do seu
+  setor não ganha espaço nenhum. É o que quebra a tripa em pedaços.
+- 🐞 **E de novo o mesmo erro de cor, duas vezes no mesmo dia.** A linha-guia nasceu com
+  `var(--border)` — **invisível sobre fundo claro**, exatamente como os conectores da árvore
+  horas antes. E o realce da linha usava `var(--bg2)`, que é quase igual ao fundo do painel: dava
+  para ver o botão "editar" flutuando sem saber de qual linha era.
+  📌 **Regra, agora que são três:** quando a cor PRECISA ser vista (linha, guia, realce), não
+  herde variável de borda/fundo do app — crave a mistura e meça. `--border` é cor de separar
+  cartão do conteúdo dele, não de desenhar sobre a página.
+- ⭐ A linha em edição e o formulário dela **compartilham o tom e uma barra azul de 3px à
+  esquerda**: é o que diz "este formulário é DESTA linha".
+- ✅ Conferido em claro e escuro, medindo: guia com contraste **5,42** contra o fundo (antes era
+  invisível), realce da linha com a barra presente nos dois (linha e formulário), e a linha certa
+  destacada ao abrir o editar da Luiza. Sem erro no console.
+
 ### 2026-11-30 (w) — PC da Empresa — **Organograma**: a mesma pessoa em dois setores não conta duas vezes
 O Diego vai separar "Linha Doces / Pipoca" em **Doces** e **Pipoca**, com o **Rogério liderando os
 dois**. Dá para fazer tudo pela tela hoje — não mexi na estrutura dele. Mas a mudança tinha uma
