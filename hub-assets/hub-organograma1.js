@@ -175,6 +175,9 @@
     return out;
   }
   function subsetores(a){ return ((a&&a.filhos)||[]).filter(function(f){ return f.tipo==='setor'; }); }
+  // o setor tem alguém além do responsável? É o que decide se o cartão dele abre — a mesma conta
+  // que o `genteHTML()` faz para montar a lista (gente com nome ou vaga, sem os setores de dentro)
+  function temEquipe(a){ return proprios(a).some(function(p){ return p.nome || ehVaga(p); }); }
   // gente de uma FAIXA (uma categoria): o responsável e os próprios de cada setor dela
   function contaFaixa(lista){
     var vistos={}, total=0;
@@ -1003,6 +1006,15 @@
       h += '<hr><div class="og-mt">visão geral por</div>'+
         '<button data-cfgagr="categoria"'+(S.eAgrupa!=='direcao'?' class="hi"':'')+'>Categoria'+marca(S.eAgrupa!=='direcao')+'</button>'+
         '<button data-cfgagr="direcao"'+(S.eAgrupa==='direcao'?' class="hi"':'')+'>Direção'+marca(S.eAgrupa==='direcao')+'</button>';
+      // abrir/fechar a equipe de TODOS os setores de uma vez (pedido do Diego, 01/12). Só aparece
+      // com a árvore na tela — na lista de vagas e no resultado da busca não há cartão para abrir.
+      // Cada botão só existe quando faz alguma coisa: tudo aberto não oferece "abrir".
+      if(S.area!==VAGAS && !norm(S.busca)){
+        var podem=areas().filter(temEquipe), abertos=podem.filter(function(a){ return S.ab[a.id]; }).length;
+        if(podem.length) h += '<hr><div class="og-mt">setores</div>'+
+          (abertos<podem.length ? '<button data-cfgab="1">Abrir todos</button>' : '')+
+          (abertos ? '<button data-cfgab="0">Fechar todos</button>' : '');
+      }
     }
 
     // ⚠️ O filtro de setor é SÓ do editar: deixa na tela apenas aquele bloco. Na árvore não se
@@ -1041,6 +1053,10 @@
         ev.stopPropagation();
         if(b.hasAttribute('data-cfgmodo')){ fecharCfg(); _orgSetModo(b.getAttribute('data-cfgmodo')); return; }
         if(b.hasAttribute('data-cfgagr')){ S.eAgrupa=b.getAttribute('data-cfgagr'); salvar(); fecharCfg(); render(MAIN); return; }
+        if(b.hasAttribute('data-cfgab')){
+          S.ab={};
+          if(b.getAttribute('data-cfgab')==='1') areas().forEach(function(a){ if(temEquipe(a)) S.ab[a.id]=true; });
+          fecharCfg(); render(MAIN); return; }
         if(b.hasAttribute('data-cfgarea')){ S.area=b.getAttribute('data-cfgarea'); S.busca=''; salvar(); fecharCfg(); render(MAIN); return; }
         if(b.hasAttribute('data-cfgnovo')){ fecharCfg(); var id=novaArea();
           S.eEdit=id; render(MAIN);

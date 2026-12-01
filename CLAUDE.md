@@ -422,6 +422,32 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-01 (b) — PC da Empresa — **Organograma**: "Abrir todos" no ⚙ · e o editar volta a ser assunto
+"Sim, quero um abrir todos." — Diego, respondendo à oferta da entrada (a).
+- ⭐ **⚙ → seção "setores" → Abrir todos / Fechar todos** (`data-cfgab`, em `cfgHTML()`/`abrirCfg()`).
+  - Cada botão só existe quando faz alguma coisa: tudo aberto não oferece "Abrir"; nada aberto
+    não oferece "Fechar"; aberto pela metade mostra os dois.
+  - A seção some no editar, na lista de vagas e durante a busca — lá não há cartão para abrir.
+  - `temEquipe(a)` é quem diz se o setor abre (a mesma conta do `genteHTML()`).
+  - Continua só na memória (`S.ab`): recarregar a página volta tudo fechado, de propósito.
+  - ✅ Conferido: 10 de 10 abrem · fechar um e o menu passa a mostrar os dois botões · fechar
+    todos · a altura do bloco acompanha (com escala) · nenhum erro de script.
+- 🧭 **CONVERSA ABERTA — ele quer criar, editar e mover NA TELA DA ÁRVORE.** Palavras dele, sobre
+  um print da árvore: "pensei em criar algo agora, da parte do editar, aqui nessa tela, tanto
+  criar, editar, mover. Como poderíamos fazer?"
+  - ⚠️ Isto REVÊ a decisão dele de 30/11 ("a árvore fica somente para visualizar"). Quem decide é
+    ele — mas o motivo daquela decisão continua valendo e é o que a proposta tem de respeitar:
+    ele se perdeu em gesto ESCONDIDO (hover, "⋯", arrastar com dois significados), não na ideia
+    de editar no desenho.
+  - **O que propus** (só proposta; NADA disto foi construído): modo Editar na própria árvore,
+    em que clicar num cartão abre um **painel lateral** com os mesmos campos da tela Editar e os
+    botões escritos por extenso (＋ pessoa, ＋ setor abaixo, Mover para…, Excluir). Criar por um
+    "＋" visível no fim de cada equipe e de cada coluna. Mover pelo seletor "Responde a" que já
+    existe; arrastar só numa segunda etapa, com alvo visível. A tela Editar atual fica até a nova
+    provar que substitui.
+  - 📌 **Próximo passo combinado com a casa: MOCKUP antes de construir.** É mudança de formato
+    numa tela que ele escolheu — ver a lição da entrada (z). Ofereci o mockup; aguardo a resposta.
+
 ### ⭐ 2026-12-01 (a) — PC da Empresa — **Organograma**: o setor ABRE no próprio cartão
 "Gostei dessa ideia, pode deixar exatamente assim, como está, porém, quando apertar no card, por
 exemplo, Linha Doces, ele expande aquele card com as pessoas que estão lá (…) Não precisa mais ter
