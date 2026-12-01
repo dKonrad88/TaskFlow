@@ -424,20 +424,23 @@
   // mesmos da lista; o painel só acrescenta o que lá não existe: o braço direito escolhido em
   // quem ele ajuda, e o "tornar vaga".
   function formHTML(n, pn){
-    var t=n.tipo, h='<div class="ogl-form">';
+    // `del` = o botão Excluir deste nó. Na lista ele fica junto das outras ações; no painel desce
+    // para o rodapé, ao lado do OK.
+    var t=n.tipo, h='<div class="ogl-form">', del='';
     if(t==='empresa'){
       h+= campo('Nome da empresa','<input class="oge-i" data-eempresa value="'+escapeAttr(n.cargo||'')+'" placeholder="Nome da empresa">')+
           '<div class="ogl-acoes"><button class="oge-add" data-eadddir>＋ pessoa na direção</button></div>';
     } else if(t==='direcao'){
       var sec=(n.filhos||[]).filter(function(f){ return f.tipo==='setor'; }).length;
+      // ⚠️ excluir bloqueado com setores embaixo: promover transformaria os setores dele em
+      //    direções, o oposto do que se quer
+      del='<button class="ogl-del" data-edel="'+n.id+'"'+(sec?' disabled title="Mova os setores antes de excluir"':'')+'>Excluir</button>';
       h+= campo('Nome','<input class="oge-i" data-enome="'+n.id+'" value="'+escapeAttr(n.nome||'')+'" placeholder="Nome">')+
           campo('Cargo','<input class="oge-i" data-ecargo="'+n.id+'" value="'+escapeAttr(n.cargo||'')+'" placeholder="cargo">')+
           (pn ? campo('Braço direito', bracoSelHTML(n)) : '')+
           '<div class="ogl-acoes">'+
             '<button class="oge-add" data-eaddsetor="'+n.id+'">＋ setor</button>'+
-            // ⚠️ excluir bloqueado com setores embaixo: promover transformaria os setores dele
-            //    em direções, o oposto do que se quer
-            '<button class="ogl-del" data-edel="'+n.id+'"'+(sec?' disabled title="Mova os setores antes de excluir"':'')+'>Excluir</button>'+
+            (pn ? '' : del)+
           '</div>';
     } else if(t==='setor'){
       var cats=categoriasApp(), atual=catDe(n);
@@ -445,6 +448,7 @@
         return '<option value="'+escapeAttr(c)+'"'+(c===atual?' selected':'')+'>'+escapeHTML(c)+'</option>'; }).join('');
       var lista=(typeof people!=='undefined'&&Array.isArray(people))
         ? people.filter(function(p){ return p&&!p.archived&&p.name&&p.id!=='p1779098378105'; }) : [];
+      del='<button class="ogl-del" data-edel="'+n.id+'">Excluir</button>';
       h+= campo('Nome do setor','<input class="oge-i" data-esetor="'+n.id+'" value="'+escapeAttr(n.cargo||'')+'" placeholder="Nome do setor">')+
           campo('Responsável','<input class="oge-i" list="ogl-sug-'+n.id+'" data-eresp="'+n.id+'" value="'+escapeAttr(n.nome||'')+'" placeholder="ninguém — vaga aberta">'+
             '<datalist id="ogl-sug-'+n.id+'">'+lista.map(function(p){ return '<option value="'+escapeAttr(p.name)+'">'; }).join('')+'</datalist>')+
@@ -456,10 +460,13 @@
               '<button data-emove="baixo:'+n.id+'" title="Descer">↓</button></span>'+
             '<button class="oge-add" data-eadd="'+n.id+'">＋ pessoa</button>'+
             '<button class="oge-add" data-eaddsetor="'+n.id+'">＋ subsetor</button>'+
-            '<button class="ogl-del" data-edel="'+n.id+'">Excluir</button>'+
+            (pn ? '' : del)+
           '</div>';
     } else {
       var p=pai(n.id);
+      var sobe = n.nome ? '<button class="oge-add" data-esobe="'+n.id+'">↑ tornar responsável por '+
+        escapeHTML(p?(p.cargo||p.nome||'quem está acima'):'')+'</button>' : '';
+      del='<button class="ogl-del" data-edel="'+n.id+'">Excluir</button>';
       h+= campo('Pessoa','<input class="oge-i" data-enome="'+n.id+'" value="'+escapeAttr(n.nome||'')+'" placeholder="Vaga aberta — sem ninguém">')+
           campo('Cargo','<input class="oge-i" data-ecargo="'+n.id+'" value="'+escapeAttr(n.cargo||'')+'" placeholder="cargo">')+
           campo('Responde a', botaoPai(n))+
@@ -467,11 +474,19 @@
             '<span class="ogl-ord"><button data-emove="cima:'+n.id+'" title="Subir">↑</button>'+
               '<button data-emove="baixo:'+n.id+'" title="Descer">↓</button></span>'+
             '<label class="oge-br"><input type="checkbox" data-ebraco="'+n.id+'"'+(n.braco?' checked':'')+'><span>braço direito</span></label>'+
-            (pn && n.nome ? '<button class="oge-add" data-evaga="'+n.id+'">tornar vaga</button>' : '')+
-            (n.nome?'<button class="oge-add" data-esobe="'+n.id+'">↑ tornar responsável por '+escapeHTML(p?(p.cargo||p.nome||'quem está acima'):'')+'</button>':'')+
-            '<button class="ogl-del" data-edel="'+n.id+'">Excluir</button>'+
+            // No painel as duas ações da pessoa vão EMPILHADAS, uma por linha: promover em cima,
+            // abrir a vaga embaixo. Lado a lado, "tornar vaga" ficava solto no fim da linha da
+            // caixinha e o Diego pediu para descer (01/12). Na lista segue como era.
+            (pn ? (n.nome ? '<div class="og-pn-pilha">'+sobe+
+                    '<button class="oge-add" data-evaga="'+n.id+'">tornar vaga aberta</button></div>' : '')
+                : sobe+del)+
           '</div>';
     }
+    // ⭐ Rodapé do painel: "Excluir" à esquerda e um OK à direita. O OK não grava nada — cada campo
+    //    já vale na hora — ele só FECHA o painel. Sem ele não havia como saber que tinha acabado:
+    //    "coloca um OK ou algo assim, pra entender que finalizei e posso fechar essa telinha"
+    //    (Diego, 01/12). 📌 Tela limpa não é tela sem ponto final.
+    if(pn) h+='<div class="og-pn-pe">'+del+'<button class="og-bt pri" data-pnok>OK</button></div>';
     return h+'</div>';
   }
   function campo(rot, dentro){
@@ -1201,6 +1216,8 @@
     var fx=q1('[data-pnfecha]'); if(fx) fx.onclick=function(){
       if(S.novo) S.novo=null; else S.eEdit=null;
       render(MAIN); };
+    // OK = terminei com este item. Fecha o painel; o que foi digitado já está gravado.
+    var okb=q1('[data-pnok]'); if(okb) okb.onclick=function(){ S.eEdit=null; render(MAIN); };
     var cc=q1('[data-concluir]'); if(cc) cc.onclick=function(){
       S.novo=null; S.eEdit=null; _orgSetModo('ver'); };
     ligarRascunho();

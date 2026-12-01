@@ -422,6 +422,27 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-01 (d) — PC da Empresa — **Organograma**: OK no painel · "tornar vaga aberta" desce
+Primeiro retorno do Diego depois de usar o editar na árvore da entrada (c), sobre um print do
+painel de uma pessoa: "Coloca um OK ou algo assim, pra entender que finalizei e posso fechar essa
+telinha. Colocar tornar vaga em tornar vaga aberta, e coloca abaixo de tornar responsável".
+- ⭐ **Rodapé do painel** (`.og-pn-pe`, montado no fim do `formHTML(n, true)`): **Excluir** à
+  esquerda e **OK** à direita, em todo tipo de nó (na empresa, só o OK).
+  - O OK **não grava nada** — cada campo já vale na hora. Ele só fecha o painel (`data-pnok`).
+  - 📌 **Lição:** "sem botão Salvar" estava certo, mas faltava o PONTO FINAL. Tela limpa não é
+    tela sem saída: quem termina precisa de um lugar para dizer "terminei", mesmo que o botão
+    não faça mais nada além de fechar. O "×" no canto não cumpria esse papel.
+  - ⚠️ O OK funciona logo depois de digitar porque o `aposCampo()` não refaz o painel: o
+    `change` do campo dispara no clique, e o botão clicado continua sendo o mesmo elemento.
+    Se um dia alguém fizer campo de texto redesenhar o painel, o primeiro clique no OK some.
+- **Pessoa:** "tornar vaga" virou **"tornar vaga aberta"** e desceu para baixo de "↑ tornar
+  responsável por …" — as duas empilhadas, uma por linha (`.og-pn-pilha`).
+- O "Excluir" saiu da fila de ações e foi para o rodapé SÓ no painel. O editar em lista continua
+  exatamente como era (conferido: ações com Excluir, sem OK).
+- ✅ Conferido: rodapé em setor, pessoa, direção (Excluir desabilitado com setores) e empresa ·
+  ordem e alinhamento das duas ações da pessoa · digitar o cargo e clicar OK grava e fecha ·
+  vaga aberta não mostra as duas ações · nenhum erro de script. Dado de teste apagado.
+
 ### ⭐ 2026-12-01 (c) — PC da Empresa — **Organograma**: EDITAR NA PRÓPRIA ÁRVORE, com painel ao lado
 Fecha a "conversa aberta" da entrada (b). Caminho: ele perguntou "como poderíamos fazer?", eu
 propus o painel lateral, ele pediu o mockup ("Sim, mockup"), viu os cinco quadros e respondeu
