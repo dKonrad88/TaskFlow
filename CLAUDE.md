@@ -422,6 +422,74 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-12-01 (c) — PC da Empresa — **Organograma**: EDITAR NA PRÓPRIA ÁRVORE, com painel ao lado
+Fecha a "conversa aberta" da entrada (b). Caminho: ele perguntou "como poderíamos fazer?", eu
+propus o painel lateral, ele pediu o mockup ("Sim, mockup"), viu os cinco quadros e respondeu
+**"Sim, constrói"**. O mockup está nos artifacts dele como "Organograma Editar na Árvore".
+- ⭐ **O que é.** ⚙ → Editar agora abre a MESMA árvore de ver, com selo "Editando", um botão
+  "Concluir" ao lado do ⚙ e uma coluna de painel à direita.
+  - **Clicar num nó SELECIONA** (empresa, direção, braço da direção, setor, pessoa da equipe,
+    pessoa solta). O selecionado ganha contorno azul e os campos dele aparecem no painel.
+    No cartão de setor o clique também abre a equipe; clicar de novo no selecionado fecha/abre.
+  - **Criar:** "＋ pessoa" no fim de cada equipe aberta e "＋ setor" no fim de cada coluna (o
+    setor nasce sob aquela direção e já na categoria da coluna). Os "＋ pessoa" / "＋ subsetor"
+    do painel fazem o mesmo. O item aparece TRACEJADO na árvore, no lugar onde vai nascer, e o
+    painel pede nome e cargo (ou "vaga aberta"); só existe depois do **Adicionar**.
+  - **Mover:** campo "Responde a" do painel (o mesmo seletor de sempre) e as setas ↑ ↓.
+  - **Excluir / tornar vaga / tornar responsável / braço direito:** botões escritos no painel.
+- 📌 **Reaproveitei o editar em lista inteiro, de propósito.** O painel é o `formHTML(n, true)` e
+  os manipuladores são os do `ligarEditor()`. `S.eEdit` é "o selecionado" NAS DUAS telas. O que
+  o painel tem a mais (parâmetro `pn`): "Braço direito" escolhido no chefe (`bracoSelHTML`) e
+  "tornar vaga". Código novo: bloco "EDITAR NA PRÓPRIA ÁRVORE" em `hub-organograma1.js`.
+  - `ED` (variável do módulo) liga o desenho editável: as mesmas `noTV`/`setorTV`/`genteHTML`/
+    `pessoaTV` passam a emitir `<button data-sel="id">`. Não existe uma segunda árvore.
+- 📌 **O editar em lista NÃO saiu:** ⚙ → "Editar em lista" (`S.eLista`, guardado na preferência).
+  Combinado com ele: fica até o editar na árvore provar que substitui. Não remova sem ele pedir.
+- ⚠️ **Decisões que parecem detalhe e não são:**
+  - **A coluna do painel fica reservada mesmo vazia.** A árvore é centralizada; se a coluna só
+    existisse com algo selecionado, o cartão fugiria de baixo do ponteiro a cada clique.
+  - **Campo de texto não redesenha o painel** (`aposCampo()`): o `change` dispara no Tab, e
+    refazer o formulário ali mataria o campo seguinte antes de ele receber o foco. Redesenha só
+    a árvore, o cabeçalho e o título do painel. Medido: o `<input>` é o MESMO elemento depois.
+  - **Rascunho em vez de nó em branco** (`S.novo`, só na memória). O editar em lista cria o nó
+    vazio na hora e sobra lixo quando alguém desiste; aqui nada toca no dado antes do Adicionar.
+  - **O app redesenha a tela sozinho** (o `render()` geral chama `renderRH()`): `guardaFoco()`/
+    `devolveFoco()` devolvem o foco, o cursor e o texto ainda não confirmado. Testado chamando
+    `renderRH()` no meio da digitação, no campo de um nó e no rascunho.
+  - **Nó em branco aparece no editar** ("sem nome") e continua escondido no ver.
+- 🐞 **O painel ficava ESCONDIDO atrás da barra do app ao rolar.** A `.hdr` é `position:sticky`
+  com 59px e eu tinha posto `top:8px`. Agora a altura da barra é MEDIDA no `render()` e vai para
+  o CSS como `--og-hdr` (na tela cheia a barra some e o desconto zera sozinho).
+  ⚠️ Vale para qualquer coisa `sticky` nova neste app: o topo útil começa em 59px, não em 0.
+- 🎨 Medido contra a folha em 9 temas: rótulos e título ≥ 6,5 · texto dos campos ≥ 7,7 · borda dos
+  campos ≥ 3,2 · contorno do selecionado e dos "＋" ≥ 3,0 · "Excluir" ≥ 6,3.
+  - A primeira versão reprovou em três pontos e foi trocada: borda de campo diluída (1,7 →
+    `--og-lin` cheio), "Excluir" em `--danger` do app (3,0 a 4,4 → vermelho próprio, `#b42318` no
+    claro e `#fca5a5` no escuro) e rótulo em `--og-mudo` (4,4 → `--og-sub`).
+  - ⚠️ **Limite conhecido:** "Concluir", "Adicionar" e o selo "Editando" são `--blue-mid` com letra
+    `--bg`. Dá ≥ 4,9 em sete temas e **3,0 em klain e barbie**. Deixei igual ao mockup aprovado;
+    se alguém usar esses temas e reclamar, a saída é fundo `--text` com letra `--og-sup`.
+- ⚠️ **Tela estreita (≤ 1100px):** não há lugar para a coluna, então o painel vira uma folha presa
+  embaixo da janela (`position:sticky; bottom`). Funciona, mas cobre metade da tela e o item
+  tracejado pode ficar atrás dela. O Diego usa tela larga; não investi além disso.
+- ✅ Conferido no navegador, com cenário gravado e apagado no fim: entrar no modo · selecionar
+  setor, pessoa, direção · renomear setor · cargo · braço pela caixinha e pelo seletor do setor ·
+  tornar vaga · ＋ pessoa (com nome, sem nome não cria, como vaga, cancelar) · ＋ setor na coluna
+  (categoria herdada, responsável digitado) · ＋ subsetor pelo painel (fantasma pendurado no pai)
+  · mover setor e pessoa pelo "Responde a" · ↑ · excluir com a confirmação do app · busca e vagas
+  dentro do editar · ⚙ nos três modos · por categoria e por direção · editar em lista intacto ·
+  Concluir · 1500, 1024 e 700px · nenhum erro de script.
+- ⚠️ **EM ABERTO:**
+  - Não conferi no organograma REAL do Diego (só existe no navegador dele).
+  - **Arrastar na árvore não foi feito** — era a segunda etapa da proposta, só se ele pedir.
+  - Mover um setor para baixo de outro NÃO muda a categoria dele: se o novo chefe está noutra
+    coluna, o setor fica na coluna da própria categoria, com o nome do chefe escrito em cima
+    (comportamento que já existia). Pode confundir; a categoria se troca no mesmo painel.
+  - Pessoa criada pela árvore não é ligada ao cadastro (`pessoaId`), igual ao editar em lista.
+    Continua sendo a fase 3 do blueprint.
+  - Não testei a tecla Tab de verdade entre os campos (só o que a sustenta: o campo sobrevive ao
+    `change`). Se ele disser que o foco pula, é por aí.
+
 ### 2026-12-01 (b) — PC da Empresa — **Organograma**: "Abrir todos" no ⚙ · e o editar volta a ser assunto
 "Sim, quero um abrir todos." — Diego, respondendo à oferta da entrada (a).
 - ⭐ **⚙ → seção "setores" → Abrir todos / Fechar todos** (`data-cfgab`, em `cfgHTML()`/`abrirCfg()`).

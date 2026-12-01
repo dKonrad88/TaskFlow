@@ -374,11 +374,6 @@ body.dark .og-menu button.gr{ color:#4ade80; }
 .og-menu hr{ border:none; border-top:1px solid var(--border); margin:4px 6px; }
 
 
-/* ＋ pessoa — a ação mais comum, agora à vista em vez de escondida no balão de hover */
-.og-mais{ border:1.5px dashed var(--blue-mid); background:color-mix(in srgb,var(--blue-mid) 7%,transparent);
-  color:var(--blue-mid); border-radius:10px; padding:7px 12px; font-size:12px; font-weight:700;
-  cursor:pointer; font-family:inherit; white-space:nowrap; vertical-align:middle; }
-.og-mais:hover{ background:color-mix(in srgb,var(--blue-mid) 18%,transparent); }
 .og-add{ min-width:252px; }
 .og-addinp{ display:block; width:calc(100% - 12px); margin:2px 6px 6px; border:1px solid var(--border);
   border-radius:7px; background:var(--bg); color:var(--text); padding:6px 8px; font-size:12.5px;
@@ -625,3 +620,116 @@ body.dark .ogl-br{ color:#a78bfa; }
 .ogl-qtd{ font-size:10px; background:transparent; border:1px solid var(--border);
   color:var(--text3); padding:0 6px; }
 .ogl{ padding:10px 0 12px; }
+
+/* ══ EDITAR NA PRÓPRIA ÁRVORE (01/12) ════════════════════════════════════════════════════════
+   A árvore é a MESMA de ver. O que muda no modo editar:
+   · cada nó vira botão e pode ficar SELECIONADO (`.sel`: contorno azul + aro);
+   · um painel à direita (`.og-pn`) mostra os campos do selecionado — é o `.ogl-form` do editar
+     em lista, só que empilhado numa coluna;
+   · "＋ pessoa" no fim de cada equipe aberta e "＋ setor" no fim de cada coluna (`.og-mais`);
+   · o item sendo criado aparece tracejado no lugar onde vai nascer (`.novo`).
+   ⚠️ A coluna do painel fica RESERVADA mesmo vazia: a árvore é centralizada, e se a coluna só
+      existisse com algo selecionado a árvore pularia para o lado a cada clique.
+   ⚠️ Texto de botão vai em `--text`, não em `--blue-mid`: o azul muda de tema para tema e em
+      dois deles (klain, barbie) dá 3,0 sobre a folha — pouco para letra de 12px. O azul fica no
+      contorno, no "＋" e no aro, que só precisam de 3. */
+.og-chip-ed{ display:inline-block; vertical-align:middle; margin-left:8px; padding:3px 10px;
+  border-radius:999px; background:var(--blue-mid); color:var(--bg); font-size:11px; font-weight:700;
+  letter-spacing:0; line-height:1.3; }
+.og-bt{ appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:34px; padding:0 14px; border-radius:9px; cursor:pointer; font:inherit; font-size:12.5px;
+  font-weight:600; background:var(--og-sup); color:var(--text);
+  border:1px solid var(--og-lin); }
+.og-bt:hover{ border-color:var(--blue-mid); }
+.og-bt.pri{ background:var(--blue-mid); border-color:var(--blue-mid); color:var(--bg); font-weight:700; }
+.og-bt.pri:hover{ filter:brightness(1.08); }
+
+.og-ed{ display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:16px; align-items:start; }
+.og-ed > .og-vg{ min-width:0; }
+.og-pn-col{ position:sticky; top:calc(var(--og-hdr, 0px) + 8px); min-width:0; }
+.og-pn{ display:block; box-sizing:border-box; background:var(--og-sup); border:1px solid var(--og-fio);
+  border-radius:18px; box-shadow:0 1px 2px rgba(15,23,42,.05); padding:16px 16px 14px;
+  max-height:calc(100vh - var(--og-hdr, 0px) - 24px); overflow-y:auto; }
+.og-pn-cab{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:13px; }
+.og-pn-ct{ min-width:0; }
+.og-pn-olho{ display:block; font-size:10px; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--og-sub); }
+.og-pn-olho.direcao{ color:var(--og-verde); }
+.og-pn-olho.vaga{ color:var(--og-vaga-t); }
+.og-pn-t{ display:block; margin-top:1px; font-size:17px; font-weight:700; line-height:1.2; color:var(--text);
+  overflow-wrap:anywhere; }
+.og-pn-x{ appearance:none; flex:none; width:30px; height:30px; display:inline-flex; align-items:center;
+  justify-content:center; border:0; border-radius:8px; cursor:pointer; font-size:15px; color:var(--text2);
+  background:color-mix(in srgb, var(--og-lin) 16%, transparent); }
+.og-pn-x:hover{ color:var(--text); background:color-mix(in srgb, var(--og-lin) 30%, transparent); }
+
+/* o formulário do editar em lista, reaproveitado: aqui ele é uma coluna, sem a tarja azul */
+.og-pn .ogl-form{ display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:11px;
+  padding:0; background:none; box-shadow:none; border:0; }
+.og-pn .ogl-c{ min-width:0; max-width:none; flex:none; gap:4px; }
+.og-pn .ogl-c > span{ color:var(--og-sub); }
+.og-pn .oge-i, .og-pn .oge-pai{ box-sizing:border-box; width:100%; min-height:36px; padding:6px 10px;
+  font-size:13px; border-radius:9px; background:var(--og-cel); color:var(--text);
+  border-color:var(--og-lin); }
+.og-pn .oge-i:focus, .og-pn .oge-pai:hover{ border-color:var(--blue-mid); }
+.og-pn .oge-i:disabled{ opacity:.5; }
+.og-pn .oge-pai i{ color:var(--og-mudo); }
+.og-pn .ogl-acoes{ gap:8px; margin-top:3px; padding-top:12px; border-top:1px solid var(--og-fio); }
+.og-pn .oge-add{ margin-top:0; color:var(--text);
+  border-color:color-mix(in srgb, var(--blue-mid) 65%, transparent); }
+.og-pn .oge-br{ font-size:12.5px; color:var(--og-sub); gap:7px; }
+/* o vermelho do app (`--danger`) dá de 3,0 a 4,4 sobre a folha conforme o tema: aqui vai um
+   medido, mais escuro no claro e mais claro no escuro */
+.og-pn .ogl-del{ color:#b42318; border-color:color-mix(in srgb, #b42318 55%, transparent); }
+.og-pn .ogl-del:hover:not(:disabled){ border-color:#b42318; }
+body.dark .og-pn .ogl-del{ color:#fca5a5; border-color:color-mix(in srgb, #fca5a5 55%, transparent); }
+body.dark .og-pn .ogl-del:hover:not(:disabled){ border-color:#fca5a5; }
+.og-pn .ogl-del:disabled{ color:var(--og-mudo); border-color:var(--og-fio); }
+.og-pn .ogl-ord button{ background:var(--og-cel); color:var(--text2);
+  border-color:var(--og-lin); }
+
+/* nó selecionável e nó selecionado */
+button.og-nm{ appearance:none; margin:0; font:inherit; color:inherit; cursor:pointer; }
+button.og-nm:hover{ border-color:var(--blue-mid); }
+button.og-sv.pes{ cursor:pointer; }
+.og-nm.sel, .og-sv.sel, .og-sx.sel{ box-shadow:0 0 0 3px color-mix(in srgb, var(--blue-mid) 32%, transparent); }
+.og-nm.sel, .og-sv.sel, .og-sx.sel > .og-sv{ border-color:var(--blue-mid); }
+.og-sx.ab.sel{ box-shadow:0 0 0 3px color-mix(in srgb, var(--blue-mid) 32%, transparent),
+  0 10px 22px -16px rgba(15,23,42,.6); }
+/* a seleção redesenha a tela: sem isto a equipe de TODO cartão aberto piscaria a cada clique */
+.og-ed .og-sx.ab > .og-gente{ animation:none; }
+/* a linha de uma pessoa da equipe vira botão SEM sair do lugar: o que entra de enchimento sai de
+   margem negativa, então a lista tem a mesma altura vendo e editando */
+button.og-g, .og-g.novo{ box-sizing:border-box; width:calc(100% + 10px); margin:-4px -5px; padding:4px 5px;
+  border-radius:8px; }
+button.og-g{ appearance:none; border:0; background:none; font:inherit; color:inherit; cursor:pointer; }
+button.og-g:hover{ background:color-mix(in srgb, var(--og-lin) 16%, transparent); }
+.og-g.sel{ background:color-mix(in srgb, var(--blue-mid) 12%, transparent);
+  box-shadow:inset 0 0 0 1.5px var(--blue-mid); }
+.og-g.branco b{ font-weight:400; font-style:italic; color:var(--og-sub); }
+
+/* "＋ pessoa" e "＋ setor": tracejado azul, no lugar exato onde o item novo vai nascer */
+.og-mais{ appearance:none; display:flex; align-items:center; gap:6px; box-sizing:border-box; width:100%;
+  min-height:32px; padding:5px 9px; border:1px dashed var(--blue-mid); border-radius:9px; cursor:pointer;
+  background:color-mix(in srgb, var(--blue-mid) 7%, transparent); color:var(--text); font:inherit;
+  font-size:12px; font-weight:700; text-align:left; }
+.og-mais i{ color:var(--blue-mid); font-size:13px; }
+.og-mais:hover{ background:color-mix(in srgb, var(--blue-mid) 17%, transparent); }
+.og-gente > .og-mais{ margin-top:10px; }
+.og-gente > .og-mais:first-child{ margin-top:0; }
+/* alinhado com os cartões da coluna (12 da espinha + 12 do dente), mas SEM linha: ainda não é
+   ninguém na hierarquia */
+.og-mais-col{ margin:8px 0 0 24px; }
+.og-mais-col .og-mais{ min-height:44px; padding:7px 11px; border-radius:12px; font-size:12.5px; }
+
+/* o que ainda não existe: tracejado */
+.og-sv.novo{ cursor:default; border-style:dashed; border-color:var(--blue-mid);
+  background:color-mix(in srgb, var(--blue-mid) 7%, var(--og-sup)); }
+.og-av.novo{ background:color-mix(in srgb, var(--blue-mid) 12%, transparent); border:1.5px dashed var(--blue-mid); }
+
+/* tela estreita: sem lugar para a coluna, o painel vira uma folha presa embaixo da janela */
+@media (max-width:1100px){
+  .og-ed{ grid-template-columns:minmax(0,1fr); }
+  .og-pn-col{ top:auto; bottom:10px; z-index:6; }
+  .og-pn{ max-height:56vh; box-shadow:0 18px 44px -14px rgba(15,23,42,.6); }
+}
