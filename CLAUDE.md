@@ -422,6 +422,42 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-01 (e) — PC da Empresa — **Organograma**: SAIU o "editar em lista"
+"Pode tirar o editar em lista" — Diego, sobre um print do ⚙, depois de usar o editar na árvore.
+Era o combinado da entrada (c): a lista ficava até a árvore provar que substituía.
+- ⭐ **Agora o editar é um só: na árvore.** O ⚙ ficou com Visualizar / Editar.
+- 🧹 **Saiu do `hub-organograma1.js`** (~250 linhas): `editorHTML`, `linhaHTML`, `rotuloLinha`,
+  `aberto`, todo o arrastar de linha (`podeEntrar`, `zonaDrop`, `alvoDoDrop`,
+  `ligarArrastarIndice`), `novaArea`, `todasAsPessoas`, o filtro de setor e a ajuda do ⚙, e do
+  estado `S.eLista`, `S.eAberto`, `S.eAjuda`. A preferência guarda só `area` e `eAgrupa`; a
+  antiga (com `eLista:true` e um id de setor em `area`) é lida sem tropeçar — testei.
+- 📌 **O que FICOU da lista, e por quê:** o formulário. `formHTML()`, `campo()`, `ligarEditor()`,
+  `aplicarResponsavel`, `reordenar`, o seletor "Responde a". É o que o painel mostra. Por isso
+  os nomes `ogl-` / `oge-` / `data-e…` continuam: são herança, não descuido.
+  - `formHTML(n)` perdeu o parâmetro `pn` — só existe a versão do painel.
+  - Os "＋" do formulário não criam mais nó em branco em lugar nenhum: os manipuladores antigos
+    saíram do `ligarEditor()` e sobrou o rascunho, ligado no `ligarArvoreEd()`.
+- ⭐ **O "↶ Desfazer" depois de excluir veio junto para a árvore.** Ele só existia na barra da
+  lista; tirando a lista sem trazê-lo, o desfazer de exclusão sumia calado. Agora aparece na
+  coluna do painel quando ela está vazia e a última operação foi um excluir (`painelHTML()`,
+  `.og-pn-desf`), e some sozinho na operação seguinte. Testado: excluir → desfazer → voltou.
+- 🧹 **CSS de 744 para 525 linhas.** Saiu tudo o que era só da lista (`.ogl-l`, `.ogl-kids`,
+  `.dz-*`, `.oge-barra`…) E o lote de classes mortas de rodadas anteriores que vinha em aberto
+  (`.og-seg`, `.og-btn`, `.og-dica`, `.og-desfazer`, `.oge-set`, `.oge-h`, `.oge-cab`…). As regras
+  do formulário foram juntadas num bloco só, "FORMULÁRIO DO NÓ". Conferi por script: nenhuma
+  classe do arquivo ficou sem uso no JS.
+- 🚨 **A limpeza quase estragou os campos, e a medição pegou.** Ao juntar as regras, tirei o
+  `.og-pn` da frente de `.oge-i`. O app tem uma regra geral de `input`/`select` mais forte que uma
+  classe sozinha: os campos voltaram para a borda `--border` (1,3 de contraste) e o fundo `--bg`.
+  No print mal se via. 📌 **Regra: seletor de campo de formulário neste app leva pelo menos duas
+  classes.** E depois de "só limpar" CSS, medir a cor computada — não confiar no olho.
+- ✅ Conferido no navegador: ⚙ vendo e editando · preferência antiga · selecionar, renomear,
+  ＋ pessoa, ↑, mover pelo "Responde a", excluir e desfazer, ＋ Novo setor do ⚙ · medidas e
+  contrastes do formulário iguais aos de antes da limpeza, em 6 temas · nenhum erro de script.
+- ⚠️ **EM ABERTO** (os de antes continuam): não vi no organograma real dele · arrastar na árvore
+  não existe (agora não existe arrastar em lugar nenhum; a ordem é pelas setas ↑ ↓) · o
+  comentário do `renderRH()` no `index.html` ainda fala em "lista lateral".
+
 ### 2026-12-01 (d) — PC da Empresa — **Organograma**: OK no painel · "tornar vaga aberta" desce
 Primeiro retorno do Diego depois de usar o editar na árvore da entrada (c), sobre um print do
 painel de uma pessoa: "Coloca um OK ou algo assim, pra entender que finalizei e posso fechar essa
