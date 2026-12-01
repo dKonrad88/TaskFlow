@@ -1,15 +1,16 @@
 /* ══ RH › Organograma — fase 1 do RH_Organograma__Blueprint.md ═══════════════════════════════
    Namespace ORG · prefixo .og- · par do hub-organograma1.css
 
-   O QUE ESTA FASE FAZ: troca o ajuste automático que matava a fonte por **lista lateral + árvore
-   clássica**. A lista é a navegação, então a largura passa a depender do que está selecionado e
-   não das 19 áreas — a árvore nunca precisa encolher. Mostra também o braço direito num ramo
-   lateral e a vaga aberta em três lugares.
+   O QUE É HOJE (01/12): duas telas.
+   · VER — a árvore clássica da empresa inteira: Klain → direção → (categorias) → setores
+     pendurados em coluna. Clicar num setor ABRE o cartão dele ali mesmo, com a equipe dentro.
+     Mostra o braço direito em roxo e a vaga aberta em âmbar. É só leitura.
+   · EDITAR — um índice recolhível, com os campos de uma linha por vez. Toda mudança de dado
+     acontece lá.
 
-   ⚠️ O QUE ESTA FASE NÃO FAZ: arrastar, mover, desfazer. O modo editar continua com as três ações
-      de cartão que já existiam (✏ ＋ 🗑), chamando as mesmas funções globais do index.html. Os
-      gestos novos são a fase 2, e misturar as duas coisas numa rodada só é como se perde o
-      controle do que quebrou.
+   ⚠️ O QUE JÁ EXISTIU E SAIU, para ninguém "consertar" de volta: a lista lateral de setores e a
+      árvore de UM setor (com zoom manual e ramos que fechavam). Saíram em 01/12, a pedido do
+      Diego — "não precisa mais ter aquele menu de setor do lado e nem abrir somente o setor".
 
    ⚠️ DEPENDE do index.html: `_orgLoad`, `_orgData`, `_orgModo`, `_orgEditId`, `_orgRotulo`,
       `_orgFilhosVisiveis`, `_orgEditar/_orgSalvar/_orgCancelar/_orgAddFilho/_orgDel`, `hubHead`,
@@ -19,12 +20,12 @@
 (function(){
   'use strict';
 
-  // ⚠️ SEM o prefixo `taskflow_`: é preferência de quem está olhando (área escolhida, zoom, ramos
-  //    fechados), não dado da empresa. O "GUIA DE MIGRAÇÃO PARA BACKEND" do index.html separa
+  // ⚠️ SEM o prefixo `taskflow_`: é preferência de quem está olhando (o filtro e a arrumação do
+  //    editar), não dado da empresa. O "GUIA DE MIGRAÇÃO PARA BACKEND" do index.html separa
   //    exatamente isso — lista (A) compartilhada, lista (B) por usuário. Isto é (B).
   var LS_PREF = 'org_pref_v1';
-  // Abaixo deste zoom o nome deixa de ser legível. É o piso que faltava: a tela de hoje escala até
-  // 0,48 sem perguntar, e o nome de 12,5px sai com 6px. Abaixo do piso, rola em vez de encolher.
+  // Abaixo desta escala o nome deixa de ser legível. A tela antiga escalava até 0,48 sem
+  // perguntar, e o nome de 12,5px saía com 6px. Abaixo do piso, rola em vez de encolher.
   var PISO = 0.7;
   var GERAL = '', VAGAS = '__vagas';
 
@@ -33,7 +34,9 @@
   // Produção…). Com 20 setores a lista corrida fica longa — pedido do Diego, 30/11.
   // `eAberto` = quais linhas do índice do editar estão abertas; `eEdit` = a linha cujos campos
   // estão à mostra (uma por vez, e de propósito: duas abertas já é a página gorda de novo).
-  var S = { area:GERAL, zoom:1, busca:'', fech:{}, eAgrupa:'categoria', eAjuda:false,
+  // `ab` = os cartões de setor ABERTOS na árvore, mostrando a equipe. ⚠️ Fica só na memória, de
+  // propósito: a tela sempre abre com tudo fechado, que é "o normal dela" (Diego, 01/12).
+  var S = { area:GERAL, busca:'', ab:{}, eAgrupa:'categoria', eAjuda:false,
             eAberto:{}, eEdit:null };
 
   // ⚠️ UMA vez só. Ler a preferência a cada render atropelaria qualquer mudança de estado feita
@@ -42,11 +45,11 @@
   function lerPref(){
     if(prefLida) return; prefLida = true;
     try{ var p=JSON.parse(localStorage.getItem(LS_PREF)||'{}');
-      if(p && typeof p==='object'){ S.area=p.area||GERAL; S.zoom=p.zoom||1; S.fech=p.fech||{};
+      if(p && typeof p==='object'){ S.area=p.area||GERAL;
         S.eAgrupa=p.eAgrupa||'categoria'; S.eAjuda=!!p.eAjuda; S.eAberto=p.eAberto||{}; } }catch(e){}
   }
   function salvar(){
-    try{ localStorage.setItem(LS_PREF, JSON.stringify({area:S.area, zoom:S.zoom, fech:S.fech,
+    try{ localStorage.setItem(LS_PREF, JSON.stringify({area:S.area,
       eAgrupa:S.eAgrupa, eAjuda:S.eAjuda, eAberto:S.eAberto})); }catch(e){}
   }
 
@@ -127,7 +130,6 @@
     return n && (n.tipo==='pessoa' || n.tipo==='setor') && !n.nome && (n.cargo || n.vagaDesde);
   }
   function bracoDe(n){ return filhos(n).filter(function(f){ return f.braco; })[0] || null; }
-  function filhosSemBraco(n){ var b=bracoDe(n); return filhos(n).filter(function(f){ return f!==b; }); }
 
   function conta(n, fn){
     if(!n) return 0;
@@ -194,74 +196,18 @@
     return out;
   }
 
-  // ⚠️ A faixa dos acentos vai com ESCAPE (̀-ͯ), não com o caractere combinante colado
+  // ⚠️ A faixa dos acentos vai com ESCAPE (\u0300-\u036f), não com o caractere combinante colado
   //    no arquivo: colado, ele é invisível no editor e some na primeira ferramenta que reescreve
   //    a linha — e aí a busca para de achar "Rogério" digitando "rogerio", sem erro nenhum.
-  function norm(s){ return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase(); }
+  function norm(s){ return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(); }
 
-  // "onde está o Gelson?" — a árvore sozinha nunca respondeu isso. Procura em toda a estrutura e
-  // devolve a pessoa COM a área dela, para o clique levar direto ao lugar certo.
-  function buscarPessoas(t){
-    var q=norm(t); if(q.length<2) return [];
-    var out=[];
-    areas().forEach(function(a){
-      proprios(a).forEach(function(n){
-        if(n.tipo==='pessoa' && n.nome && norm(n.nome).indexOf(q)>=0) out.push({nome:n.nome, cargo:n.cargo, area:a});
-      });
-    });
-    return out.slice(0,12);
-  }
-
-  // ── cartões ───────────────────────────────────────────────────────────────────────────────
-  // ── desenho dos cartões — SÓ LEITURA ──────────────────────────────────────────────────────
-  // ⚠️ A árvore é um DESENHO, não um formulário. Não tem arrastar, menu, botão nem duplo clique.
+  // ⚠️ A árvore é um DESENHO, não um formulário. Não tem arrastar, menu nem botão de editar:
   //    TODA a edição vive na tela Editar. Decisão do Diego em 30/11, depois de duas rodadas
   //    minhas empilhando gesto escondido sobre gesto escondido em cima da árvore: ele criou um
   //    setor e não achou como pôr gente, nem como dizer quem responde por ele. A conclusão é
   //    simples e vale guardar: **árvore é bom desenho e péssimo formulário.**
-  //    📌 Se bater a tentação de voltar a pôr um "+" ou um "⋯" no cartão, não ponha.
-  function noHTML(n, cls){
-    var c=['og-no'];
-    if(cls) c.push(cls);
-    var vaga = ehVaga(n);
-    if(vaga) c.push('vaga');
-    // ⚠️ Na EMPRESA o `cargo` é o nome dela, não um subtítulo: sem isto o cartão sai com um "—"
-    //    em cima do nome, porque a empresa não tem `nome` de pessoa nenhuma.
-    var ehEmp = n.tipo==='empresa';
-    if(ehEmp) c.push('empresa');
-    var titulo = ehEmp ? (n.cargo||'Empresa') : (vaga ? 'Vaga aberta' : (rotulo(n) || '—'));
-    var sub = (!ehEmp && n.cargo) ? '<div class="og-cargo">'+escapeHTML(n.cargo)+'</div>' : '';
-    var desde = (vaga && n.vagaDesde) ? '<span class="og-desde">desde '+escapeHTML(n.vagaDesde)+'</span>' : '';
-    return '<div class="'+c.join(' ')+'" data-no="'+n.id+'">'+
-      '<div class="og-nome">'+escapeHTML(titulo)+'</div>'+sub+desde+'</div>';
-  }
-
-  // líder + braço direito: o braço sai da FILA e vira ramo lateral — padrão "assistant" dos
-  // organogramas clássicos (o Visio o põe abaixo e ao lado do chefe)
-  function duplaHTML(n, cls){
-    var b = bracoDe(n);
-    if(!b) return noHTML(n, cls);
-    return '<span class="og-dupla">'+noHTML(n, cls)+'<span class="og-lig"></span>'+
-      '<span class="og-no braco'+(ehVaga(b)?' vaga':'')+'" data-no="'+b.id+'">'+
-        '<span class="og-tagbr">braço direito</span>'+
-        '<div class="og-nome">'+escapeHTML(ehVaga(b)?'Vaga aberta':(rotulo(b)||'—'))+'</div>'+
-        (b.cargo?'<div class="og-cargo">'+escapeHTML(b.cargo)+'</div>':'')+
-      '</span></span>';
-  }
-
-  function ramoHTML(n, cls){
-    var fs = filhosSemBraco(n);
-    var fechado = !!S.fech[n.id];
-    // fechado, o botão vira a contagem ("+6"): a informação cabe no próprio botão.
-    // ⚠️ Colapsar é NAVEGAÇÃO, não edição — por isso continua na árvore.
-    var botao = fs.length
-      ? '<button class="og-exp" data-exp="'+n.id+'" title="'+(fechado?'Abrir':'Fechar')+'">'+
-        (fechado ? '+'+contaPessoas(n) : '−')+'</button>'
-      : '';
-    var dentro = (fs.length && !fechado)
-      ? '<ul>'+fs.map(function(f){ return ramoHTML(f); }).join('')+'</ul>' : '';
-    return '<li><span class="og-cel">'+duplaHTML(n, cls)+botao+'</span>'+dentro+'</li>';
-  }
+  //    📌 Se bater a tentação de pôr um "+" ou um "⋯" no cartão, não ponha. Abrir o cartão para
+  //    VER a equipe não é editar — e é o único clique que a árvore tem.
 
   // ══ OPERAÇÕES — fase 2 ═════════════════════════════════════════════════════════════════
   // ⚠️ UM GESTO, UM SIGNIFICADO. Arrastar move SEMPRE a função, com tudo abaixo. Trocar quem a
@@ -762,7 +708,10 @@
   // Como 20 setores não cabem lado a lado, o último nível é PENDENTE: os setores descem em coluna,
   // presos a uma linha vertical (o "hanging" do Visio/PowerPoint). Setor dentro de setor pendura
   // um nível mais para dentro — é assim que o "Gerente de produção" aparece com o que é dele.
-  // ⚠️ Continua SÓ LEITURA: cada setor é um atalho para a árvore dele, e nada mais.
+  // ⭐ É a ÚNICA tela de ver (01/12): clicar num setor ABRE o cartão dele ali mesmo, com a equipe
+  //    dentro. Não existe mais "a árvore de um setor" nem a lista lateral — pedido do Diego: "o
+  //    normal dele é exatamente como está na print, e o expandir mostra as demais pessoas".
+  // ⚠️ Continua SÓ LEITURA: abrir e fechar cartão é navegação, não mexe no dado.
 
   // ── avatar ────────────────────────────────────────────────────────────────────────────────
   // A foto vem da mesma gaveta do resto do app (`_personPhotos`, por id de pessoa) — então só
@@ -806,7 +755,8 @@
     return '<span class="og-nm '+cls+'"'+(!emp && n.cargo ? ' title="'+escapeAttr(n.cargo)+'"' : '')+'>'+av+
       '<span class="og-nm-t"><b>'+escapeHTML(nome)+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</span></span>';
   }
-  // o braço direito da direção sai como RAMO LATERAL, o mesmo padrão "assistant" da árvore do setor
+  // o braço direito da direção sai como RAMO LATERAL: o padrão "assistant" dos organogramas
+  // clássicos (o Visio põe o assistente ao lado do chefe, fora da fila)
   function direcaoTV(d){
     var secs=areas().filter(function(a){ return direcaoDe(a)===d; }).length;
     var gente=contaPessoas(d.filhos||[]);
@@ -819,12 +769,42 @@
       '</span></span>';
   }
 
-  // ── o que pendura: setor (clicável) e pessoa solta ────────────────────────────────────────
+  // ── a equipe, que aparece quando o cartão do setor abre ───────────────────────────────────
+  // ⚠️ É a MESMA gente que o `proprios()` conta: o que é DO setor, sem o que é dos setores dentro
+  //    dele — esses já estão pendurados logo abaixo, cada um com o seu cartão.
+  // · O braço direito vem primeiro, em roxo, como no cartão.
+  // · Quem responde a alguém de dentro da equipe (um operador sob um encarregado) entra um
+  //   degrau para dentro, com um fio na lateral.
+  // · Nó em branco e "grupo" antigo não viram linha: os filhos sobem para o lugar deles.
+  function genteHTML(n){
+    var b=bracoDe(n), fs=[];
+    (function junta(lista){ lista.forEach(function(f){
+      if(f.tipo==='setor') return;
+      if(f.nome || ehVaga(f)) fs.push(f); else junta(f.filhos||[]);
+    }); })(n.filhos||[]);
+    if(b && fs.indexOf(b)>0){ fs.splice(fs.indexOf(b),1); fs.unshift(b); }
+    return fs.map(function(p){
+      var vaga=ehVaga(p), ehBr=(p===b), sub=genteHTML(p);
+      return '<div class="og-gi"><span class="og-g'+(vaga?' vago':'')+'">'+avHTML(p, 'p'+(ehBr?' braco':''))+
+        '<span class="og-g-t">'+(ehBr?'<i>braço direito</i>':'')+
+          '<b>'+escapeHTML(vaga?'Vaga aberta':p.nome)+'</b>'+
+          (p.cargo?'<span>'+escapeHTML(p.cargo)+'</span>':'')+
+          (vaga && p.vagaDesde?'<span>desde '+escapeHTML(p.vagaDesde)+'</span>':'')+
+        '</span></span>'+(sub?'<div class="og-gs">'+sub+'</div>':'')+'</div>';
+    }).join('');
+  }
+
+  // ── o que pendura: setor (abre a equipe no próprio cartão) e pessoa solta ─────────────────
+  // ⚠️ FECHADO, o cartão é o `<button class="og-sv">` de sempre, sem tirar nem pôr: o invólucro
+  //    `.og-sx` não tem estilo nenhum até abrir. O Diego aprovou o cartão fechado "exatamente
+  //    assim, como está" — o que é novo é abrir. A equipe já vai no HTML, escondida: abrir é
+  //    trocar uma classe, sem redesenhar a árvore (a tela não pisca nem perde a rolagem).
+  // Setor só com o responsável não tem o que abrir: aí o cartão não é botão (`.fixo`).
   function setorTV(a, acima){
     var vago=ehVaga(a), br=bracoDe(a);
     if(br && (br.tipo==='setor' || !br.nome)) br=null;
     var nv=proprios(a).filter(ehVaga).length, total=contaPessoas(a);
-    return '<button class="og-sv'+(vago?' vago':'')+'" data-area="'+a.id+'">'+avHTML(a,'lider')+
+    var dentro=avHTML(a,'lider')+
       '<span class="og-sv-t">'+
         // o setor responde a outro que está em OUTRA coluna: sem esta linha ele pareceria solto
         (acima?'<span class="og-st-up">'+escapeHTML(acima)+'</span>':'')+
@@ -833,7 +813,13 @@
           (br?' <em title="Braço direito">'+escapeHTML(br.nome)+'</em>':'')+'</span>'+
       '</span>'+
       '<span class="og-st-q'+(nv?' v':'')+'" title="'+plural(total,'pessoa','pessoas')+
-        (nv?' · '+plural(nv,'vaga aberta','vagas abertas'):'')+'">'+total+'</span></button>';
+        (nv?' · '+plural(nv,'vaga aberta','vagas abertas'):'')+'">'+total+'</span>';
+    var gente=genteHTML(a), cls='og-sv'+(vago?' vago':'');
+    if(!gente) return '<span class="'+cls+' fixo" data-setor="'+a.id+'">'+dentro+'</span>';
+    var ab=!!S.ab[a.id];
+    return '<div class="og-sx'+(ab?' ab':'')+'" data-setor="'+a.id+'">'+
+      '<button class="'+cls+'" data-abre="'+a.id+'" aria-expanded="'+(ab?'true':'false')+'">'+dentro+'</button>'+
+      '<div class="og-gente">'+gente+'</div></div>';
   }
   function pessoaTV(p){
     var vaga=ehVaga(p);
@@ -903,9 +889,10 @@
     }
     return h ? '<ul>'+h+'</ul>' : '';
   }
-  // ⚠️ Mesma estrutura <ul>/<li> ANINHADA da árvore do setor, de propósito: assim todo conector
-  //    do topo sai das mesmas regras `.og-tr` já medidas e alinhadas (ver o comentário em
-  //    areaHTML). O que é novo é só o trecho pendente, que tem as regras dele (`.og-pend`).
+  // ⚠️ O topo é <ul>/<li> ANINHADOS, e isso é o ponto: assim TODO conector sai das mesmas duas
+  //    regras `.og-tr` (`ul::before` e `li:only-child::after`). Um mecanismo só não tem como
+  //    desalinhar consigo mesmo — misturar com um <div> centrado por margem já deu degrau de
+  //    1px ("a linha não tá reta", 30/11). O trecho pendente tem as regras dele (`.og-pend`).
   function arvoreGeralHTML(){
     var ds=direcoes();
     return '<div class="og-tr og-tv">'+noTV(raiz(), 'empresa')+
@@ -915,7 +902,7 @@
   }
 
   // ── painéis ───────────────────────────────────────────────────────────────────────────────
-  // a busca fica no mesmo lugar em que o zoom fica na árvore de um setor: no alto da folha
+  // a busca fica no alto da folha: é o único controle que se usa digitando
   function barraGeralHTML(){
     return '<div class="og-tools"><input class="og-busca" data-busca placeholder="Buscar pessoa ou setor" value="'+
       escapeAttr(S.busca)+'"></div>';
@@ -923,7 +910,7 @@
   // resultado da busca: aqui sim é uma LISTA (de onde está quem você procurou), não a hierarquia
   function achadoHTML(a, pes){
     var vago=ehVaga(a), total=contaPessoas(a);
-    return '<button class="og-st'+(vago?' vago':'')+'" data-area="'+a.id+'">'+
+    return '<button class="og-st'+(vago?' vago':'')+'" data-ir="'+a.id+'">'+
       '<span class="og-st-top"><span class="og-st-n">'+escapeHTML(a.cargo||rotulo(a)||'—')+'</span>'+
         '<span class="og-st-q" title="'+plural(total,'pessoa','pessoas')+'">'+total+'</span></span>'+
       '<span class="og-st-p resp">'+avHTML(a,'lider')+
@@ -949,12 +936,12 @@
     var vs=listaVagas();
     var h='<div class="og-fx"><span class="og-fx-t vaga">Vagas abertas</span><span class="og-fx-c">'+vs.length+'</span>'+
       '<i class="og-fx-l"></i>'+
-      '<button class="og-volta" data-area=""><i class="ti ti-arrow-left"></i> Visão geral</button></div>';
+      '<button class="og-volta" data-geral><i class="ti ti-arrow-left"></i> Visão geral</button></div>';
     if(!vs.length) return h+'<div class="og-vazio">Nenhuma vaga aberta.</div>';
     return h+'<div class="og-grade">'+vs.map(function(v){
       // a vaga pode ser a do RESPONSÁVEL do setor: aí o nome da função é o nome do setor
       var doSetor=(v.no===v.area);
-      return '<button class="og-st vago" data-area="'+v.area.id+'">'+
+      return '<button class="og-st vago" data-ir="'+v.area.id+'">'+
         '<span class="og-st-top"><span class="og-st-n">'+escapeHTML(v.no.cargo||'Vaga aberta')+'</span></span>'+
         '<span class="og-st-p resp">'+avHTML(v.no,'lider')+'<span class="og-st-pn">'+
           (doSetor ? 'Responsável do setor' : escapeHTML(v.area.cargo||rotulo(v.area)||'—'))+'</span></span>'+
@@ -963,130 +950,37 @@
     }).join('')+'</div>';
   }
 
-  function areaHTML(id){
-    var r=raiz(), a=areas().filter(function(x){ return x.id===id; })[0];
-    if(!a) return geralHTML();
-    // empresa e direção aparecem como contexto: sem elas o desenho não diz a QUEM o setor responde,
-    // que é justamente o que passou a ter duas respostas possíveis
-    // a cadeia inteira até o setor: empresa → direção → [setores acima] → o setor. Sem ela o
-    // desenho não diria que a Qualidade responde ao Gerente de Produção, e não ao Diego.
-    var acima=[], p=setorPai(a);
-    while(p){ acima.unshift(p); p=setorPai(p); }
-    var d=direcaoDe(a);
-    // ⚠️ A cadeia inteira é <ul>/<li> ANINHADOS, e isso é o ponto: assim TODO conector sai das
-    //    mesmas duas regras (`ul::before` e `li:only-child::after`). Antes eu alternava entre um
-    //    `<div class="og-vlin">` centrado por `margin:auto` e bordas de pseudo-elemento em
-    //    `left:50%`. Medidos, os dois caíam no mesmo x — mas são mecanismos de layout DIFERENTES,
-    //    e basta o navegador arredondar um de um jeito e o outro de outro (zoom, DPI fracionária)
-    //    para aparecer o degrau. 📌 Um mecanismo só não tem como desalinhar consigo mesmo.
-    var dentro = '<ul>'+ramoHTML(a,'lider')+'</ul>';
-    for(var i=acima.length-1;i>=0;i--){
-      dentro = '<ul><li><span class="og-cel">'+noHTML(acima[i],'lider')+'</span>'+dentro+'</li></ul>';
-    }
-    if(d) dentro = '<ul><li><span class="og-cel">'+noHTML(d,'lider')+'</span>'+dentro+'</li></ul>';
-    return '<div class="og-tr">'+noHTML(r,'raiz')+dentro+'</div>';
-  }
-
-  function palHTML(){
-    if(S.area===VAGAS) return vagasHTML();
-    if(S.area===GERAL) return geralHTML();
-    return areaHTML(S.area);
-  }
-
-  // ── lista lateral ─────────────────────────────────────────────────────────────────────────
-  function latHTML(){
-    var q=norm(S.busca);
-    var as=areas().map(function(a){
-      return { a:a, nome:(a.cargo||rotulo(a)||'—'), lider:rotulo(a)||'', n:contaPessoas(a), v:contaVagas(a) };
-    });
-    as.sort(function(x,y){ return x.nome.localeCompare(y.nome,'pt-BR'); });
-    var vis = q ? as.filter(function(x){ return norm(x.nome).indexOf(q)>=0 || norm(x.lider).indexOf(q)>=0; }) : as;
-
-    var h = '<input class="og-busca" data-busca placeholder="Buscar pessoa ou setor" value="'+escapeAttr(S.busca)+'">';
-    h += '<select class="og-selmob" data-selmob><option value="">Visão geral — os '+as.length+' setores</option>'+
-      as.map(function(x){ return '<option value="'+x.a.id+'"'+(S.area===x.a.id?' selected':'')+'>'+
-        escapeHTML(x.nome)+' · '+x.n+'</option>'; }).join('')+'</select>';
-
-    h += '<div class="og-rol">';
-    if(!q){
-      h += '<button class="og-it og-todas'+(S.area===GERAL?' on':'')+'" data-area="">'+
-        '<span><span class="og-it-a">Visão geral</span><span class="og-it-l">os '+as.length+' setores</span></span>'+
-        '<span class="og-it-q">'+contaPessoas(raiz())+'</span></button>';
-    }
-    function itemHTML(x){
-      return '<button class="og-it'+(S.area===x.a.id?' on':'')+'" data-area="'+x.a.id+'">'+
-        '<span><span class="og-it-a">'+escapeHTML(x.nome)+'</span>'+
-        '<span class="og-it-l">'+escapeHTML(x.lider)+'</span></span>'+
-        '<span class="og-it-q">'+(x.v?'<span class="og-ponto" title="'+x.v+' vaga(s) aberta(s)"></span> ':'')+x.n+'</span></button>';
-    }
-    var porCat={}; vis.forEach(function(x){ var c=catDe(x.a)||SEM_CAT; (porCat[c]=porCat[c]||[]).push(x); });
-    var cats=categoriasEmOrdem().filter(function(c){ return porCat[c]; });
-    // enquanto ninguém categorizou nada, o cabeçalho é o de sempre: "Sem categoria" sozinho só
-    // chamaria atenção para uma arrumação que ainda não foi feita
-    if(cats.length===1 && cats[0]===SEM_CAT){
-      h += '<div class="og-lb">Áreas</div>'+porCat[SEM_CAT].map(itemHTML).join('');
-    }else{
-      cats.forEach(function(c){
-        h += '<div class="og-lb">'+escapeHTML(rotuloCat(c))+'</div>'+porCat[c].map(itemHTML).join('');
-      });
-    }
-    if(q){
-      var pes=buscarPessoas(S.busca);
-      if(pes.length){
-        h += '<div class="og-achados"><div class="og-lb">Pessoas</div>'+pes.map(function(p){
-          return '<button class="og-it" data-area="'+p.area.id+'">'+
-            '<span><span class="og-it-a">'+escapeHTML(p.nome)+'</span>'+
-            '<span class="og-it-l">'+escapeHTML(p.area.cargo||rotulo(p.area))+'</span></span></button>';
-        }).join('')+'</div>';
-      }
-      if(!vis.length && !pes.length) h += '<div class="og-nada">Nada com esse nome.</div>';
-    }
-    h += '</div>';
-    // fora da área que rola, para continuar à vista por mais longa que fique a lista
-    if(_orgModo==='editar') h += '<button class="og-nova" data-novaarea>＋ Nova área</button>';
-    return h;
-  }
-
-  // ── zoom ──────────────────────────────────────────────────────────────────────────────────
+  // ── escala ────────────────────────────────────────────────────────────────────────────────
+  // ⚠️ A árvore se AJUSTA SOZINHA à largura da tela, até o piso de legibilidade (70%). Não há
+  //    mais zoom manual: ele era da árvore de um setor, que deixou de existir em 01/12. Abaixo do
+  //    piso ela rola DENTRO do bloco — rolar é chato, letra de 6px é impossível.
+  // 📌 Chame de novo sempre que a ALTURA mudar (abrir ou fechar um cartão): com escala, a altura
+  //    do bloco é cravada aqui, e sem recalcular a equipe aberta sairia cortada embaixo.
   function aplicarZoom(){
     var esc=MAIN.querySelector('.og-esc'), mapa=MAIN.querySelector('.og-mapa');
     if(!esc||!mapa) return;
-    esc.style.transform='none'; esc.style.marginLeft=''; esc.style.marginRight=''; mapa.style.height='';
+    esc.style.transform='none'; esc.style.marginRight=''; mapa.style.height='';
     if(window.innerWidth<=820) return;          // no celular a árvore empilha; escalar só atrapalha
-    var nat=esc.scrollWidth, disp=largUtil(mapa), z=S.zoom;
-    // ⚠️ A visão geral se AJUSTA SOZINHA à largura da tela (até o piso de legibilidade) e ignora o
-    //    zoom que a pessoa deixou na árvore de um setor. Ela é a porta de entrada: abrir e dar de
-    //    cara com meia árvore e uma barra de rolagem obrigaria todo mundo a clicar em "ajustar".
-    //    Não grava nada em `S.zoom` — o zoom do setor continua sendo o que a pessoa escolheu.
-    if(S.area===GERAL) z = (nat>disp && disp>80) ? Math.max(PISO, Math.min(1, disp/nat)) : 1;
+    // 🐞 A largura NATURAL é medida SEM o `min-width:100%` do CSS. Com ele, uma árvore que cabia
+    //    com folga media a largura do bloco, perdia para a folga da conta e saía sempre a 99,8%
+    //    — escala à toa, que só serve para amolecer a letra. Achado em 01/12.
+    esc.style.minWidth='0'; var nat=esc.offsetWidth; esc.style.minWidth='';
+    var disp=largUtil(mapa);
+    var z = (nat>disp && disp>80) ? Math.max(PISO, Math.min(1, (disp-2)/nat)) : 1;
+    if(z===1) return;
+    // 🐞 `transform` NÃO muda o layout: a caixa continua com a largura natural. Com a origem no
+    //    centro (como era), uma árvore de 1270px encolhida para caber em 1030 ficava 120px
+    //    deslocada para a direita, cortada, e com a barra de rolagem ainda lá. Por isso: origem
+    //    no canto esquerdo (CSS) e a MARGEM desconta o que a escala tirou. Medido: 1270 → 1027
+    //    sem rolagem.
     var h=esc.scrollHeight;
-    if(z!==1){
-      // 🐞 `transform` NÃO muda o layout: a caixa continua com a largura natural. Com a origem no
-      //    centro (como era), uma árvore de 1270px encolhida para caber em 1030 ficava 120px
-      //    deslocada para a direita, cortada, e com a barra de rolagem ainda lá — o "ajustar"
-      //    nunca coube de verdade. Agora: origem no canto esquerdo (CSS) e a MARGEM desconta o
-      //    que a escala tirou (ou soma o que ela pôs, no zoom de aumentar). Medido: 1270 → 1027
-      //    sem rolagem. Sobrando espaço, a margem esquerda centraliza.
-      var w=nat*z;
-      esc.style.transform='scale('+z+')';
-      esc.style.marginRight=Math.round(w-nat)+'px';
-      if(w<disp) esc.style.marginLeft=Math.floor((disp-w)/2)+'px';
-      mapa.style.height=Math.ceil(h*z+8)+'px';
-    }
-    var pct=MAIN.querySelector('[data-pct]'); if(pct) pct.textContent=Math.round(z*100)+'%';
+    esc.style.transform='scale('+z+')';
+    esc.style.marginRight=Math.round(nat*z-nat)+'px';
+    mapa.style.height=Math.ceil(h*z+8)+'px';
   }
-  // largura que a árvore pode ocupar: a do bloco, menos o padding dele (2+2) e 2px de folga
-  function largUtil(mapa){ return mapa.clientWidth-6; }
-  function ajustar(){
-    var esc=MAIN.querySelector('.og-esc'), mapa=MAIN.querySelector('.og-mapa');
-    if(!esc||!mapa) return;
-    esc.style.transform='none'; esc.style.marginLeft=''; esc.style.marginRight='';
-    var nat=esc.scrollWidth, disp=largUtil(mapa);
-    // ⚠️ o piso é o ponto todo desta fase: nunca encolher abaixo do que ainda se lê. Se não couber,
-    //    rola dentro do bloco — rolar é chato, 6px é impossível.
-    S.zoom = (nat>disp && disp>80) ? Math.max(PISO, Math.min(1, disp/nat)) : 1;
-    salvar(); aplicarZoom();
-  }
+  // largura que a árvore pode ocupar: a do bloco, menos o padding dele (2+2). A folga de 2px
+  // entra só na hora de encolher, não na hora de decidir SE encolhe.
+  function largUtil(mapa){ return mapa.clientWidth-4; }
 
   // ══ PAINEL DE CONTROLES (o ícone ⚙) ════════════════════════════════════════════════════════
   // ⚠️ Tudo o que era botão solto na barra foi para dentro de UM ícone: modo, agrupamento, filtro
@@ -1111,16 +1005,18 @@
         '<button data-cfgagr="direcao"'+(S.eAgrupa==='direcao'?' class="hi"':'')+'>Direção'+marca(S.eAgrupa==='direcao')+'</button>';
     }
 
-    // ⚠️ O MESMO `S.area` serve às duas telas: na árvore ele escolhe o setor desenhado, no editar
-    //    ele deixa só aquele bloco. Assim trocar de modo não perde o setor em que você estava.
-    var as = areas().slice().sort(function(x,y){
-      return (x.cargo||rotulo(x)||'').localeCompare(y.cargo||rotulo(y)||'','pt-BR'); });
-    h += '<hr><div class="og-mt">setor</div>'+
-      '<button data-cfgarea=""'+(!S.area||S.area===VAGAS?' class="hi"':'')+'>Todos os setores'+marca(!S.area||S.area===VAGAS)+'</button>'+
-      '<div class="og-cfgrol">'+as.map(function(a){
-        return '<button data-cfgarea="'+a.id+'"'+(S.area===a.id?' class="hi"':'')+'>'+
-          escapeHTML(a.cargo||rotulo(a)||'—')+'<span class="og-sub2">'+contaPessoas(a)+' pessoas</span>'+
-          marca(S.area===a.id)+'</button>'; }).join('')+'</div>';
+    // ⚠️ O filtro de setor é SÓ do editar: deixa na tela apenas aquele bloco. Na árvore não se
+    //    "abre um setor" à parte — lá ele abre no próprio cartão (01/12).
+    if(ed){
+      var as = areas().slice().sort(function(x,y){
+        return (x.cargo||rotulo(x)||'').localeCompare(y.cargo||rotulo(y)||'','pt-BR'); });
+      h += '<hr><div class="og-mt">setor</div>'+
+        '<button data-cfgarea=""'+(!S.area||S.area===VAGAS?' class="hi"':'')+'>Todos os setores'+marca(!S.area||S.area===VAGAS)+'</button>'+
+        '<div class="og-cfgrol">'+as.map(function(a){
+          return '<button data-cfgarea="'+a.id+'"'+(S.area===a.id?' class="hi"':'')+'>'+
+            escapeHTML(a.cargo||rotulo(a)||'—')+'<span class="og-sub2">'+contaPessoas(a)+' pessoas</span>'+
+            marca(S.area===a.id)+'</button>'; }).join('')+'</div>';
+    }
 
     h += '<hr>';
     if(ed) h += '<button data-cfgnovo class="gr">＋ Novo setor</button>';
@@ -1281,17 +1177,6 @@
     var head = (typeof hubHead==='function') ? hubHead('Organograma', sub, barra)
       : '<h2>Organograma</h2>'+barra;
 
-    // ⚠️ Sem texto solto ao lado do zoom. O piso de legibilidade continua valendo, só não fica
-    //    escrito na tela: quem usa percebe pelo botão que para de encolher. Tela limpa é pedido
-    //    recorrente do Diego — foi o mesmo na Contagem em 25/11.
-    var zoomBar =
-      '<div class="og-tools"><span class="og-zoom">'+
-        '<button data-zoom="-" title="Diminuir">−</button>'+
-        '<button class="og-pct" data-pct disabled>'+Math.round(S.zoom*100)+'%</button>'+
-        '<button data-zoom="+" title="Aumentar">+</button>'+
-        '<button data-zoom="fit">ajustar</button>'+
-      '</span></div>';
-
     // ⚠️ DUAS TELAS, não dois estados da mesma. Editar NÃO é a árvore com botões: é um bloco por
     //    setor, com os campos à vista. Misturar as duas foi o erro das rodadas anteriores.
     if(_orgModo==='editar'){
@@ -1300,26 +1185,12 @@
       return;
     }
 
-    // ⚠️ A visão geral (e a lista de vagas) ocupa a largura INTEIRA, sem a lista lateral: a árvore
-    //    da empresa toda precisa do espaço, e a lista só repetiria os setores que já estão nela.
-    //    A lista lateral continua na árvore de um setor, que é onde ela serve para trocar de setor.
-    if(S.area===GERAL || S.area===VAGAS){
-      MAIN.innerHTML = '<div class="og" style="padding:20px 4px 40px">'+head+
-        '<div class="og-vg">'+(S.area===VAGAS ? vagasHTML() : geralHTML())+'</div></div>';
-      ligarComum(); ligarVista();
-      requestAnimationFrame(aplicarZoom);
-      return;
-    }
-
+    // ⭐ UMA tela só para ver: a árvore da empresa inteira, na largura toda. Não há mais lista
+    //    lateral nem "árvore de um setor" (01/12) — o setor abre no próprio cartão. Por isso,
+    //    aqui, `S.area` só distingue a lista de vagas: um id de setor guardado nele é o FILTRO DO
+    //    EDITAR, e nesta tela não muda nada.
     MAIN.innerHTML = '<div class="og" style="padding:20px 4px 40px">'+head+
-      '<div class="og-corpo">'+
-        '<aside class="og-lat">'+latHTML()+'</aside>'+
-        // ⚠️ Sem legenda: ela era REDUNDANTE. O cartão do braço já escreve "braço direito" nele
-        //    mesmo, e o da vaga escreve "Vaga aberta" — a legenda só repetia, ocupando espaço.
-        '<div class="og-pal">'+zoomBar+
-          '<div class="og-mapa"><div class="og-esc">'+palHTML()+'</div></div>'+
-        '</div>'+
-      '</div></div>';
+      '<div class="og-vg">'+(S.area===VAGAS ? vagasHTML() : geralHTML())+'</div></div>';
     ligarComum(); ligarVista();
     requestAnimationFrame(aplicarZoom);
   }
@@ -1348,20 +1219,32 @@
       var n=MAIN.querySelector('[data-busca]'); if(n){ n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} } };
   }
 
-  // só na árvore: navegar e colapsar. ⚠️ Nada aqui muda dado — colapsar é navegação.
+  // só na árvore: abrir/fechar cartão e ir de uma lista para a árvore. ⚠️ Nada aqui muda dado.
   function ligarVista(){
     var q=function(s){ return MAIN.querySelectorAll(s); };
-    q('[data-area]').forEach(function(b){ b.onclick=function(){
-      S.area=b.getAttribute('data-area'); S.busca=''; salvar(); render(MAIN); }; });
+    // abrir/fechar a equipe de um setor: troca a classe NO LUGAR (sem render) e refaz a escala,
+    // porque a altura mudou
+    q('[data-abre]').forEach(function(b){ b.onclick=function(){
+      var id=b.getAttribute('data-abre'), abre=!S.ab[id];
+      if(abre) S.ab[id]=true; else delete S.ab[id];
+      b.parentNode.classList.toggle('ab', abre);
+      b.setAttribute('aria-expanded', abre?'true':'false');
+      aplicarZoom(); }; });
+    q('[data-ir]').forEach(function(b){ b.onclick=function(){ irPara(b.getAttribute('data-ir')); }; });
+    var vg=MAIN.querySelector('[data-geral]'); if(vg) vg.onclick=function(){ S.area=GERAL; salvar(); render(MAIN); };
     var vb=MAIN.querySelector('[data-vagas]'); if(vb) vb.onclick=function(){ S.area=VAGAS; salvar(); render(MAIN); };
-    var sm=MAIN.querySelector('[data-selmob]'); if(sm) sm.onchange=function(){ S.area=sm.value; salvar(); render(MAIN); };
-    q('[data-exp]').forEach(function(b){ b.onclick=function(){
-      var id=b.getAttribute('data-exp'); S.fech[id]=!S.fech[id]; salvar(); render(MAIN); }; });
-    q('[data-zoom]').forEach(function(b){ b.onclick=function(){
-      var a=b.getAttribute('data-zoom');
-      if(a==='fit'){ ajustar(); return; }
-      S.zoom = Math.max(PISO, Math.min(2, S.zoom + (a==='+'?0.15:-0.15)));
-      salvar(); aplicarZoom(); }; });
+  }
+  // de uma LISTA (resultado da busca, vagas abertas) para a árvore: abre o cartão do setor e
+  // leva a tela até ele, com um realce que some sozinho — senão a pessoa cai numa árvore de 20
+  // setores sem saber para onde olhar
+  function irPara(id){
+    S.busca=''; S.area=GERAL; S.ab[id]=true;
+    salvar(); render(MAIN);
+    aplicarZoom();          // já, para a posição do cartão ser a final antes de rolar até ele
+    var el=MAIN.querySelector('[data-setor="'+id+'"]');
+    if(!el) return;
+    el.classList.add('foco');
+    try{ el.scrollIntoView({ block:'center', inline:'center', behavior:'smooth' }); }catch(e){ el.scrollIntoView(); }
   }
 
   if(!window._ogBound){

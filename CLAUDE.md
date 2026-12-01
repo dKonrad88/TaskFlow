@@ -422,6 +422,72 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-12-01 (a) — PC da Empresa — **Organograma**: o setor ABRE no próprio cartão
+"Gostei dessa ideia, pode deixar exatamente assim, como está, porém, quando apertar no card, por
+exemplo, Linha Doces, ele expande aquele card com as pessoas que estão lá (…) Não precisa mais ter
+aquele menu de setor do lado e nem abrir somente o setor." — Diego, sobre a árvore da entrada (z).
+- ⭐ **Agora existe UMA tela de ver**: a árvore da empresa inteira. Clicar num setor abre a equipe
+  DENTRO do cartão dele; clicar de novo fecha. Vários podem ficar abertos ao mesmo tempo.
+  - `setorTV()` passou a devolver `div.og-sx > button.og-sv + div.og-gente`. 📌 **Fechado, o
+    `.og-sx` não tem estilo nenhum** — o cartão é o mesmo `button.og-sv` que ele aprovou. Aberto,
+    a moldura passa para o invólucro e o botão vira o cabeçalho. Medido: avatar, nome e contagem
+    ficam na MESMA coordenada antes e depois de abrir (diferença 0,00px).
+  - `genteHTML(n)`: a equipe é a mesma gente do `proprios()` (o que é do setor, sem os setores de
+    dentro, que continuam pendurados embaixo). Braço direito primeiro, em roxo; quem responde a
+    alguém da própria equipe entra um degrau, com um fio; vaga em âmbar com "desde dd/mm".
+  - A equipe já vai no HTML, escondida. **Abrir é trocar a classe `.ab` no lugar + `aplicarZoom()`**
+    (a altura mudou), sem `render()`: a tela não pisca nem perde a rolagem.
+  - `S.ab` (quais estão abertos) fica **só na memória, de propósito**: a tela sempre abre fechada,
+    que é "o normal dela". Sobrevive ao `renderRH()` que o app dispara sozinho.
+  - Setor só com o responsável (ou só com subsetores) **não é botão**: sai como `span.og-sv.fixo`.
+- 🧹 **Saíram**, com o que só servia a eles: a lista lateral, a árvore de UM setor, o zoom manual
+  ("ajustar", − / +) e o colapsar de ramo. No JS: `areaHTML`, `palHTML`, `latHTML`, `noHTML`,
+  `duplaHTML`, `ramoHTML`, `buscarPessoas`, `filhosSemBraco`, `ajustar`, `S.zoom`, `S.fech`. No
+  CSS: `.og-corpo`, `.og-lat`, `.og-it*`, `.og-rol`, `.og-selmob`, `.og-pal`, `.og-zoom`, `.og-no*`,
+  `.og-exp`, `.og-nova`, `.og-tagbr` e vizinhos. O arquivo JS perdeu ~120 linhas, o CSS ~75.
+  - ✅ Isto fecha o "EM ABERTO" da entrada (z): os nós `.og-no` não existem mais.
+- **`S.area` na tela de ver só distingue a lista de vagas.** Um id de setor guardado nele é o FILTRO
+  DO EDITAR e não muda nada na árvore. Por isso a seção "setor" do ⚙ agora só aparece no editar.
+- **Busca e lista de vagas levam à árvore** (`irPara(id)`): o cartão do setor abre, a tela rola até
+  ele e um aro azul some sozinho (`.foco`) — senão a pessoa cai em 20 setores sem saber onde olhar.
+- 🐞 **A árvore saía SEMPRE a 99,8%, mesmo cabendo com folga** — defeito meu, da entrada (z).
+  `.og-esc` tem `min-width:100%`, então `scrollWidth` devolvia a largura do bloco, que perdia
+  para a folga de 2px da conta. Escala à toa só amolece a letra. ⭐ Agora a largura natural é
+  medida com o `min-width` desligado por um instante, e a folga entra só na hora de encolher.
+  Medido: 1400px e 1180px → sem `transform`; 1040px → 84%, sem rolagem; 900px → piso de 70%,
+  rola dentro do bloco e a página não.
+- 🎨 Cores do cartão aberto medidas contra a folha em 9 temas (light, klain, minimal, barbie,
+  coral, dark, dracula, matrix, tokyonight): nome ≥ 9,3 · função ≥ 6,5 · moldura ≥ 3,0 · fio do
+  degrau ≥ 3,2. ⚠️ A primeira versão usava `--og-mudo` na função (4,38 no claro) e o fio e a
+  moldura diluídos (1,7 e 1,8): troquei por `--og-sub`, `--og-lin` e `--blue-mid` cheios. A regra
+  deste arquivo vale de novo: **o que precisa ser visto leva a cor cheia, medida.**
+- 📌 **Três armadilhas de ferramenta, para a próxima sessão não perder tempo:**
+  1. **Barra-u seguida de quatro dígitos, digitada em QUALQUER parâmetro de ferramenta, chega ao
+     arquivo como o caractere já convertido.** Foi assim que o `norm()` ficou com o acento
+     combinante colado na regex, contrariando o comentário logo acima dele. Para gravar o escape
+     de verdade: `awk 'BEGIN{ bs=sprintf("%c",92) } …'` e montar `bs "u0300"`. Conferir com `od -c`.
+  2. **Heredoc no Bash com acento ou emoji falha** ("unexpected EOF while looking for matching");
+     só ASCII funciona. Texto com acento vai pela ferramenta de escrita, num arquivo de rascunho,
+     e entra no lugar com `awk`/`sed -n 'a,bp'`.
+  3. **`renderRH()` chama `_orgLoad()` toda vez, e o app o dispara sozinho de tempos em tempos.**
+     Cenário de teste montado só na memória some no meio do teste: precisa de `_orgSave()`. No
+     fim: `removeItem('taskflow_org')`, `'org_pref_v1'` e os `taskflow_org_bkp_v*`.
+  (E, com o painel do navegador escondido, animação CSS também para: um print tirado logo depois
+  de abrir o cartão pega a equipe a meia opacidade. Meio segundo depois está em 1.)
+- ✅ Conferido no navegador, com cenário de teste gravado e apagado no fim: abrir · fechar · três
+  abertos de uma vez · cartão sem equipe não clica · "Gerente de produção" vago com os setores
+  dele embaixo · equipe com braço, degrau e vaga · busca ("hitalo") → clique → árvore com o cartão
+  aberto e em foco · vagas → clique → idem · ← Visão geral · ⚙ no ver (sem "setor") e no editar
+  (com) · filtro do editar não afeta a árvore · por categoria e por direção · 700px empilhado ·
+  nenhum erro de script.
+- ⚠️ **EM ABERTO:**
+  - Não conferi no organograma REAL do Diego (só existe no navegador dele).
+  - Não fiz "abrir todos / fechar todos" — ele não pediu. Ofereci.
+  - Continua no CSS um lote de classes mortas ANTERIORES a esta rodada (`.og-acoes`, `.og-inp`,
+    `.og-mais`, `.og-add*`, `.og-desfazer`, `.og-dica`, `.og-seg`, `.og-btn`, `.og-chip`, e uns
+    vinte `.oge-*` do editar antigo). Tirei só o que ESTA mudança matou.
+  - O comentário do `renderRH()` no `index.html` ainda diz "lista lateral + árvore clássica".
+
 ### ⭐ 2026-11-30 (z) — PC da Empresa — **Organograma**: a Visão geral VOLTA a ser árvore clássica
 "Mas eu queria permanecer com a Árvore Clássica, só mais moderna" — resposta do Diego à entrada
 (y), publicada uma hora antes.
