@@ -422,6 +422,84 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-12-03 (b) — PC da Empresa — **Análise sensorial**: Apresentar item a item · tela do teste mais leve · bolinhas que sumiam · Enter no editor
+Quatro pedidos na mesma sentada, todos no `index.html` (o `hub-sensorial1.css/.js` NÃO mudou):
+- ⭐ **Apresentar revela um item por passada.** Pedido: "quando chegar nessa tela, não quero que
+  apareça todos os 03 itens de vez, e sim, cada passada aparece um". Na página de contexto (ideia
+  do teste · o que mudou · o que vamos avaliar) o "Próximo" mostra o item seguinte antes de
+  trocar de página, e o "Anterior" esconde o último. `_sensPres.passo` + `_sensPresPassos(t,key)`.
+  - ⚠️ O item que ainda não apareceu fica com `visibility:hidden`, NÃO fora do HTML: cada um já
+    nasce no lugar final e nada pula na tela (medido: mesmo topo e mesma altura nos três passos).
+  - Voltando de uma página adiante, a de contexto chega INTEIRA (como em qualquer apresentação).
+  - O rodapé mostra "· 2 de 3" quando a página tem mais de um passo.
+  - 🐞 O marcador da lista era o ícone `ti-point-filled`, que esta fonte de ícones não tem: saía um
+    quadradinho vazio. Virou um ponto feito em CSS.
+- **Resultado ao vivo sem os destaques automáticos** ("123 foi a preferida…", "superou a fórmula
+  atual…"). Ele circulou no print e mandou tirar. Continuam em Resultados › Insights.
+- ⭐ **Tela do teste mais leve.** Pedido: "essa tela tem muita informação, deixe mais leve".
+  Nenhuma função saiu; mudou onde cada uma mora (`renderTesteSensorial` / `_sensResultadosHTML`):
+  - À vista fica UM botão, "Apresentar". Configurar, Revelar/Ocultar identidade, Participantes,
+    Sessão do dia e Encerrar/Reabrir foram para um ícone de controles (`sensMenuToggle`), como no
+    Organograma. Com um controle só (quem não criou o teste vê apenas Participantes) ele vai
+    direto, sem menu.
+  - As abas Responder/Resultados viraram texto sublinhado e só existem quando há DOIS lados para
+    trocar (teste meu, aberto, que ainda não avaliei). Nos outros casos a tela cai direto no lado
+    que faz sentido para a conta. ⚠️ Por isso o `renderTesteSensorial` acerta o `sensorialTab`.
+  - Saiu a linha "N avaliações + Participantes + Revelar" de dentro dos Resultados (a contagem já
+    está embaixo do título, que agora também diz "você já avaliou").
+  - Ranking: "/5" e "aceitação geral" vinham repetidos em cada cartão — agora uma vez, em cima.
+    Saíram as medalhas douradas (1,9 de contraste); o 1º lugar leva aro e nota em verde.
+  - Nota com VÍRGULA em tudo (ranking, tabela por atributo, Insights) — fecha o item em aberto
+    de (a).
+  - A linha embaixo do título não começa mais com "·" solto quando o teste não tem produto.
+- 🚨🐞 **"No Responder, em Comparação, não aparecem as opções para marcar."** As bolinhas
+  existiam; eram desenhadas com `--border` DIRETO sobre o véu da Aparência. O Diego usa o véu
+  cinza, quase da mesma cor do `--border` do tema claro (#dee2e6): contraste 1,0, sumiam. No meu
+  navegador o véu padrão é verde-água e elas apareciam — por isso passou em (a). No mesmo print
+  dele as bordas de "Configurar", "Encerrar" e da aba também não aparecem: mesma causa.
+  - Conserto: a tela do teste inteira (cabeçalho, abas, Responder, Resultados) fica DENTRO de uma
+    folha de cor conhecida — `class="sn"` no invólucro, para herdar `--sn-sup/-lin/-fio/-sub` do
+    `hub-sensorial1.css`. Aro da bolinha, borda de campo e de botão = `--sn-lin`; fios de linha
+    = `--sn-fio`; texto secundário = `--sn-sub`. Cada `var()` leva um valor de reserva.
+  - 📌 **Regra que este caso confirma: nada de `--border` nem `--text3` direto sobre a página.**
+    O fundo é o véu, de cor escolhida por cada pessoa. O que é linha fina ou letra miúda vai
+    dentro de uma folha. E conferir com um véu de OUTRA cor (`hubVeuSet({cor:'#dedede',alpha:1})`),
+    não só com o padrão.
+  - A CÉLULA inteira virou o botão (`button.sens-cel`, com a bolinha `.sens-dot` dentro): alvo
+    maior para celular/tablet na sala e dá para marcar pelo teclado. O `sensPick` passou a
+    procurar `.sens-cel`.
+  - O nome da escala ao lado da pergunta só aparece quando acrescenta algo (`_sensEscTag`): no
+    print saía "Aparência · Aparência" e "Dulçor · Dulçor (ponto ideal)".
+- ⭐ **Enter cria o próximo item em "O que vamos avaliar"** (editor). Pedido: "quero dar enter
+  para colocar o novo item, e não ficar indo com o mouse". `sensEdAvaliarTecla(ev,i)`: Enter num
+  item preenchido cria o seguinte e põe o cursor nele; num item VAZIO não cria nada; havendo um
+  vazio logo abaixo, reaproveita. O botão "+ Item" também já deixa o cursor no item novo.
+- 🎨 Medido contra a folha nos 23 temas: aro da bolinha ≥ 3,2 · texto secundário ≥ 4,7 · abas ≥ 4,7
+  · verde do 1º lugar ≥ 4,5 · borda de botão ≥ 3,2. Limite conhecido de sempre: o que depende do
+  `--blue-mid` (código da amostra, bolinha marcada, botão primário, sublinhado da aba) fica entre
+  2,2 e 3,4 em klain, barbie, monstros, bibble, asiimov, amarelo e rosa. No tema do Diego: ≥ 5,9.
+- ✅ Conferido no navegador, com véu cinza e testes fictícios em memória: bolinhas visíveis,
+  marcar/trocar, `aria-pressed` · menu abre, fecha com Esc/clique fora/segundo clique e vira para
+  a esquerda quando não cabe · cinco combinações de conta × situação (dois lados, só Resultados,
+  só Responder, encerrado de outra pessoa, sem avaliações) · Ranking, Por atributo, Insights ·
+  modo Foco · Enter no editor (cinco casos) · Apresentar abre e revela 1, 2, 3 · nenhum erro de
+  script. Dados de teste, tema e véu limpos no fim.
+- ⚠️ **EM ABERTO:**
+  - Não vi com os testes REAIS do Diego (só existem no navegador dele).
+  - O EDITOR do teste (Configurar) continua com estilo em linha sobre o véu. Os campos têm fundo
+    próprio e aparecem, mas as bordas finas (`--border`) devem sumir no véu cinza como sumiam
+    aqui. Mesmo conserto, quando ele pedir ou reclamar.
+  - Em tela de celular o app inteiro fica espremido pela barra lateral (não é desta tela).
+  - 💬 **Conversa de formato sem resposta — NÃO construir sem ele decidir.** O Diego explicou
+    como é hoje: 10 a 15 pessoas na sala, o P&D traz os produtos, a Tamires abre o Apresentar e
+    passa página por página; no fim o resultado sai na hora. Ele quer separar **bancada técnica**
+    (essa reunião) de **bancada comum** (um ponto na Empresa para quem quiser degustar e avaliar
+    pelo HUB), e que num dia de bancada com vários produtos a Tamires ajuste a ORDEM. Propus um
+    desenho e fiquei devendo quatro decisões dele: (1) como a sala responde enquanto só existe a
+    conta dele; (2) quem participa de uma sessão; (3) quando o resultado da bancada comum
+    aparece; (4) o mesmo produto nas duas bancadas. Hoje a "sessão do dia" são os testes com o
+    mesmo `meetingId`, sem ordem salva.
+
 ### ⭐ 2026-12-03 (a) — PC da Empresa — **Qualidade › Análise sensorial**: tela inicial + avaliação na conta logada
 Caminho: o Diego mandou um print da lista ("revisite essa tela, veja o que podemos melhorar e
 deixar mais dinâmico e fácil de entender") → propus melhorias → mockup → ele redirecionou:

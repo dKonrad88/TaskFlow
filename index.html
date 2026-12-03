@@ -19931,34 +19931,92 @@ function sensToggleEncerrado(id){
   toast(t.status==='encerrado' ? 'Teste encerrado' : 'Teste reaberto');
 }
 function setSensTab(tab){ sensorialTab=tab; renderTesteSensorial(); }
+// O menu de controles do teste (o ícone ao lado do "Apresentar"). Fecha com um clique em
+// qualquer lugar — inclusive num item, que então faz o que tem de fazer — e com Esc.
+function sensMenuToggle(ev){
+  ev.stopPropagation();
+  const m=document.getElementById('sens-menu'), b=ev.currentTarget; if(!m) return;
+  if(m._fechar){ m._fechar(); return; }
+  const tecla=(e)=>{ if(e.key==='Escape'){ fechar(); b.focus(); } };
+  const fechar=()=>{ m.style.display='none'; b.setAttribute('aria-expanded','false'); m._fechar=null;
+    document.removeEventListener('click',fechar); document.removeEventListener('keydown',tecla); };
+  m.style.display='block'; b.setAttribute('aria-expanded','true'); m._fechar=fechar;
+  // em tela estreita os botões descem para a esquerda, e o menu preso à direita sairia da tela
+  m.style.right='0'; m.style.left='auto';
+  if(m.getBoundingClientRect().left<8){ m.style.left='0'; m.style.right='auto'; }
+  document.addEventListener('click',fechar); document.addEventListener('keydown',tecla);
+}
 function renderTesteSensorial(){
   const t=_sensTeste(sensorialTesteId); if(!t){ sensVoltarLista(); return; }
   const main=document.getElementById('task-container');
-  const tabBtn=(id,label)=>`<button onclick="setSensTab('${id}')" style="background:${sensorialTab===id?'var(--blue-mid)':'transparent'}; color:${sensorialTab===id?'#fff':'var(--text2)'}; border:1px solid ${sensorialTab===id?'var(--blue-mid)':'var(--border)'}; border-radius:8px; padding:8px 16px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;">${label}</button>`;
-  main.innerHTML = `
-    <div style="padding:20px 4px 60px; max-width:1180px;">
-      ${hubBreadcrumb([{label:'Qualidade', onclick:"setQualidadeView('sensorial')"},{label:'Análise sensorial', onclick:"sensVoltarLista()"},{label:t.titulo||'Teste'}])}
-      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:4px; flex-wrap:wrap;">
-        <div>
-          <h1 style="font-size:22px; font-weight:700; color:var(--text);">${escapeHTML(t.titulo||'Teste')}</h1>
-          <div style="font-size:12px; color:var(--text3); margin-top:3px;">${escapeHTML(t.produtoBase||'')} · ${(t.amostras||[]).length} amostras · ${(t.respostas||[]).length} avaliações · ${formatDate(t.data)}</div>
-          ${(()=>{ const m=t.meetingId?(meetings||[]).find(x=>x.id===t.meetingId):null; return m?`<div style="margin-top:7px"><button onclick="_sensAbrirReuniao('${m.id}')" style="display:inline-flex; align-items:center; gap:6px; background:var(--bg2); border:1px solid var(--border); border-radius:99px; padding:4px 11px; font-size:12px; font-weight:600; color:var(--text2); cursor:pointer; font-family:inherit;" onmouseover="this.style.borderColor='var(--blue-mid)';this.style.color='var(--blue-mid)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'"><i class="ti ti-speakerphone" style="color:var(--orange)"></i> Reunião: ${escapeHTML(m.title||'Reunião')} · ${formatDate(m.date)}${m.date===t.data?' · mesmo dia':''}</button></div>`:''; })()}
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          ${t.criadoPor===CURRENT_USER_ID ? `${(()=>{ const sib=t.meetingId?(sensorialTestes||[]).filter(x=>x.meetingId===t.meetingId):[]; return sib.length>1?`<button onclick="sensApresentarSessao('${t.meetingId}')" style="background:var(--card); border:1px solid var(--blue-mid); color:var(--blue-mid); border-radius:8px; padding:8px 14px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit;"><i class="ti ti-layout-grid"></i> Sessão do dia (${sib.length})</button>`:''; })()}<button onclick="sensApresentar('${t.id}')" style="background:var(--blue-mid); color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; margin-right:8px;"><i class="ti ti-presentation"></i> Apresentar</button><button onclick="editarTesteSensorial('${t.id}')" style="background:none; border:1px solid var(--border); color:var(--text2); border-radius:8px; padding:8px 14px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit;"><i class="ti ti-settings"></i> Configurar</button><button onclick="sensToggleEncerrado('${t.id}')" style="background:none; border:1px solid var(--border); color:${t.status==='encerrado'?'var(--success)':'var(--text2)'}; border-radius:8px; padding:8px 14px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit;"><i class="ti ti-${t.status==='encerrado'?'lock-open':'flag-check'}"></i> ${t.status==='encerrado'?'Reabrir':'Encerrar'}</button>` : ''}
-        </div>
-      </div>
-      <div style="display:flex; gap:8px; margin:14px 0 20px;">
-        ${tabBtn('responder','Responder')}
-        ${tabBtn('resultados','Resultados')}
-      </div>
-      <div id="sens-tab-body"></div>
-    </div>`;
-  const body=document.getElementById('sens-tab-body');
+  // ⭐ (03/12/2026) TELA MAIS LEVE — pedido do Diego: "essa tela tem muita informação, deixe mais
+  //    leve". Nenhuma função saiu; mudou onde cada uma mora:
+  //    · à vista fica UM botão (Apresentar). Configurar, Revelar, Participantes, Sessão do dia e
+  //      Encerrar foram para um ícone de controles, como no Organograma;
+  //    · as abas viraram texto sublinhado e só existem quando há DOIS lados para trocar. Quem já
+  //      avaliou (ou o teste encerrado) cai direto nos Resultados; quem não pode ver o resultado
+  //      ainda, direto no Responder;
+  //    · saiu a linha "N avaliações + Participantes + Revelar" de dentro dos Resultados: a
+  //      contagem já está embaixo do título;
+  //    · no ranking, "/5" e "aceitação geral" vinham repetidos em cada cartão: agora uma vez só.
+  // 🚨 A tela inteira fica DENTRO de uma folha de cor conhecida (`--sn-sup`, do
+  //    hub-sensorial1.css — por isso o `class="sn"`). Antes tudo era desenhado direto sobre o
+  //    véu da Aparência, com `--border`: no véu cinza do Diego as bordas e as bolinhas de marcar
+  //    tinham a MESMA cor do fundo e sumiam ("não aparecem as opções para marcar").
+  //    Aqui dentro: linha de controle = `--sn-lin`, fio decorativo = `--sn-fio`, texto
+  //    secundário = `--sn-sub`. Cada `var()` leva reserva, para o caso de o .css não carregar.
+  const _eu = (t.respostas||[]).some(r=>r.avaliador===CURRENT_USER_ID);
+  const _souDono = t.criadoPor===CURRENT_USER_ID;
+  const _podeResponder = t.status!=='encerrado' && t.status!=='rascunho' && !_eu;
   // ⚠️ Teste CEGO: enquanto está aberto, o resultado só aparece para quem CRIOU o teste (que já
   //    conhece as amostras e precisa acompanhar para encerrar). Os demais só veem depois de
   //    encerrado — senão quem ainda não provou enxerga o ranking antes de avaliar.
-  const _podeVerRes = t.status==='encerrado' || !t.criadoPor || t.criadoPor===CURRENT_USER_ID;
+  const _podeVerRes = t.status==='encerrado' || !t.criadoPor || _souDono;
+  const _doisLados = _podeResponder && _podeVerRes;
+  if(!_podeVerRes) sensorialTab='responder'; else if(!_podeResponder) sensorialTab='resultados';
+  const _fio='var(--sn-fio,rgba(122,132,150,.38))';
+  const tabBtn=(id,label)=>{ const on=sensorialTab===id; return `<button type="button" role="tab" aria-selected="${on}" onclick="setSensTab('${id}')" style="background:none; border:none; border-bottom:2px solid ${on?'var(--blue-mid)':'transparent'}; border-radius:0; margin:0 22px -1px 0; color:${on?'var(--text)':'var(--sn-sub,var(--text2))'}; padding:8px 2px; font-size:13.5px; font-weight:${on?700:600}; cursor:pointer; font-family:inherit;">${label}</button>`; };
+  const _abas = _doisLados
+    ? `<div role="tablist" style="display:flex; margin:16px 0 18px; border-bottom:1px solid ${_fio};">${tabBtn('responder','Responder')}${tabBtn('resultados','Resultados')}</div>`
+    : `<div style="height:1px; margin:16px 0 18px; background:${_fio};"></div>`;
+  // os controles: [ícone, rótulo, ação, fio antes?]
+  const _nPart = new Set((t.respostas||[]).map(r=>r.avaliador)).size;
+  const _sib = t.meetingId ? (sensorialTestes||[]).filter(x=>x.meetingId===t.meetingId) : [];
+  const _lst = [
+    _souDono && ['pencil','Configurar teste',`editarTesteSensorial('${t.id}')`],
+    _souDono && [t.revelado?'eye-off':'eye', t.revelado?'Ocultar identidade':'Revelar identidade', `sensToggleRevelar('${t.id}')`],
+    (_podeVerRes && _nPart>0) && ['users',`Participantes (${_nPart})`,`_sensAbrirParticipantes('${t.id}')`],
+    (_souDono && _sib.length>1) && ['layout-grid',`Sessão do dia (${_sib.length})`,`sensApresentarSessao('${t.meetingId}')`],
+    _souDono && [t.status==='encerrado'?'lock-open':'flag-check', t.status==='encerrado'?'Reabrir teste':'Encerrar teste', `sensToggleEncerrado('${t.id}')`, true]
+  ].filter(Boolean);
+  const _mi=(x)=>`${x[3]?`<div style="height:1px; margin:5px 8px; background:${_fio};"></div>`:''}<button type="button" role="menuitem" onclick="${x[2]}" style="display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:none; color:var(--text); font-size:13px; font-weight:500; padding:9px 11px; border-radius:7px; cursor:pointer; font-family:inherit; white-space:nowrap;" onmouseover="this.style.background='color-mix(in srgb, var(--blue-mid) 13%, transparent)'" onmouseout="this.style.background='none'"><i class="ti ti-${x[0]}" style="font-size:16px; flex-shrink:0;"></i>${x[1]}</button>`;
+  // com um controle só (quem não criou o teste vê apenas "Participantes"), ele vai direto, sem menu
+  const _acoes = `<div style="display:flex; gap:8px; align-items:center; position:relative;">
+          ${_souDono ? `<button type="button" class="sn-bt pri" onclick="sensApresentar('${t.id}')"><i class="ti ti-presentation"></i> Apresentar</button>` : ''}
+          ${_lst.length===1 ? `<button type="button" class="sn-bt" onclick="${_lst[0][2]}"><i class="ti ti-${_lst[0][0]}"></i> ${_lst[0][1]}</button>` : ''}
+          ${_lst.length>1 ? `<button type="button" class="sn-bt" onclick="sensMenuToggle(event)" title="Controles do teste" aria-label="Controles do teste" aria-haspopup="menu" aria-expanded="false" style="width:40px; min-height:40px; padding:0; font-size:18px;"><i class="ti ti-settings"></i></button>
+          <div id="sens-menu" role="menu" style="display:none; position:absolute; right:0; top:calc(100% + 6px); z-index:60; min-width:230px; background:var(--sn-sup,var(--card)); border:1px solid var(--sn-lin,#7a8496); border-radius:11px; padding:5px; box-shadow:0 10px 30px rgba(15,23,42,.22);">${_lst.map(_mi).join('')}</div>` : ''}
+        </div>`;
+  // só as partes que existem: sem produto, a linha não começa com um "·" solto
+  const _nR=(t.respostas||[]).length;
+  const _meta = [t.produtoBase ? escapeHTML(t.produtoBase) : '', `${(t.amostras||[]).length} amostras`, `${_nR} ${_nR===1?'avaliação':'avaliações'}`, formatDate(t.data), _eu ? 'você já avaliou' : ''].filter(Boolean).join(' · ');
+  main.innerHTML = `
+    <div class="sn" style="padding:20px 4px 60px; max-width:1180px;">
+      ${hubBreadcrumb([{label:'Qualidade', onclick:"setQualidadeView('sensorial')"},{label:'Análise sensorial', onclick:"sensVoltarLista()"},{label:t.titulo||'Teste'}])}
+      <div style="background:var(--sn-sup,var(--card)); border:1px solid ${_fio}; border-radius:14px; padding:20px 22px 26px; box-shadow:0 1px 2px rgba(15,23,42,.06);">
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <div>
+          <h1 style="font-size:22px; font-weight:700; color:var(--text);">${escapeHTML(t.titulo||'Teste')}</h1>
+          <div style="font-size:12.5px; color:var(--sn-sub,var(--text2)); margin-top:3px;">${_meta}</div>
+          ${(()=>{ const m=t.meetingId?(meetings||[]).find(x=>x.id===t.meetingId):null; return m?`<div style="margin-top:7px"><button onclick="_sensAbrirReuniao('${m.id}')" style="display:inline-flex; align-items:center; gap:6px; background:var(--bg2); border:1px solid var(--border); border-radius:99px; padding:4px 11px; font-size:12px; font-weight:600; color:var(--text2); cursor:pointer; font-family:inherit;" onmouseover="this.style.borderColor='var(--blue-mid)';this.style.color='var(--blue-mid)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'"><i class="ti ti-speakerphone" style="color:var(--orange)"></i> Reunião: ${escapeHTML(m.title||'Reunião')} · ${formatDate(m.date)}${m.date===t.data?' · mesmo dia':''}</button></div>`:''; })()}
+        </div>
+        ${_acoes}
+      </div>
+      ${_abas}
+      <div id="sens-tab-body"></div>
+      </div>
+    </div>`;
+  const body=document.getElementById('sens-tab-body');
   body.innerHTML = sensorialTab==='responder' ? _sensResponderHTML(t)
     : (_podeVerRes ? _sensResultadosHTML(t)
       : `<div style="text-align:center; padding:50px 0; color:var(--text2);"><i class="ti ti-lock" style="font-size:36px; display:block; margin-bottom:10px; opacity:.5;"></i>O resultado aparece quando o teste for encerrado.</div>`);
@@ -19974,11 +20032,11 @@ function _sensResponderHTML(t){
   //    de quem está logado. Não é defeito; é a tela "como vai ser depois".
   sensorialAvaliadorId = CURRENT_USER_ID;
   const _aviso=(icone,cor,titulo,texto)=>`
-      <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:28px; text-align:center; max-width:460px; margin:10px auto;">
+      <div style="background:var(--card); border:1px solid var(--sn-lin,#7a8496); border-radius:12px; padding:28px; text-align:center; max-width:460px; margin:10px auto;">
         <i class="ti ti-${icone}" style="font-size:34px; color:${cor};"></i>
         <div style="font-size:15px; font-weight:700; color:var(--text); margin:10px 0 4px;">${titulo}</div>
         <div style="font-size:12.5px; color:var(--text2); margin-bottom:16px;">${texto}</div>
-        <button onclick="sensVoltarLista()" style="background:none; border:1px solid var(--border); color:var(--text2); border-radius:9px; padding:10px 18px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;">Voltar para a Análise sensorial</button>
+        <button onclick="sensVoltarLista()" style="background:none; border:1px solid var(--sn-lin,#7a8496); color:var(--text2); border-radius:9px; padding:10px 18px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;">Voltar para a Análise sensorial</button>
       </div>`;
   // uma avaliação por conta: quem já respondeu vê a confirmação, não o formulário de novo
   if((t.respostas||[]).some(r=>r.avaliador===CURRENT_USER_ID))
@@ -19987,7 +20045,7 @@ function _sensResponderHTML(t){
   if(t.status==='encerrado')
     return _aviso('lock','var(--text2)','Teste encerrado','Este teste não recebe mais avaliações.');
   // 2) responder — comparação (matriz) ou foco (amostra por amostra)
-  const modoToggle = `<div style="display:inline-flex; background:var(--bg3); border:1px solid var(--border); border-radius:9px; padding:3px;">${[['comparacao','ti-columns-3','Comparação'],['foco','ti-focus-2','Foco']].map(m=>`<button onclick="setSensRespModo('${m[0]}')" style="background:${sensRespModo===m[0]?'var(--blue-mid)':'transparent'}; color:${sensRespModo===m[0]?'#fff':'var(--text2)'}; border:none; border-radius:7px; padding:6px 13px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px;"><i class="ti ${m[1]}"></i> ${m[2]}</button>`).join('')}</div>`;
+  const modoToggle = `<div style="display:inline-flex; background:var(--bg3); border:1px solid var(--sn-lin,#7a8496); border-radius:9px; padding:3px;">${[['comparacao','ti-columns-3','Comparação'],['foco','ti-focus-2','Foco']].map(m=>`<button onclick="setSensRespModo('${m[0]}')" style="background:${sensRespModo===m[0]?'var(--blue-mid)':'transparent'}; color:${sensRespModo===m[0]?'#fff':'var(--text2)'}; border:none; border-radius:7px; padding:6px 13px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px;"><i class="ti ${m[1]}"></i> ${m[2]}</button>`).join('')}</div>`;
   const header = `<div style="display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-bottom:16px; flex-wrap:wrap;">${modoToggle}</div>`;
   return header + (sensRespModo==='foco' ? _sensFocoHTML(t) : _sensMatrizHTML(t));
 }
@@ -19999,8 +20057,8 @@ function _sensMatrizHTML(t){
   return `
     <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
       <div style="min-width:${Math.max(320, 180+nCol*64)}px;">
-        <div style="position:sticky; top:0; z-index:2; display:grid; grid-template-columns:minmax(150px,1.4fr) repeat(${nCol}, minmax(56px,1fr)); align-items:end; background:var(--bg); border-bottom:2px solid var(--border); padding-bottom:4px;">
-          <div style="font-size:11px; color:var(--text3); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">Amostra ▸</div>
+        <div style="display:grid; grid-template-columns:minmax(150px,1.4fr) repeat(${nCol}, minmax(56px,1fr)); align-items:end; border-bottom:2px solid var(--sn-fio,rgba(122,132,150,.38)); padding-bottom:4px;">
+          <div style="font-size:11px; color:var(--sn-sub,var(--text2)); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">Amostra ▸</div>
           ${colHead}
         </div>
         ${blocos}
@@ -20029,8 +20087,8 @@ function _sensAmostraConcluida(t, amostraId){
   return base.every(p=> d[p.id]!=null && String(d[p.id]).trim()!=='');
 }
 function _sensFocoHTML(t){
-  if(!(t.amostras||[]).length) return `<div style="text-align:center; padding:40px 0; color:var(--text3);">Sem amostras configuradas.</div>`;
-  if(!(t.perguntas||[]).length) return `<div style="text-align:center; padding:40px 0; color:var(--text3);">Sem perguntas configuradas.</div>`;
+  if(!(t.amostras||[]).length) return `<div style="text-align:center; padding:40px 0; color:var(--sn-sub,var(--text2));">Sem amostras configuradas.</div>`;
+  if(!(t.perguntas||[]).length) return `<div style="text-align:center; padding:40px 0; color:var(--sn-sub,var(--text2));">Sem perguntas configuradas.</div>`;
   if(sensFocoAmostraId){ const a=t.amostras.find(x=>x.id===sensFocoAmostraId); if(a) return _sensFocoAmostraHTML(t,a); sensFocoAmostraId=null; }
   return _sensFocoHubHTML(t);
 }
@@ -20048,31 +20106,31 @@ function _sensFocoHubHTML(t){
   const todosFeitos = total>0 && feitos===total;
   return `<div style="max-width:640px; margin:0 auto;">
       <div style="text-align:center; margin-bottom:4px;">
-        <div style="font-size:11.5px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.5px;">Escolha um código para avaliar</div>
-        <div style="font-size:12.5px; color:var(--text3); margin-top:4px;">${feitos} de ${total} respondidas · cada pessoa recebe os códigos numa ordem própria</div>
+        <div style="font-size:11.5px; font-weight:700; color:var(--sn-sub,var(--text2)); text-transform:uppercase; letter-spacing:.5px;">Escolha um código para avaliar</div>
+        <div style="font-size:12.5px; color:var(--sn-sub,var(--text2)); margin-top:4px;">${feitos} de ${total} respondidas · cada pessoa recebe os códigos numa ordem própria</div>
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(108px,1fr)); gap:12px; margin-top:18px;">${cards}</div>
       ${todosFeitos
         ? `<div style="margin-top:24px; display:flex; justify-content:center;"><button onclick="sensEnviarRespostas()" style="background:var(--success); color:#fff; border:none; border-radius:10px; padding:13px 30px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit;"><i class="ti ti-send"></i> Enviar avaliação</button></div>`
-        : `<div style="margin-top:18px; text-align:center; font-size:12px; color:var(--text3);">Responda todos os códigos para liberar o envio.</div>`}
+        : `<div style="margin-top:18px; text-align:center; font-size:12px; color:var(--sn-sub,var(--text2));">Responda todos os códigos para liberar o envio.</div>`}
     </div>`;
 }
 // Tela de uma amostra (todas as perguntas)
 function _sensFocoAmostraHTML(t, a){
   const blocos=t.perguntas.map(p=>{
     const esc=_sensEsc(p); const cur=(sensorialDraft[a.id]&&sensorialDraft[a.id][p.id]);
-    const titulo=`<div style="font-size:14px; font-weight:700; color:var(--text); margin:0 0 9px;">${escapeHTML(p.texto)}${p.obrigatoria?' <span style="color:var(--danger)">*</span>':''} <span style="font-size:10.5px; font-weight:600; color:var(--text3);">· ${escapeHTML(esc.nome)}</span></div>`;
+    const titulo=`<div style="font-size:14px; font-weight:700; color:var(--text); margin:0 0 9px;">${escapeHTML(p.texto)}${p.obrigatoria?' <span style="color:var(--danger)">*</span>':''}${_sensEscTag(p,esc)}</div>`;
     let campo;
     if(esc.tipo==='texto'){
-      campo=`<textarea data-a="${a.id}" data-p="${p.id}" oninput="sensSetTexto(this)" rows="3" placeholder="Comentário…" style="width:100%; box-sizing:border-box; resize:vertical; background:var(--bg2); border:1px solid var(--border); border-radius:9px; padding:10px 12px; font-size:14px; color:var(--text); font-family:inherit;">${escapeHTML(cur||'')}</textarea>`;
+      campo=`<textarea data-a="${a.id}" data-p="${p.id}" oninput="sensSetTexto(this)" rows="3" placeholder="Comentário…" style="width:100%; box-sizing:border-box; resize:vertical; background:var(--bg2); border:1px solid var(--sn-lin,#7a8496); border-radius:9px; padding:10px 12px; font-size:14px; color:var(--text); font-family:inherit;">${escapeHTML(cur||'')}</textarea>`;
     } else {
-      campo=`<div style="display:flex; flex-wrap:wrap; gap:8px;">${esc.opcoes.map(op=>{ const sel=cur===op; return `<span class="sens-pill" data-a="${a.id}" data-p="${p.id}" data-op="${escapeAttr(op)}" onclick="sensPickPill(this)" style="display:inline-block; padding:9px 15px; border-radius:9px; border:1.5px solid ${sel?'var(--blue-mid)':'var(--border)'}; background:${sel?'var(--blue-mid)':'var(--bg2)'}; color:${sel?'#fff':'var(--text2)'}; font-size:13.5px; font-weight:${sel?'700':'500'}; cursor:pointer; transition:all .12s; user-select:none;">${escapeHTML(op)}</span>`; }).join('')}</div>`;
+      campo=`<div style="display:flex; flex-wrap:wrap; gap:8px;">${esc.opcoes.map(op=>{ const sel=cur===op; return `<span class="sens-pill" data-a="${a.id}" data-p="${p.id}" data-op="${escapeAttr(op)}" onclick="sensPickPill(this)" style="display:inline-block; padding:9px 15px; border-radius:9px; border:1.5px solid ${sel?'var(--blue-mid)':'var(--sn-lin,#7a8496)'}; background:${sel?'var(--blue-mid)':'var(--bg2)'}; color:${sel?'#fff':'var(--text2)'}; font-size:13.5px; font-weight:${sel?'700':'500'}; cursor:pointer; transition:all .12s; user-select:none;">${escapeHTML(op)}</span>`; }).join('')}</div>`;
     }
     return `<div style="margin-bottom:22px;">${titulo}${campo}</div>`;
   }).join('');
   return `<div style="max-width:580px; margin:0 auto;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:20px;">
-        <button onclick="sensFocoVoltar()" style="background:none; border:1px solid var(--border); color:var(--text2); border-radius:9px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;"><i class="ti ti-arrow-left"></i> Códigos</button>
+        <button onclick="sensFocoVoltar()" style="background:none; border:1px solid var(--sn-lin,#7a8496); color:var(--text2); border-radius:9px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;"><i class="ti ti-arrow-left"></i> Códigos</button>
         <div style="display:inline-block; background:var(--blue-mid); color:#fff; border-radius:12px; padding:8px 22px; font-size:24px; font-weight:800;">${escapeHTML(a.codigo)}</div>
         <div style="width:92px;"></div>
       </div>
@@ -20082,23 +20140,39 @@ function _sensFocoAmostraHTML(t, a){
       </div>
     </div>`;
 }
+// O nome da escala ao lado da pergunta só aparece quando ACRESCENTA algo. "Aparência · Aparência"
+// e "Dulçor · Dulçor (ponto ideal)" diziam a mesma palavra duas vezes (print do Diego, 03/12).
+function _sensEscTag(p, esc){
+  const a=String(p.texto||'').trim().toLowerCase(), b=String((esc&&esc.nome)||'').trim().toLowerCase();
+  if(!b || (a && b.indexOf(a)===0)) return '';
+  return ` <span style="font-size:10.5px; font-weight:600; color:var(--sn-sub,var(--text2));">· ${escapeHTML(esc.nome)}</span>`;
+}
+// A bolinha de marcar. 🚨 O aro é `--sn-lin`, NUNCA `--border`: com `--border` ela tinha a cor
+// do fundo da página no véu cinza do Diego e simplesmente não aparecia (03/12/2026).
+function _sensDotPinta(d, on){
+  d.style.borderColor = on?'var(--blue-mid)':'var(--sn-lin,#7a8496)';
+  d.style.background  = on?'var(--blue-mid)':'transparent';
+  d.style.boxShadow   = on?'inset 0 0 0 3px var(--sn-sup,var(--card))':'none';
+}
 function _sensPerguntaBlocoHTML(t, p, nCol){
   const esc = _sensEsc(p);
-  const titulo = `<div style="font-size:13.5px; font-weight:700; color:var(--text); margin:20px 0 8px;">${escapeHTML(p.texto)}${p.obrigatoria?' <span style="color:var(--danger)">*</span>':''} <span style="font-size:10.5px; font-weight:600; color:var(--text3);">· ${esc.nome}</span></div>`;
+  const titulo = `<div style="font-size:13.5px; font-weight:700; color:var(--text); margin:20px 0 8px;">${escapeHTML(p.texto)}${p.obrigatoria?' <span style="color:var(--danger)">*</span>':''}${_sensEscTag(p,esc)}</div>`;
   if(esc.tipo==='texto'){
     const cels = t.amostras.map(a=>{
       const v = (sensorialDraft[a.id]&&sensorialDraft[a.id][p.id])||'';
-      return `<div style="padding:0 3px;"><div style="font-size:10.5px; font-weight:700; color:var(--blue-mid); text-align:center; margin-bottom:3px;">${escapeHTML(a.codigo)}</div><textarea data-a="${a.id}" data-p="${p.id}" oninput="sensSetTexto(this)" rows="2" placeholder="Comentário…" style="width:100%; box-sizing:border-box; resize:vertical; background:var(--bg3); border:1px solid var(--border); border-radius:7px; padding:6px 8px; font-size:12px; color:var(--text); font-family:inherit;">${escapeHTML(v)}</textarea></div>`;
+      return `<div style="padding:0 3px;"><div style="font-size:10.5px; font-weight:700; color:var(--blue-mid); text-align:center; margin-bottom:3px;">${escapeHTML(a.codigo)}</div><textarea data-a="${a.id}" data-p="${p.id}" oninput="sensSetTexto(this)" rows="2" placeholder="Comentário…" aria-label="Comentário, amostra ${escapeAttr(a.codigo)}" style="width:100%; box-sizing:border-box; resize:vertical; background:var(--sn-sup,var(--bg3)); border:1px solid var(--sn-lin,#7a8496); border-radius:7px; padding:6px 8px; font-size:12px; color:var(--text); font-family:inherit;">${escapeHTML(v)}</textarea></div>`;
     }).join('');
     return `${titulo}<div style="display:grid; grid-template-columns:repeat(${nCol}, minmax(120px,1fr)); gap:8px;">${cels}</div>`;
   }
-  // escala / jar / descritiva / intencao: rótulos à esquerda, bolinhas por amostra
+  // escala / jar / descritiva / intencao: rótulos à esquerda, uma bolinha por amostra.
+  // ⭐ A CÉLULA inteira é o botão (não só os 20px da bolinha): mais fácil de acertar no celular
+  //    e no tablet da sala, e dá para marcar pelo teclado (Tab + Espaço).
   const linhas = esc.opcoes.map(op=>{
     const dots = t.amostras.map(a=>{
       const sel = (sensorialDraft[a.id]&&sensorialDraft[a.id][p.id])===op;
-      return `<div style="display:flex; justify-content:center; padding:5px 2px;"><span class="sens-dot" data-a="${a.id}" data-p="${p.id}" data-op="${escapeAttr(op)}" onclick="sensPick(this)" style="width:20px; height:20px; border-radius:50%; border:2px solid ${sel?'var(--blue-mid)':'var(--border)'}; background:${sel?'var(--blue-mid)':'transparent'}; box-shadow:${sel?'inset 0 0 0 3px var(--card)':'none'}; cursor:pointer; transition:all .12s;"></span></div>`;
+      return `<button type="button" class="sens-cel" data-a="${a.id}" data-p="${p.id}" data-op="${escapeAttr(op)}" onclick="sensPick(this)" aria-pressed="${sel}" aria-label="${escapeAttr(op)}, amostra ${escapeAttr(a.codigo)}" style="display:flex; justify-content:center; align-items:center; width:100%; min-height:34px; margin:0; padding:5px 2px; background:none; border:none; border-radius:8px; cursor:pointer; font:inherit;"><span class="sens-dot" style="display:block; flex:none; box-sizing:border-box; width:20px; height:20px; border-radius:50%; border:2px solid ${sel?'var(--blue-mid)':'var(--sn-lin,#7a8496)'}; background:${sel?'var(--blue-mid)':'transparent'}; box-shadow:${sel?'inset 0 0 0 3px var(--sn-sup,var(--card))':'none'}; transition:all .12s;"></span></button>`;
     }).join('');
-    return `<div style="display:grid; grid-template-columns:minmax(150px,1.4fr) repeat(${nCol}, minmax(56px,1fr)); align-items:center; border-bottom:1px solid color-mix(in srgb, var(--border) 50%, transparent);"><div style="font-size:12px; color:var(--text2); padding:4px 0;">${escapeHTML(op)}</div>${dots}</div>`;
+    return `<div style="display:grid; grid-template-columns:minmax(150px,1.4fr) repeat(${nCol}, minmax(56px,1fr)); align-items:center; border-bottom:1px solid var(--sn-fio,rgba(122,132,150,.38));"><div style="font-size:12.5px; color:var(--sn-sub,var(--text2)); padding:4px 0;">${escapeHTML(op)}</div>${dots}</div>`;
   }).join('');
   return `${titulo}<div>${linhas}</div>`;
 }
@@ -20111,7 +20185,7 @@ function sensPickPill(el){
   sensorialDraft[a][pq]=op;
   document.querySelectorAll(`.sens-pill[data-a="${a}"][data-p="${pq}"]`).forEach(d=>{
     const on=d.getAttribute('data-op')===op;
-    d.style.borderColor=on?'var(--blue-mid)':'var(--border)';
+    d.style.borderColor=on?'var(--blue-mid)':'var(--sn-lin,#7a8496)';
     d.style.background =on?'var(--blue-mid)':'var(--bg2)';
     d.style.color      =on?'#fff':'var(--text2)';
     d.style.fontWeight =on?'700':'500';
@@ -20121,11 +20195,10 @@ function sensPick(el){
   const a=el.getAttribute('data-a'), p=el.getAttribute('data-p'), op=el.getAttribute('data-op');
   if(!sensorialDraft[a]) sensorialDraft[a]={};
   sensorialDraft[a][p]=op;
-  document.querySelectorAll(`.sens-dot[data-a="${a}"][data-p="${p}"]`).forEach(d=>{
-    const on = d.getAttribute('data-op')===op;
-    d.style.borderColor = on?'var(--blue-mid)':'var(--border)';
-    d.style.background  = on?'var(--blue-mid)':'transparent';
-    d.style.boxShadow   = on?'inset 0 0 0 3px var(--card)':'none';
+  document.querySelectorAll(`.sens-cel[data-a="${a}"][data-p="${p}"]`).forEach(c=>{
+    const on = c.getAttribute('data-op')===op, d=c.querySelector('.sens-dot');
+    c.setAttribute('aria-pressed', on?'true':'false');
+    if(d) _sensDotPinta(d, on);
   });
 }
 function sensSetTexto(el){ const a=el.getAttribute('data-a'), p=el.getAttribute('data-p'); if(!sensorialDraft[a]) sensorialDraft[a]={}; sensorialDraft[a][p]=el.value; }
@@ -20175,8 +20248,8 @@ function _sensInsights(t){
   // preferida geral (média de todas as perguntas tipo 'nota')
   const rank=t.amostras.map(a=>({a, m:(_sensMediaGeral(t,a.id)||{}).media||0})).sort((x,y)=>y.m-x.m);
   if(rank[0] && rank[0].m>0){
-    const top=rank[0], seg=rank[1]; let txt=`<strong>${escapeHTML(nome(top.a))}</strong> foi a preferida no geral (${top.m.toFixed(2)}/5)`;
-    if(seg && seg.m>0){ const d=top.m-seg.m; txt += d>=0.05 ? `, à frente de ${escapeHTML(seg.a.codigo)} por ${d.toFixed(2)}` : `, em empate técnico com ${escapeHTML(seg.a.codigo)}`; }
+    const top=rank[0], seg=rank[1]; let txt=`<strong>${escapeHTML(nome(top.a))}</strong> foi a preferida no geral (${top.m.toFixed(2).replace('.',',')}/5)`;
+    if(seg && seg.m>0){ const d=top.m-seg.m; txt += d>=0.05 ? `, à frente de ${escapeHTML(seg.a.codigo)} por ${d.toFixed(2).replace('.',',')}` : `, em empate técnico com ${escapeHTML(seg.a.codigo)}`; }
     ins.push({icon:'trophy', cor:'var(--success)', txt});
   }
   // controle (fórmula atual) × alternativas
@@ -20184,8 +20257,8 @@ function _sensInsights(t){
   if(ctrl){
     const mc=(_sensMediaGeral(t,ctrl.id)||{}).media||0;
     const alt=t.amostras.filter(a=>a!==ctrl).map(a=>({a, m:(_sensMediaGeral(t,a.id)||{}).media||0})).sort((x,y)=>y.m-x.m)[0];
-    if(alt){ if(alt.m>mc+0.05) ins.push({icon:'arrow-up-right', cor:'var(--blue-mid)', txt:`Uma alternativa <strong>superou a fórmula atual</strong>: ${escapeHTML(alt.a.codigo)} (${alt.m.toFixed(2)}) vs ${escapeHTML(ctrl.codigo)} (${mc.toFixed(2)}). Vale considerar a troca.`});
-      else ins.push({icon:'shield-check', cor:'var(--text2)', txt:`A <strong>fórmula atual</strong> (${escapeHTML(ctrl.codigo)}, ${mc.toFixed(2)}) segue na frente — nenhuma alternativa superou com clareza.`}); }
+    if(alt){ if(alt.m>mc+0.05) ins.push({icon:'arrow-up-right', cor:'var(--blue-mid)', txt:`Uma alternativa <strong>superou a fórmula atual</strong>: ${escapeHTML(alt.a.codigo)} (${alt.m.toFixed(2).replace('.',',')}) vs ${escapeHTML(ctrl.codigo)} (${mc.toFixed(2).replace('.',',')}). Vale considerar a troca.`});
+      else ins.push({icon:'shield-check', cor:'var(--text2)', txt:`A <strong>fórmula atual</strong> (${escapeHTML(ctrl.codigo)}, ${mc.toFixed(2).replace('.',',')}) segue na frente — nenhuma alternativa superou com clareza.`}); }
   }
   // líder por atributo (cada pergunta tipo 'nota')
   const notaPerguntas=t.perguntas.filter(p=>_sensEsc(p).tipo==='nota');
@@ -20198,20 +20271,23 @@ function _sensInsights(t){
 }
 function _sensResultadosHTML(t){
   const nResp=(t.respostas||[]).length;
-  if(nResp===0) return `<div style="text-align:center; padding:50px 0; color:var(--text3);"><i class="ti ti-clipboard-off" style="font-size:36px; display:block; margin-bottom:10px; opacity:.4;"></i>Nenhuma avaliação ainda — use a aba <strong>Responder</strong>.</div>`;
+  if(nResp===0) return `<div style="text-align:center; padding:50px 0; color:var(--sn-sub,var(--text2));"><i class="ti ti-clipboard-off" style="font-size:36px; display:block; margin-bottom:10px; opacity:.5;"></i>Nenhuma avaliação ainda.</div>`;
   const rev=!!t.revelado;
   const nomeAmostra=(a)=> rev? `${escapeHTML(a.codigo)} · ${escapeHTML(a.identidadeReal||'—')}` : escapeHTML(a.codigo);
 
   // ranking por aceitação geral (média de todas as perguntas hedônicas)
   const rank = t.amostras.map(a=>{ const m=_sensMediaGeral(t,a.id); return {a, score:m?m.media:0, n:m?m.n:0}; })
     .sort((x,y)=>y.score-x.score);
-  const medal=['#d4af37','#9fa6ad','#cd7f32'];
+  // ⚠️ Sem "/5" nem "aceitação geral" em cada cartão: era a mesma informação repetida em todos.
+  //    A escala é dita UMA vez, em cima. A posição se lê pela ordem e pelo "1º"; o primeiro
+  //    lugar ganha o aro e a nota em verde (as medalhas douradas davam 1,9 de contraste).
   const rankCards = rank.map((r,i)=>`
-    <div style="flex:1; min-width:150px; background:var(--card); border:1px solid ${i===0?'var(--success)':'var(--border)'}; border-radius:11px; padding:13px 15px; position:relative;">
-      <div style="position:absolute; top:10px; right:12px; font-size:11px; font-weight:800; color:${medal[i]||'var(--text3)'};">${i+1}º</div>
-      <div style="font-size:15px; font-weight:800; color:var(--text);">${nomeAmostra(r.a)}</div>
-      <div style="font-size:26px; font-weight:800; color:${i===0?'var(--success)':'var(--text)'}; margin-top:4px;">${r.score? r.score.toFixed(2):'—'}<span style="font-size:12px; font-weight:600; color:var(--text3);">/5</span></div>
-      <div style="font-size:10.5px; color:var(--text3);">aceitação geral</div>
+    <div style="flex:1; min-width:150px; border:${i===0?'1.5px solid var(--sn-verde,var(--success))':'1px solid var(--sn-lin,#7a8496)'}; border-radius:12px; padding:13px 15px;">
+      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;">
+        <div style="font-size:15px; font-weight:800; color:var(--text); overflow-wrap:anywhere;">${nomeAmostra(r.a)}</div>
+        <div style="font-size:11.5px; font-weight:800; color:var(--sn-sub,var(--text2));">${i+1}º</div>
+      </div>
+      <div style="font-size:26px; font-weight:800; color:${i===0?'var(--sn-verde,var(--success))':'var(--text)'}; margin-top:4px;">${r.score? r.score.toFixed(2).replace('.',','):'—'}</div>
     </div>`).join('');
 
   // Por atributo: um bloco por PERGUNTA (todas, na ordem), cada uma com seu resultado.
@@ -20223,21 +20299,19 @@ function _sensResultadosHTML(t){
       const esc=_sensEsc(p);
       if(esc.tipo==='texto') return '';
       if(esc.tipo==='nota'){
-        const cels=t.amostras.map(a=>{ const m=_sensMediaPergunta(t,a.id,p); const val=m?m.media:null; const cor=val==null?'var(--text3)':val>=4?'var(--success)':val>=3?'var(--amber)':'var(--danger)'; return `<td style="text-align:center; font-weight:700; color:${cor}; padding:7px 8px; font-size:12.5px;">${val!=null?val.toFixed(2):'—'}</td>`; }).join('');
-        return `<tr style="border-top:1px solid var(--border);"><td style="padding:7px 8px; color:var(--text); font-size:12.5px; font-weight:600;">${escapeHTML(p.texto)}</td>${cels}</tr>`;
+        const cels=t.amostras.map(a=>{ const m=_sensMediaPergunta(t,a.id,p); const val=m?m.media:null; const cor=val==null?'var(--sn-sub,var(--text2))':val>=4?'var(--success)':val>=3?'var(--amber)':'var(--danger)'; return `<td style="text-align:center; font-weight:700; color:${cor}; padding:7px 8px; font-size:12.5px;">${val!=null?val.toFixed(2).replace('.',','):'—'}</td>`; }).join('');
+        return `<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:7px 8px; color:var(--text); font-size:12.5px; font-weight:600;">${escapeHTML(p.texto)}</td>${cels}</tr>`;
       }
-      const head=`<tr style="border-top:1px solid var(--border);"><td style="padding:8px 8px 2px; color:var(--text); font-size:12.5px; font-weight:600;">${escapeHTML(p.texto)} <span style="font-size:10px; color:var(--text3); font-weight:500;">· %</span></td>${t.amostras.map(()=>'<td></td>').join('')}</tr>`;
-      const ops=esc.opcoes.map(op=>{ const cels=t.amostras.map(a=>{ const {out,n}=_sensDist(t,a.id,p.id); const c=out[op]||0; const pct=n?Math.round(c/n*100):0; return `<td style="text-align:center; padding:3px 8px; font-size:12px; color:${c?'var(--text)':'var(--text3)'}; font-weight:${c?'600':'400'};">${c?pct+'%':'·'}</td>`; }).join(''); return `<tr><td style="padding:3px 8px 3px 20px; color:var(--text2); font-size:11.5px;">${escapeHTML(op)}</td>${cels}</tr>`; }).join('');
+      const head=`<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:8px 8px 2px; color:var(--text); font-size:12.5px; font-weight:600;">${escapeHTML(p.texto)} <span style="font-size:10px; color:var(--sn-sub,var(--text2)); font-weight:500;">· %</span></td>${t.amostras.map(()=>'<td></td>').join('')}</tr>`;
+      const ops=esc.opcoes.map(op=>{ const cels=t.amostras.map(a=>{ const {out,n}=_sensDist(t,a.id,p.id); const c=out[op]||0; const pct=n?Math.round(c/n*100):0; return `<td style="text-align:center; padding:3px 8px; font-size:12px; color:${c?'var(--text)':'var(--sn-sub,var(--text2))'}; font-weight:${c?'600':'400'};">${c?pct+'%':'·'}</td>`; }).join(''); return `<tr><td style="padding:3px 8px 3px 20px; color:var(--text2); font-size:11.5px;">${escapeHTML(op)}</td>${cels}</tr>`; }).join('');
       return head+ops;
     }).filter(Boolean).join('');
     return linhas ? `<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; min-width:${200+t.amostras.length*70}px;">
-        <thead><tr style="border-bottom:2px solid var(--border);"><th style="text-align:left; padding:7px 8px; font-size:10.5px; color:var(--text3); text-transform:uppercase; letter-spacing:.4px;">Atributo</th>${_amHead}</tr></thead>
+        <thead><tr style="border-bottom:2px solid var(--sn-fio,rgba(122,132,150,.38));"><th style="text-align:left; padding:7px 8px; font-size:10.5px; color:var(--sn-sub,var(--text2)); text-transform:uppercase; letter-spacing:.4px;">Atributo</th>${_amHead}</tr></thead>
         <tbody>${linhas}</tbody>
-      </table></div>` : `<div style="text-align:center; color:var(--text3); padding:30px;">Nenhuma pergunta para mostrar.</div>`;
+      </table></div>` : `<div style="text-align:center; color:var(--sn-sub,var(--text2)); padding:30px;">Nenhuma pergunta para mostrar.</div>`;
   };
 
-  // Participantes — lista única de avaliadores (abre em modal pelo botão do topo).
-  const _parts=[]; { const _v=new Set(); (t.respostas||[]).forEach(r=>{ if(_v.has(r.avaliador)) return; _v.add(r.avaliador); _parts.push(r); }); }
   // Padrões & insights (conclusões automáticas)
   const _ins=_sensInsights(t);
 
@@ -20248,22 +20322,13 @@ function _sensResultadosHTML(t){
   ];
   if(_ins.length) TABS.push({k:'insights', lbl:'Insights',         ic:'bulb'});
   if(!TABS.some(x=>x.k===sensResTab)) sensResTab='ranking';
-  const subnav=`<div style="display:flex; gap:5px; flex-wrap:wrap; background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:4px; margin:16px 0;">${TABS.map(tb=>{ const on=sensResTab===tb.k; return `<button onclick="setSensResTab('${tb.k}')" style="flex:1 1 auto; background:${on?'var(--card)':'transparent'}; border:1px solid ${on?'var(--border)':'transparent'}; color:${on?'var(--text)':'var(--text3)'}; border-radius:9px; padding:8px 12px; font-size:12.5px; font-weight:${on?'700':'600'}; cursor:pointer; font-family:inherit; box-shadow:${on?'0 1px 2px rgba(0,0,0,.05)':'none'}; transition:all .12s; white-space:nowrap;"><i class="ti ti-${tb.ic}"></i> ${tb.lbl}</button>`; }).join('')}</div>`;
+  const subnav=`<div style="display:flex; gap:6px; flex-wrap:wrap; margin:0 0 16px;">${TABS.map(tb=>`<button type="button" class="sn-fl${sensResTab===tb.k?' on':''}" aria-pressed="${sensResTab===tb.k}" onclick="setSensResTab('${tb.k}')">${tb.lbl}</button>`).join('')}</div>`;
   let body='';
   if(sensResTab==='atributos'){ body=_sensAtribTabela(); }
-  else if(sensResTab==='insights'){ body=`<div style="display:flex; flex-direction:column; gap:8px;">${_ins.map(x=>`<div style="display:flex; gap:11px; align-items:flex-start; background:var(--card); border:1px solid var(--border); border-left:3px solid ${x.cor}; border-radius:10px; padding:12px 15px;"><i class="ti ti-${x.icon}" style="color:${x.cor}; font-size:17px; margin-top:1px; flex-shrink:0;"></i><div style="font-size:13px; color:var(--text2); line-height:1.45;">${x.txt}</div></div>`).join('')}</div>`; }
-  else { body=`<div style="display:flex; gap:10px; flex-wrap:wrap;">${rankCards}</div>`; }
+  else if(sensResTab==='insights'){ body=`<div style="display:flex; flex-direction:column; gap:8px;">${_ins.map(x=>`<div style="display:flex; gap:11px; align-items:flex-start; background:var(--card); border:1px solid var(--sn-fio,rgba(122,132,150,.38)); border-left:3px solid ${x.cor}; border-radius:10px; padding:12px 15px;"><i class="ti ti-${x.icon}" style="color:${x.cor}; font-size:17px; margin-top:1px; flex-shrink:0;"></i><div style="font-size:13px; color:var(--text2); line-height:1.45;">${x.txt}</div></div>`).join('')}</div>`; }
+  else { body=`<div style="font-size:12px; font-weight:600; color:var(--sn-sub,var(--text2)); margin-bottom:9px;">Aceitação geral, de 1 a 5</div><div style="display:flex; gap:10px; flex-wrap:wrap;">${rankCards}</div>`; }
 
-  return `
-    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-      <div style="font-size:12.5px; color:var(--text2);"><i class="ti ti-users"></i> ${nResp} ${nResp===1?'avaliação':'avaliações'}</div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button onclick="_sensAbrirParticipantes('${t.id}')" style="background:var(--card); color:var(--text2); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit;"><i class="ti ti-users"></i> Participantes (${_parts.length})</button>
-        ${t.criadoPor===CURRENT_USER_ID ? `<button onclick="sensToggleRevelar('${t.id}')" style="background:${rev?'var(--amber)':'var(--blue-mid)'}; color:#fff; border:none; border-radius:8px; padding:8px 16px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit;"><i class="ti ti-${rev?'eye-off':'eye'}"></i> ${rev?'Ocultar identidade':'Revelar identidade'}</button>` : ''}
-      </div>
-    </div>
-    ${subnav}
-    ${body}`;
+  return `${subnav}${body}`;
 }
 function setSensResTab(k){ sensResTab=k; renderTesteSensorial(); }
 function _sensAbrirParticipantes(testeId){
@@ -20321,7 +20386,23 @@ function sensEdDelAmostra(i){ if(sensEditorBuf.amostras.length<=2){ toast('Míni
 function sensEdSet(campo,val){ sensEditorBuf[campo]=val; }
 function sensEdSetAmostra(i,campo,val){ sensEditorBuf.amostras[i][campo]=val; }
 function sensEdTogglePergunta(id){ const p=sensEditorBuf.perguntas.find(x=>x.id===id); if(p) p._off=!p._off; renderSensorialEditor(); }
-function sensEdAddAvaliar(){ sensEditorBuf.oQueAvaliar=sensEditorBuf.oQueAvaliar||[]; sensEditorBuf.oQueAvaliar.push(''); renderSensorialEditor(); }
+function sensEdAddAvaliar(){
+  const arr=sensEditorBuf.oQueAvaliar=sensEditorBuf.oQueAvaliar||[];
+  arr.push(''); renderSensorialEditor();
+  const el=document.querySelector('[data-aval="'+(arr.length-1)+'"]'); if(el) el.focus();   // já pronto para digitar
+}
+// Enter num item cria o seguinte e põe o cursor nele: dá para digitar a lista inteira sem pegar
+// no mouse (pedido do Diego, 03/12/2026). ⚠️ Enter num item VAZIO não cria outro, e havendo um
+// vazio logo abaixo ele é reaproveitado — senão um Enter a mais empilharia linhas em branco.
+function sensEdAvaliarTecla(ev, i){
+  if(ev.key!=='Enter' || ev.isComposing) return;
+  ev.preventDefault();
+  const arr=sensEditorBuf.oQueAvaliar=sensEditorBuf.oQueAvaliar||[];
+  if(!String(arr[i]||'').trim()) return;
+  if(!(i+1<arr.length && !String(arr[i+1]||'').trim())) arr.splice(i+1,0,'');
+  renderSensorialEditor();
+  const el=document.querySelector('[data-aval="'+(i+1)+'"]'); if(el) el.focus();
+}
 function sensEdSetAvaliar(i,val){ if(!sensEditorBuf.oQueAvaliar) return; sensEditorBuf.oQueAvaliar[i]=val; }
 function sensEdDelAvaliar(i){ if(!sensEditorBuf.oQueAvaliar) return; sensEditorBuf.oQueAvaliar.splice(i,1); renderSensorialEditor(); }
 // ── Biblioteca de Respostas: gerenciador (criar / editar / apagar). ──
@@ -20516,7 +20597,7 @@ function renderSensorialEditor(){
               <div style="display:flex; flex-direction:column; gap:6px;">
                 ${(b.oQueAvaliar||[]).map((o,i)=>`<div style="display:flex; gap:6px; align-items:center;">
                     <i class="ti ti-point" style="color:var(--text3); font-size:14px; flex-shrink:0;"></i>
-                    <input value="${escapeAttr(o)}" oninput="sensEdSetAvaliar(${i},this.value)" placeholder="Ex.: Textura · Crocância · Sabor residual…" style="flex:1; box-sizing:border-box; background:var(--bg3); border:1px solid var(--border); border-radius:7px; padding:7px 10px; font-size:13px; color:var(--text); font-family:inherit;">
+                    <input data-aval="${i}" value="${escapeAttr(o)}" oninput="sensEdSetAvaliar(${i},this.value)" onkeydown="sensEdAvaliarTecla(event,${i})" placeholder="Ex.: Textura · Crocância · Sabor residual…" style="flex:1; box-sizing:border-box; background:var(--bg3); border:1px solid var(--border); border-radius:7px; padding:7px 10px; font-size:13px; color:var(--text); font-family:inherit;">
                     <button onclick="sensEdDelAvaliar(${i})" title="Remover" style="background:none; border:1px solid var(--border); color:var(--text3); border-radius:7px; width:30px; height:30px; cursor:pointer; flex-shrink:0;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text3)'"><i class="ti ti-x"></i></button>
                   </div>`).join('')}
               </div>
@@ -20572,7 +20653,9 @@ function sensApresentarSessao(meetingId){
   _sensPresStart(testes, testes.length>1);
 }
 function _sensPresStart(testes, comMenu){
-  _sensPres={ testes, pi:0, si:0, mode: comMenu?'menu':'slides', feitos:new Set() };
+  // `passo` = quantos itens da página atual já apareceram (páginas que revelam um por vez).
+  // `animar` = o último movimento foi para a frente (só aí o item que entra faz a entrada suave).
+  _sensPres={ testes, pi:0, si:0, mode: comMenu?'menu':'slides', feitos:new Set(), passo:0, animar:false };
   if(!document.getElementById('sens-pres')){ const ov=document.createElement('div'); ov.id='sens-pres'; document.body.appendChild(ov); }
   document.addEventListener('keydown', _sensPresKey);
   _sensPresRender();
@@ -20588,16 +20671,34 @@ function _sensPresKey(e){
   else if((e.key==='m'||e.key==='M') && _sensPres.testes.length>1){ e.preventDefault(); _sensPresMenu(); }
 }
 function _sensPresSlides(t){ return ['capa','observar','codigos','revelacao','resultado']; }
-function _sensPresAbrirProduto(i){ _sensPres.pi=i; _sensPres.si=0; _sensPres.mode='slides'; _sensPresRender(); }
+function _sensPresAbrirProduto(i){ _sensPres.pi=i; _sensPres.si=0; _sensPres.passo=0; _sensPres.animar=false; _sensPres.mode='slides'; _sensPresRender(); }
+// Quantas "passadas" a página tem. Só a de contexto ("o que avaliar") tem mais de uma: um item
+// por passada. ⚠️ As três condições são as MESMAS que decidem quais blocos a página desenha.
+function _sensPresPassos(t, key){
+  if(key!=='observar') return 1;
+  const temAvaliar=(Array.isArray(t.oQueAvaliar)?t.oQueAvaliar:[]).some(s=>String(s).trim());
+  return Math.max(1, (t.ideiaTeste?1:0)+(t.oQueMudou?1:0)+(temAvaliar?1:0));
+}
 function _sensPresNav(dir){
   const P=_sensPres; if(!P) return; const t=P.testes[P.pi]; const slides=_sensPresSlides(t);
+  // ⭐ (03/12/2026) Antes de trocar de página, anda DENTRO dela: "Próximo" mostra o item seguinte
+  //    e "Anterior" esconde o último. Pedido do Diego: "cada passada aparece um".
+  const passos=_sensPresPassos(t, slides[P.si]);
+  P.passo=P.passo||0; P.animar=dir>0;
+  if(dir>0 && P.passo<passos-1){ P.passo++; _sensPresRender(); return; }
+  if(dir<0 && P.passo>0){ P.passo--; _sensPresRender(); return; }
   let si=P.si+dir;
   if(si>=slides.length){
-    if(P.testes.length>1){ P.feitos.add(P.pi); P.mode='menu'; _sensPresRender(); return; }
+    if(P.testes.length>1){ P.feitos.add(P.pi); P.mode='menu'; P.passo=0; _sensPresRender(); return; }
     P.si=slides.length-1;
   } else if(si<0){
-    if(P.pi>0){ P.pi--; P.si=_sensPresSlides(P.testes[P.pi]).length-1; } else P.si=0;
-  } else { P.si=si; }
+    if(P.pi>0){ P.pi--; const sl=_sensPresSlides(P.testes[P.pi]); P.si=sl.length-1; P.passo=_sensPresPassos(P.testes[P.pi], sl[P.si])-1; } else P.si=0;
+  } else {
+    P.si=si;
+    // avançando, a página começa só com o primeiro item; voltando, ela chega inteira (como em
+    // qualquer apresentação: voltar mostra a página como você a deixou)
+    P.passo = dir<0 ? _sensPresPassos(t, slides[si])-1 : 0;
+  }
   _sensPresRender();
 }
 function _sensPresMenuHTML(){
@@ -20627,15 +20728,23 @@ function _sensPresSlideHTML(t, key){
   }
   if(key==='observar'){
     // Lista espaçada (sem cards): ideia do teste · o que mudou · o que vamos avaliar (tópicos do próprio teste).
+    // ⭐ (03/12/2026) Os itens aparecem UM POR PASSADA, não os três de uma vez. Quem conduz fala
+    //    de um assunto por vez e a sala lê junto, sem correr para o fim da página.
+    // ⚠️ O que ainda não apareceu fica com `visibility:hidden`, NÃO fora do HTML: cada item já
+    //    nasce no lugar final e nada pula na tela quando o seguinte entra.
     const avaliar=(Array.isArray(t.oQueAvaliar)?t.oQueAvaliar:[]).map(s=>String(s).trim()).filter(Boolean);
-    const sec=(lbl,cor,conteudo)=>`<div>
+    const _P=_sensPres, _passo=(_P&&_P.passo)||0; let _k=0;
+    const sec=(lbl,cor,conteudo)=>{ const k=_k++, oculto=k>_passo, novo=(k===_passo && !!_P && _P.animar);
+      return `<div${novo?' class="sens-pres-surge"':''}${oculto?' aria-hidden="true" style="visibility:hidden;"':''}>
         <div style="font-size:13px; font-weight:800; color:${cor}; text-transform:uppercase; letter-spacing:1px; margin-bottom:11px;">${lbl}</div>
         <div style="font-size:clamp(16px,2.2vw,22px); color:var(--text); line-height:1.55;">${conteudo}</div>
-      </div>`;
+      </div>`; };
     const blocos=[
       t.ideiaTeste?sec('Ideia do teste','var(--blue-mid)',escapeHTML(t.ideiaTeste)):'',
       t.oQueMudou?sec('O que mudou','var(--amber)',escapeHTML(t.oQueMudou)):'',
-      avaliar.length?sec('O que vamos avaliar','var(--success)',`<ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:13px;">${avaliar.map(x=>`<li style="display:flex; align-items:flex-start; gap:13px;"><i class="ti ti-point-filled" style="color:var(--success); font-size:19px; margin-top:3px; flex-shrink:0;"></i> <span>${escapeHTML(x)}</span></li>`).join('')}</ul>`):'',
+      // ⚠️ O marcador é um ponto feito em CSS, não o ícone `ti-point-filled`: essa fonte de ícones
+      //    não tem o desenho dele e na tela saía um quadradinho vazio (visto no print do Diego).
+      avaliar.length?sec('O que vamos avaliar','var(--success)',`<ul style="margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:13px;">${avaliar.map(x=>`<li style="display:flex; align-items:flex-start; gap:13px;"><span aria-hidden="true" style="flex:none; width:9px; height:9px; margin-top:calc(.775em - 4.5px); border-radius:50%; background:var(--success);"></span> <span>${escapeHTML(x)}</span></li>`).join('')}</ul>`):'',
     ].filter(Boolean).join('');
     return `<div style="max-width:760px; margin:auto; width:100%; padding:52px 32px; display:flex; flex-direction:column; gap:40px;">${blocos||'<div style="text-align:center; color:var(--text3); font-size:16px;">Prove cada amostra com atenção e registre sua avaliação.</div>'}</div>`;
   }
@@ -20665,8 +20774,9 @@ function _sensPresSlideHTML(t, key){
   const nResp=(t.respostas||[]).length;
   const notas=(t.amostras||[]).map(a=>({a, m:(_sensMediaGeral(t,a.id)||{}).media||0}));
   const best=notas.reduce((mx,x)=>x.m>mx?x.m:mx, 0);
-  const ins=_sensInsights(t).slice(0,3);
-  const insHTML = ins.length ? `<div style="max-width:760px; margin:24px auto 0; display:flex; flex-direction:column; gap:8px; text-align:left;">${ins.map(x=>`<div style="display:flex; gap:10px; align-items:flex-start; background:var(--card); border:1px solid var(--border); border-left:3px solid ${x.cor}; border-radius:10px; padding:10px 14px;"><i class="ti ti-${x.icon}" style="color:${x.cor}; font-size:16px; margin-top:1px; flex-shrink:0;"></i><div style="font-size:clamp(13px,1.6vw,15px); color:var(--text2); line-height:1.4;">${x.txt}</div></div>`).join('')}</div>` : '';
+  // ⚠️ (03/12/2026) Aqui NÃO entram os destaques automáticos ("123 foi a preferida…", "superou a
+  //    fórmula atual…", "líder por atributo…"). O Diego mandou tirar: na reunião quem lê o
+  //    resultado é a sala, e a conclusão é dela. Eles continuam na aba Resultados › Insights.
   const rows=notas.map(({a,m})=>{ const top=m>0&&m===best; return `<div style="background:${top?'var(--success-bg)':'var(--card)'}; border:${top?'2px':'1px'} solid ${top?'var(--success)':'var(--border)'}; border-radius:14px; padding:${top?'13px 19px':'14px 20px'}; display:flex; align-items:center; gap:16px;">
         <div style="background:var(--blue-mid); color:#fff; border-radius:12px; min-width:64px; padding:12px 10px; text-align:center; font-size:clamp(20px,3vw,30px); font-weight:800;">${escapeHTML(a.codigo)}</div>
         <i class="ti ti-arrow-right" style="color:var(--text3); font-size:20px;"></i>
@@ -20676,25 +20786,27 @@ function _sensPresSlideHTML(t, key){
   return `<div style="max-width:820px; margin:auto; width:100%; padding:40px 28px;">
       <div style="text-align:center; margin-bottom:24px;"><div style="font-size:13px; font-weight:800; color:var(--success); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;"><i class="ti ti-chart-bar"></i> Resultado ao vivo</div><h1 style="font-size:clamp(24px,4vw,38px); font-weight:800; color:var(--text); margin-bottom:6px;">Notas da equipe</h1><div style="font-size:13px; color:var(--text3);"><i class="ti ti-users"></i> ${nResp} ${nResp===1?'avaliação':'avaliações'} · atualiza ao vivo</div></div>
       <div style="display:flex; flex-direction:column; gap:12px;">${rows}</div>
-      ${insHTML}
     </div>`;
 }
+// a entrada suave do item que acabou de aparecer (só no avanço, e só para quem aceita movimento)
+const _SENS_PRES_CSS='<style>@keyframes sensPresSurge{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.sens-pres-surge{animation:sensPresSurge .35s ease-out}@media (prefers-reduced-motion:reduce){.sens-pres-surge{animation:none}}</style>';
 function _sensPresRender(){
   const P=_sensPres; if(!P) return; const ov=document.getElementById('sens-pres'); if(!ov) return;
   const btnClose=`<button onclick="_sensPresClose()" title="Sair (Esc)" style="position:absolute; top:18px; right:20px; z-index:5; background:var(--bg2); border:1px solid var(--border); color:var(--text2); border-radius:50%; width:42px; height:42px; cursor:pointer; font-size:18px; font-family:inherit;"><i class="ti ti-x"></i></button>`;
   const wrap=(inner, footer='')=>`<div style="position:fixed; inset:0; z-index:99999; background:var(--bg); color:var(--text); display:flex; flex-direction:column; font-family:inherit;"><div style="flex:1; overflow:auto; display:flex; flex-direction:column; justify-content:center; position:relative;">${inner}</div>${footer}</div>`;
   if(P.mode==='menu'){ ov.innerHTML=wrap(btnClose+_sensPresMenuHTML()); return; }
   const t=P.testes[P.pi]; const slides=_sensPresSlides(t); const key=slides[P.si];
+  const passos=_sensPresPassos(t, key);
   const labels={capa:'Capa', observar:'O que avaliar', codigos:'Amostras', revelacao:'Revelação', resultado:'Resultado'};
   const dots=slides.map((s,i)=>`<span style="width:9px; height:9px; border-radius:50%; background:${i===P.si?'var(--blue-mid)':'var(--border)'}; display:inline-block;"></span>`).join('');
   const navBtn=(dir,label)=>`<button onclick="_sensPresNav(${dir})" style="background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 20px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:8px;">${dir<0?`<i class="ti ti-chevron-left"></i> ${label}`:`${label} <i class="ti ti-chevron-right"></i>`}</button>`;
   const topLeft = P.testes.length>1 ? `<button onclick="_sensPresMenu()" title="Voltar aos produtos (M)" style="position:absolute; top:18px; left:20px; z-index:5; background:var(--bg2); border:1px solid var(--border); color:var(--text2); border-radius:10px; padding:9px 14px; cursor:pointer; font-size:13px; font-weight:600; font-family:inherit; display:inline-flex; align-items:center; gap:7px;"><i class="ti ti-layout-grid"></i> Produtos</button>` : '';
   const footer=`<div style="flex-shrink:0; border-top:1px solid var(--border); background:var(--bg2); padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
       ${navBtn(-1,'Anterior')}
-      <div style="display:flex; flex-direction:column; align-items:center; gap:7px;"><div style="display:flex; gap:8px; align-items:center;">${dots}</div><div style="font-size:11.5px; color:var(--text3);">${P.testes.length>1?`Produto ${P.pi+1}/${P.testes.length} · `:''}${labels[key]||''}</div></div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:7px;"><div style="display:flex; gap:8px; align-items:center;">${dots}</div><div style="font-size:11.5px; color:var(--text3);">${P.testes.length>1?`Produto ${P.pi+1}/${P.testes.length} · `:''}${labels[key]||''}${passos>1?` · ${(P.passo||0)+1} de ${passos}`:''}</div></div>
       ${navBtn(1,'Próximo')}
     </div>`;
-  ov.innerHTML=wrap(btnClose+topLeft+_sensPresSlideHTML(t,key), footer);
+  ov.innerHTML=wrap(btnClose+topLeft+_SENS_PRES_CSS+_sensPresSlideHTML(t,key), footer);
 }
 
 // ─── Lista de produtos (mockup lista-1-a: tabela agrupada por LINHA, cabeçalhos recolhíveis) ───
