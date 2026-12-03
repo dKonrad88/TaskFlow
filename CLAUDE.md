@@ -422,6 +422,68 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-12-03 (a) — PC da Empresa — **Qualidade › Análise sensorial**: tela inicial + avaliação na conta logada
+Caminho: o Diego mandou um print da lista ("revisite essa tela, veja o que podemos melhorar e
+deixar mais dinâmico e fácil de entender") → propus melhorias → mockup → ele redirecionou:
+**"Não quero ter nome de pessoas para escolher, quero criar a tela de fato como vai ser depois,
+cada um já logado na sua conta (…) uma tela inicial onde podemos ter os itens a serem avaliados,
+o histórico também"** → mockup novo → "Sim, constrói". O mockup está nos artifacts dele como
+"Análise Sensorial Lista".
+- ⭐ **Tela inicial nova**: `hub-assets/hub-sensorial1.js` + `.css` (namespace `SENS`, prefixo
+  `.sn-`). O `renderSensorialLista()` do `index.html` só delega (`SENS.inicio(main)`); a lista
+  antiga ficou embaixo como reserva, para o caso de o arquivo não carregar.
+  - **Para você avaliar**: um cartão por teste ABERTO que a conta logada ainda não respondeu
+    (produto, amostras, perguntas, data "05 dez · em 2 dias"), com o botão "Avaliar".
+  - **Histórico**: todo o resto, em linhas — "Você avaliou" / "Você não participou", a situação,
+    o resultado e um botão (Abrir / Ver resultado / Continuar). Filtros e busca sem acento.
+  - No encerrado: quem venceu, a nota e "Sua preferida: 123" (a amostra que ESTA conta pontuou
+    mais alto; empate não escolhe por ela). Nome real só com a identidade revelada.
+  - Cabeçalho: a frase fixa virou contagem viva ("2 testes esperando sua avaliação"), numa
+    pílula de fundo próprio porque o subtítulo do `hubHead` cai sobre o véu.
+- ⭐ **Cada pessoa avalia na PRÓPRIA conta.** Saiu o "Quem vai avaliar?" (o seletor de nomes) e
+  o "Trocar". O avaliador é sempre o `CURRENT_USER_ID`. Uma avaliação por conta por teste: quem
+  já respondeu vê "Você já avaliou este teste" no lugar do formulário.
+  - 🚨 **No protótipo só existe UMA conta** (`CURRENT_USER_ID` cravado no Diego). Logo cada teste
+    aceita uma avaliação só, a dele, e o modo quiosque (aparelho de mão em mão) DEIXOU DE
+    EXISTIR. Foi avisado e aceito — "a tela como vai ser depois". Não "conserte" trazendo o
+    seletor de volta. O teste de exemplo do seed já tem a resposta dele: nasce no Histórico.
+- 🚨 **Regras de TESTE CEGO que passaram a valer** (eu propus, ele aprovou no mockup):
+  - `abrirSensorial(id, tab)`: sem `tab`, abre em "Responder" se o teste está aberto e a conta
+    ainda não avaliou; senão em "Resultados". Antes abria SEMPRE em Resultados — quem ia provar
+    via o ranking antes de avaliar.
+  - Teste EM ANDAMENTO não mostra resultado, nem parcial: na lista sai "O resultado sai quando
+    o teste encerrar", e a aba Resultados fica trancada para quem não criou o teste. Quem CRIOU
+    continua vendo (já conhece as amostras e precisa acompanhar para encerrar).
+- **A lixeira saiu da lista** (um clique excluía) e virou "Excluir teste" no rodapé do
+  Configurar, só para quem criou. ⚠️ Por isso o `excluirTesteSensorial` passou a voltar para a
+  lista também quando chamado de dentro do editor.
+- ⚠️ **"Rascunho" não se cria em lugar nenhum**: o status existe no dado e a tela o trata (linha
+  "Criado por você", o que falta, botão Continuar, filtro que só aparece havendo rascunho), mas
+  todo teste novo nasce `aberto`. No mockup havia um rascunho de exemplo; na prática o Diego não
+  vai ver nenhum até existir um "salvar como rascunho" no editor. Ficou em aberto.
+- 🎨 Medido contra a folha em 9 temas: texto secundário ≥ 6,5 · "Você avaliou" ≥ 4,8 · chips de
+  situação ≥ 6,5 · bordas de botão e de campo ≥ 3,2. Mesmo limite conhecido do Organograma: botão
+  primário e pílula (`--blue-mid` com letra `--bg`) dão 3,0 em klain e barbie.
+- 🐞 **Quase converti o `index.html` inteiro para CRLF.** Rodei
+  `echo "CR: $(grep -c $'\r' arq)"` para ver a quebra de linha e ele respondeu 48053 (todas as
+  linhas). Era leitura FALSA: dentro de aspas duplas o `$'\r'` não vira CR nesta casca. O arquivo
+  é LF. 📌 **Para contar CR aqui: `tr -cd '\r' < arq | wc -c`.** Só percebi porque o arquivo
+  cresceu 49 KB numa mudança de 25 linhas — vale conferir o tamanho depois de "normalizar" algo.
+- ✅ Conferido no navegador com nove testes fictícios em memória (aberto sem a minha avaliação,
+  aberto avaliado, de outra criadora, rascunho meu e de outra pessoa, encerrado revelado, não
+  revelado e sem avaliações): cartões e linhas · Avaliar abre direto, sem seletor · enviar grava
+  uma vez e reenviar não duplica · volta e o teste passa para o Histórico · resultado trancado
+  no teste aberto de outra criadora · avisos de "já avaliou" e "encerrado" · Continuar → editor
+  → Excluir · filtros · busca "reducao" acha "redução" · 1500 e 700px · nenhum erro de script.
+  Dados de teste e a lixeira do app limpos no fim.
+- ⚠️ **EM ABERTO:**
+  - Não vi com os testes REAIS do Diego (só existem no navegador dele).
+  - A aba Resultados escreve a nota com ponto ("4.67/5"); a tela inicial, com vírgula.
+  - Não há "salvar como rascunho" (ver acima) nem cadastro de quem deveria avaliar — então a
+    tela não sabe dizer "4 de 8 avaliaram". Ele viu a opção no primeiro mockup e não pediu.
+  - As telas de dentro do teste (responder, resultados, editor) continuam com estilo em linha
+    direto sobre o véu, como eram. Só a tela inicial ganhou a folha medida.
+
 ### 2026-12-01 (e) — PC da Empresa — **Organograma**: SAIU o "editar em lista"
 "Pode tirar o editar em lista" — Diego, sobre um print do ⚙, depois de usar o editar na árvore.
 Era o combinado da entrada (c): a lista ficava até a árvore provar que substituía.

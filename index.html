@@ -19697,9 +19697,11 @@ function _projAddProcesso(projId, faseId, processoId){
 // ────────────────────────────────────────────────────────────────────
 // Teste cego de comparação de amostras. A pessoa prova e responde TODAS
 // as amostras numa tela só (matriz: atributos nas linhas, códigos nas
-// colunas). No protótipo o fluxo é "quiosque" (1 aparelho passa de mão
-// em mão); no sispro do Guilherme cada avaliador = 1 registro vindo do
-// celular dele — mesma estrutura de dados.
+// colunas). ⭐ Cada pessoa avalia na PRÓPRIA conta (03/12/2026): o avaliador é
+// sempre o usuário logado, uma avaliação por conta por teste. O "quiosque"
+// (um aparelho de mão em mão, escolhendo o nome) saiu a pedido do Diego. No
+// sispro do Guilherme cada avaliador = 1 registro vindo do celular dele —
+// mesma estrutura de dados.
 //
 // SCHEMA (vira tabela no banco):
 //   TesteSensorial {
@@ -19784,7 +19786,7 @@ let sensorialTestes   = null;       // lazy load
 let sensorialSubview  = 'lista';    // 'lista' | 'teste' | 'editor'
 let sensorialTesteId  = null;
 let sensorialTab      = 'responder';// 'responder' | 'resultados'
-let sensorialAvaliadorId = '';      // quem responde agora (quiosque)
+let sensorialAvaliadorId = '';      // quem responde: SEMPRE a conta logada (CURRENT_USER_ID)
 let sensorialDraft    = {};         // { [amostraId]:{ [perguntaId]: valor } }
 let sensRespModo      = 'comparacao'; // 'comparacao' (matriz) | 'foco' (1 amostra por vez)
 let sensFocoAmostraId = null;        // amostra aberta no Modo Foco (null = tela de códigos)
@@ -19858,7 +19860,16 @@ function renderSensorial(){
   renderSensorialLista();
 }
 function sensVoltarLista(){ sensorialSubview='lista'; sensorialTesteId=null; renderSensorial(); }
-function abrirSensorial(id){ sensorialTesteId=id; sensorialSubview='teste'; sensorialTab='resultados'; sensorialAvaliadorId=''; sensorialDraft={}; renderSensorial(); }
+// `tab` é opcional. Sem ele, o teste abre onde a pessoa tem o que fazer: em "Responder" se está
+// aberto e esta conta ainda não avaliou; senão em "Resultados".
+// ⚠️ Antes abria SEMPRE em Resultados — num teste cego, quem ia provar via o ranking antes.
+function abrirSensorial(id, tab){
+  sensorialTesteId=id; sensorialSubview='teste'; sensorialAvaliadorId=CURRENT_USER_ID; sensorialDraft={};
+  const _t=_sensTeste(id);
+  const _falta = !!_t && _t.status!=='encerrado' && _t.status!=='rascunho' && !(_t.respostas||[]).some(r=>r.avaliador===CURRENT_USER_ID);
+  sensorialTab = tab || (_falta ? 'responder' : 'resultados');
+  renderSensorial();
+}
 function excluirTesteSensorial(id){
   _sensLoad();
   const it=(sensorialTestes||[]).find(x=>x.id===id); if(!it) return;
@@ -19866,7 +19877,9 @@ function excluirTesteSensorial(id){
   moveToTrash('sensorial', it);
   sensorialTestes=sensorialTestes.filter(x=>x.id!==id);
   saveSensorial_db();
-  if(sensorialTesteId===id){ sensorialSubview='lista'; sensorialTesteId=null; }
+  // ⚠️ `|| editor`: o excluir agora mora no "Configurar". Aberto pelo "Continuar" da tela inicial,
+  //    o editor não tem `sensorialTesteId` — sem isto ele se redesenharia com o teste já apagado.
+  if(sensorialTesteId===id || sensorialSubview==='editor'){ sensorialSubview='lista'; sensorialTesteId=null; }
   renderSensorial();
   _mostrarFABDesfazer('Teste sensorial excluído', 0);
 }
@@ -19874,6 +19887,10 @@ function excluirTesteSensorial(id){
 // ─── Tela 1: lista de testes ───
 function renderSensorialLista(){
   const main=document.getElementById('task-container');
+  // ⭐ (03/12/2026) A tela inicial vive em hub-assets/hub-sensorial1.js (namespace SENS): "Para
+  //    você avaliar" + "Histórico", já na conta logada. O que segue abaixo é só a RESERVA, para o
+  //    caso de aquele arquivo não carregar.
+  if(window.SENS && typeof SENS.inicio==='function'){ SENS.inicio(main); return; }
   const testes = (sensorialTestes||[]).slice().sort((a,b)=>(b.data||'').localeCompare(a.data||''));
   const _badge = (s)=>{ const m={aberto:['Aberto','var(--success)'],rascunho:['Rascunho','var(--text3)'],encerrado:['Encerrado','var(--blue-mid)']}; const x=m[s]||m.rascunho; return `<span style="font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; color:${x[1]}; background:color-mix(in srgb, ${x[1]} 14%, transparent);">${x[0]}</span>`; };
   const card = (t)=>`
@@ -19938,33 +19955,40 @@ function renderTesteSensorial(){
       <div id="sens-tab-body"></div>
     </div>`;
   const body=document.getElementById('sens-tab-body');
-  body.innerHTML = sensorialTab==='responder' ? _sensResponderHTML(t) : _sensResultadosHTML(t);
+  // ⚠️ Teste CEGO: enquanto está aberto, o resultado só aparece para quem CRIOU o teste (que já
+  //    conhece as amostras e precisa acompanhar para encerrar). Os demais só veem depois de
+  //    encerrado — senão quem ainda não provou enxerga o ranking antes de avaliar.
+  const _podeVerRes = t.status==='encerrado' || !t.criadoPor || t.criadoPor===CURRENT_USER_ID;
+  body.innerHTML = sensorialTab==='responder' ? _sensResponderHTML(t)
+    : (_podeVerRes ? _sensResultadosHTML(t)
+      : `<div style="text-align:center; padding:50px 0; color:var(--text2);"><i class="ti ti-lock" style="font-size:36px; display:block; margin-bottom:10px; opacity:.5;"></i>O resultado aparece quando o teste for encerrado.</div>`);
 }
 
 // ─── Aba Responder ───
 function _sensResponderHTML(t){
-  // 1) escolher avaliador
-  if(!sensorialAvaliadorId){
-    const opts = people.filter(p=>p.macroSetor!=='Pessoal' && p.name!=='Minhas Tarefas')
-      .map(p=>`<option value="${p.id}">${escapeHTML(p.name)}${p.setor?' — '+escapeHTML(p.setor):''}</option>`).join('');
-    return `
+  // ⭐ (03/12/2026) Cada pessoa avalia na PRÓPRIA conta: não existe mais "Quem vai avaliar?".
+  //    Pedido do Diego — "não quero ter nome de pessoas para escolher, quero a tela como vai ser
+  //    depois, cada um já logado na sua conta". O avaliador é sempre o CURRENT_USER_ID (no
+  //    sispro, a sessão do usuário).
+  // ⚠️ Consequência NO PROTÓTIPO: como só existe uma conta, cada teste aceita UMA avaliação — a
+  //    de quem está logado. Não é defeito; é a tela "como vai ser depois".
+  sensorialAvaliadorId = CURRENT_USER_ID;
+  const _aviso=(icone,cor,titulo,texto)=>`
       <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:28px; text-align:center; max-width:460px; margin:10px auto;">
-        <i class="ti ti-user-check" style="font-size:34px; color:var(--blue-mid);"></i>
-        <div style="font-size:15px; font-weight:700; color:var(--text); margin:10px 0 4px;">Quem vai avaliar?</div>
-        <div style="font-size:12px; color:var(--text3); margin-bottom:16px;">Teste cego — você verá só os códigos das amostras.</div>
-        <select id="sens-aval-sel" style="width:100%; box-sizing:border-box; background:var(--bg3); border:1px solid var(--border); border-radius:9px; padding:11px 12px; font-size:14px; color:var(--text); font-family:inherit; cursor:pointer; margin-bottom:14px;">
-          <option value="">Selecione seu nome…</option>${opts}
-        </select>
-        <button onclick="sensIniciarResposta()" style="width:100%; background:var(--blue-mid); color:#fff; border:none; border-radius:9px; padding:12px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit;">Começar avaliação</button>
-        ${(()=>{ const rs=t.respostas||[]; if(!rs.length) return ''; const nomes=[...new Set(rs.map(r=>_sensPersonName(r.avaliador)))]; return `<div style="font-size:11px; color:var(--text3); margin-top:14px; line-height:1.5; text-align:left;"><i class="ti ti-circle-check" style="color:var(--success)"></i> Já avaliaram (${nomes.length}): ${nomes.map(escapeHTML).join(', ')}</div>`; })()}
+        <i class="ti ti-${icone}" style="font-size:34px; color:${cor};"></i>
+        <div style="font-size:15px; font-weight:700; color:var(--text); margin:10px 0 4px;">${titulo}</div>
+        <div style="font-size:12.5px; color:var(--text2); margin-bottom:16px;">${texto}</div>
+        <button onclick="sensVoltarLista()" style="background:none; border:1px solid var(--border); color:var(--text2); border-radius:9px; padding:10px 18px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;">Voltar para a Análise sensorial</button>
       </div>`;
-  }
+  // uma avaliação por conta: quem já respondeu vê a confirmação, não o formulário de novo
+  if((t.respostas||[]).some(r=>r.avaliador===CURRENT_USER_ID))
+    return _aviso('circle-check','var(--success)','Você já avaliou este teste',
+      t.status==='encerrado' ? 'O teste está encerrado. O resultado está na aba Resultados.' : 'O resultado aparece quando o teste for encerrado.');
+  if(t.status==='encerrado')
+    return _aviso('lock','var(--text2)','Teste encerrado','Este teste não recebe mais avaliações.');
   // 2) responder — comparação (matriz) ou foco (amostra por amostra)
   const modoToggle = `<div style="display:inline-flex; background:var(--bg3); border:1px solid var(--border); border-radius:9px; padding:3px;">${[['comparacao','ti-columns-3','Comparação'],['foco','ti-focus-2','Foco']].map(m=>`<button onclick="setSensRespModo('${m[0]}')" style="background:${sensRespModo===m[0]?'var(--blue-mid)':'transparent'}; color:${sensRespModo===m[0]?'#fff':'var(--text2)'}; border:none; border-radius:7px; padding:6px 13px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px;"><i class="ti ${m[1]}"></i> ${m[2]}</button>`).join('')}</div>`;
-  const header = `<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
-      <div style="font-size:13px; color:var(--text2);">Avaliando como <strong style="color:var(--text);">${escapeHTML(_sensPersonName(sensorialAvaliadorId))}</strong></div>
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">${modoToggle}<button onclick="sensTrocarAvaliador()" style="background:none; border:1px solid var(--border); color:var(--text3); border-radius:7px; padding:6px 12px; font-size:12px; cursor:pointer; font-family:inherit;">Trocar</button></div>
-    </div>`;
+  const header = `<div style="display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-bottom:16px; flex-wrap:wrap;">${modoToggle}</div>`;
   return header + (sensRespModo==='foco' ? _sensFocoHTML(t) : _sensMatrizHTML(t));
 }
 // Comparação: matriz (atributos × códigos) numa tela só
@@ -20078,8 +20102,6 @@ function _sensPerguntaBlocoHTML(t, p, nCol){
   }).join('');
   return `${titulo}<div>${linhas}</div>`;
 }
-function sensIniciarResposta(){ const sel=document.getElementById('sens-aval-sel'); const v=sel?sel.value:''; if(!v){ toast('Selecione seu nome'); return; } sensorialAvaliadorId=v; sensorialDraft={}; sensFocoAmostraId=null; renderTesteSensorial(); }
-function sensTrocarAvaliador(){ sensorialAvaliadorId=''; sensorialDraft={}; sensFocoAmostraId=null; renderTesteSensorial(); }
 function setSensRespModo(m){ sensRespModo=m; sensFocoAmostraId=null; renderTesteSensorial(); }
 function sensFocoAbrir(amostraId){ sensFocoAmostraId=amostraId; renderTesteSensorial(); }
 function sensFocoVoltar(){ sensFocoAmostraId=null; renderTesteSensorial(); }
@@ -20128,14 +20150,14 @@ function sensEnviarRespostas(){
     for(const p of t.perguntas){ const v=sensorialDraft[a.id]&&sensorialDraft[a.id][p.id]; if(v!==undefined) valores[a.id][p.id]=v; }
   }
   t.respostas = t.respostas||[];
-  // Evita voto duplo do MESMO avaliador (fluxo quiosque: aparelho passa de mão em mão). Substitui a
-  // resposta anterior em vez de empilhar — senão o voto dele pesa dobrado na média/ranking.
-  const _resp = { id:_sensId(), avaliador:sensorialAvaliadorId, createdAt:today, valores };
-  const _rIdx = sensorialAvaliadorId ? t.respostas.findIndex(r=>r.avaliador===sensorialAvaliadorId) : -1;
+  // Uma avaliação por CONTA. Se a mesma conta enviar de novo (não deveria: a tela mostra "você
+  // já avaliou"), substitui em vez de empilhar — senão o voto pesa dobrado na média/ranking.
+  const _resp = { id:_sensId(), avaliador:CURRENT_USER_ID, createdAt:today, valores };
+  const _rIdx = t.respostas.findIndex(r=>r.avaliador===CURRENT_USER_ID);
   if(_rIdx>=0){ _resp.id=t.respostas[_rIdx].id; t.respostas[_rIdx]=_resp; } else t.respostas.push(_resp);
   saveSensorial_db();
-  toast(`Avaliação de ${_sensPersonName(sensorialAvaliadorId)} registrada`);
-  sensorialAvaliadorId=''; sensorialDraft={}; sensFocoAmostraId=null;
+  toast('Sua avaliação foi registrada');
+  sensorialDraft={}; sensFocoAmostraId=null;
   renderTesteSensorial();
 }
 
@@ -20428,7 +20450,7 @@ function sensSalvarEditor(){
   if(idx>=0) sensorialTestes[idx]=b; else sensorialTestes.push(b);
   saveSensorial_db();
   toast('Teste salvo');
-  abrirSensorial(b.id);
+  abrirSensorial(b.id, 'resultados');     // quem acabou de configurar volta para o painel do teste
 }
 function renderSensorialEditor(){
   const b=sensEditorBuf; if(!b){ sensVoltarLista(); return; }
@@ -20525,6 +20547,7 @@ function renderSensorialEditor(){
         </div>
 
         <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:10px;">
+          ${(!b._novo && (!b.criadoPor || b.criadoPor===CURRENT_USER_ID)) ? `<button onclick="excluirTesteSensorial('${b.id}')" style="background:none; border:1px solid var(--border); color:var(--danger); border-radius:9px; padding:11px 18px; font-size:13.5px; font-weight:600; cursor:pointer; font-family:inherit; margin-right:auto;"><i class="ti ti-trash"></i> Excluir teste</button>` : ''}
           <button onclick="sensVoltarLista()" style="background:none; border:1px solid var(--border); color:var(--text2); border-radius:9px; padding:11px 20px; font-size:13.5px; font-weight:600; cursor:pointer; font-family:inherit;">Cancelar</button>
           <button onclick="sensSalvarEditor()" style="background:var(--blue-mid); color:#fff; border:none; border-radius:9px; padding:11px 26px; font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit;">Salvar teste</button>
         </div>
@@ -48050,4 +48073,6 @@ function importarDadosJSON(){
 <script src="hub-assets/hub-contagem-pcp1.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-organograma1.css">
 <script src="hub-assets/hub-organograma1.js"></script>
+<link rel="stylesheet" href="hub-assets/hub-sensorial1.css">
+<script src="hub-assets/hub-sensorial1.js"></script>
 </body></html>

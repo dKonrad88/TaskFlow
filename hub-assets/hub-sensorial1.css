@@ -1,0 +1,101 @@
+/* ══ Qualidade › Análise sensorial — tela inicial ════════════════════════════════════════════
+   Prefixo .sn- · par do hub-sensorial1.js (namespace SENS).
+
+   🚨 O fundo da página deste app NÃO é `--bg`: por cima vai o "véu" da Aparência, de cor
+      escolhida por cada pessoa (o padrão é um verde-água). Por isso, aqui:
+      · todo texto miúdo fica DENTRO de um cartão de cor conhecida (`--sn-sup`), e é contra ela
+        que as cores são medidas — a mesma solução do Organograma;
+      · direto sobre a página só vai o que o próprio app já põe ali: título e rótulo de seção,
+        em `--text` cheio.
+   🚨 Seletor de campo de formulário leva DUAS classes (`.sn .sn-busca`): o app tem uma regra
+      geral de `input` mais forte que uma classe sozinha (lição do Organograma, 01/12).
+   · `--sn-sub` é o texto secundário (80% do `--text` sobre a folha): ≥ 6,5 nos 9 temas.
+     ⚠️ Não use nada mais claro que isso em letra pequena — 62% dava 4,4 no tema claro. */
+.sn{ --sn-lin:#7a8496;
+  --sn-sup:color-mix(in srgb, var(--bg) 45%, #fff);
+  --sn-fio:color-mix(in srgb, var(--sn-lin) 38%, transparent);
+  --sn-sub:color-mix(in srgb, var(--text) 80%, var(--sn-sup));
+  --sn-verde:#15803d; }
+body.dark .sn{ --sn-sup:color-mix(in srgb, var(--bg) 95%, #fff); --sn-verde:#4ade80; }
+
+/* a contagem do cabeçalho: pílula com fundo próprio, porque o subtítulo cai sobre o véu */
+.sn-espera{ display:inline-block; padding:2px 11px; border-radius:999px; background:var(--blue-mid);
+  color:var(--bg); font-size:12px; font-weight:700; }
+
+/* ── botões ──────────────────────────────────────────────────────────────────────────────── */
+.sn-bt{ appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:36px; padding:0 14px; border-radius:9px; cursor:pointer; font:inherit; font-size:13px;
+  font-weight:600; background:var(--sn-sup); color:var(--text); border:1px solid var(--sn-lin); }
+.sn-bt:hover{ border-color:var(--blue-mid); }
+.sn-bt:focus-visible, .sn-fl:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:2px; }
+/* letra na cor do FUNDO, não branca: em tema escuro o "azul" do app é claro e o branco some */
+.sn-bt.pri{ min-height:40px; padding:0 18px; background:var(--blue-mid); border-color:var(--blue-mid);
+  color:var(--bg); font-size:13.5px; font-weight:700; }
+.sn-bt.pri:hover{ filter:brightness(1.08); }
+
+/* ── seções ──────────────────────────────────────────────────────────────────────────────── */
+.sn-sec{ margin-top:26px; }
+.sn-rot{ margin:0 0 11px; font-size:11.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--text); }
+
+/* ── para você avaliar ───────────────────────────────────────────────────────────────────── */
+.sn-pends{ display:flex; flex-wrap:wrap; gap:14px; }
+.sn-pend{ flex:1 1 320px; max-width:440px; box-sizing:border-box; display:flex; flex-direction:column;
+  gap:14px; padding:16px; border-radius:14px; background:var(--sn-sup); border:1px solid var(--sn-fio);
+  box-shadow:0 1px 2px rgba(15,23,42,.06); }
+.sn-olho{ display:block; font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--sn-sub); }
+.sn-pend h3{ margin:3px 0 0; font-size:15.5px; font-weight:700; line-height:1.3; color:var(--text);
+  overflow-wrap:anywhere; }
+.sn-pend-m{ display:flex; flex-direction:column; gap:2px; font-size:12.5px; line-height:1.4; color:var(--sn-sub); }
+.sn-bt.sn-avaliar{ width:100%; min-height:44px; font-size:14px; border-radius:10px; }
+.sn-vazio{ display:flex; align-items:center; gap:12px; padding:16px 18px; border-radius:14px;
+  background:var(--sn-sup); border:1px dashed var(--sn-lin); }
+.sn-vazio i{ flex:none; font-size:28px; color:var(--sn-verde); }
+.sn-vazio b{ display:block; font-size:14px; font-weight:700; color:var(--text); }
+.sn-vazio span{ display:block; margin-top:1px; font-size:12.5px; color:var(--sn-sub); }
+
+/* ── histórico ───────────────────────────────────────────────────────────────────────────── */
+.sn-hcab{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  margin-bottom:11px; }
+.sn-hesq{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.sn-hesq .sn-rot{ margin:0; }
+.sn-chips{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.sn-fl{ appearance:none; min-height:30px; padding:0 12px; border-radius:999px; cursor:pointer; font:inherit;
+  font-size:12.5px; font-weight:600; background:var(--sn-sup); color:var(--text); border:1px solid var(--sn-lin); }
+.sn-fl:hover{ border-color:var(--blue-mid); }
+.sn-fl.on{ background:var(--blue-mid); border-color:var(--blue-mid); color:var(--bg); }
+.sn .sn-busca{ box-sizing:border-box; width:230px; max-width:100%; height:34px; padding:0 12px;
+  border:1px solid var(--sn-lin); border-radius:9px; background:var(--sn-sup); color:var(--text);
+  font:inherit; font-size:13px; outline:none; }
+.sn .sn-busca:focus{ border-color:var(--blue-mid); }
+
+/* as linhas ficam todas dentro de UMA folha: nenhuma linha fina é desenhada sobre a página */
+.sn-tab{ border-radius:12px; background:var(--sn-sup); border:1px solid var(--sn-fio); overflow:hidden; }
+.sn-lin{ display:flex; align-items:center; gap:10px 20px; flex-wrap:wrap; padding:13px 16px;
+  border-top:1px solid var(--sn-fio); }
+.sn-lin:first-child{ border-top:0; }
+.sn-c1{ flex:2 1 260px; min-width:0; }
+.sn-c1 h3{ margin:0; font-size:14px; font-weight:700; line-height:1.3; color:var(--text); overflow-wrap:anywhere; }
+.sn-c1 p{ margin:3px 0 0; font-size:12px; line-height:1.4; color:var(--sn-sub); }
+.sn-c2, .sn-c4{ min-width:0; display:flex; flex-direction:column; gap:1px; font-size:12.5px; line-height:1.4; }
+.sn-c2{ flex:1 1 150px; }
+.sn-c3{ flex:0 0 112px; }
+.sn-c4{ flex:2 1 230px; }
+.sn-c5{ flex:none; min-width:118px; margin-left:auto; display:flex; justify-content:flex-end; }
+.sn-v2{ color:var(--sn-sub); overflow-wrap:anywhere; }
+.sn-ok{ display:inline-flex; align-items:center; gap:5px; font-weight:600; color:var(--sn-verde); }
+.sn-venc{ font-size:13px; color:var(--text); overflow-wrap:anywhere; }
+/* a situação se lê pela PALAVRA; a cor do fundo só ajuda. O texto é sempre `--text`. */
+.sn-chip{ display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700;
+  white-space:nowrap; color:var(--text); }
+.sn-chip.and{ background:color-mix(in srgb, var(--blue-mid) 18%, var(--sn-sup)); }
+.sn-chip.enc{ background:color-mix(in srgb, var(--sn-lin) 26%, var(--sn-sup)); }
+.sn-chip.rasc{ background:color-mix(in srgb, #d97706 24%, var(--sn-sup)); }
+.sn-nada{ margin:0; padding:16px; font-size:13px; color:var(--sn-sub); }
+
+@media (max-width:820px){
+  .sn-pend{ max-width:none; }
+  .sn .sn-busca{ width:100%; }
+  .sn-c5{ margin-left:0; }
+}
