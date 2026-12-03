@@ -19946,6 +19946,59 @@ function sensMenuToggle(ev){
   if(m.getBoundingClientRect().left<8){ m.style.left='0'; m.style.right='auto'; }
   document.addEventListener('click',fechar); document.addEventListener('keydown',tecla);
 }
+// ── A tela do teste no CELULAR (03/12/2026) ─────────────────────────────────────────────────
+// Pedido do Diego: "todos irão usar essa tela no celular, teríamos que preparar essa tela
+// responder para celular". Até 640px de largura:
+//  · a folha do teste ocupa a TELA INTEIRA (`position:fixed`), por cima do menu lateral e do
+//    cabeçalho do app. 🚨 Sem isso não adianta ajustar nada aqui dentro: o menu lateral tem
+//    210px e sobram ~100px para o conteúdo. Como a breadcrumb fica coberta, a folha ganha o
+//    seu próprio "← Análise sensorial";
+//    🐞 O cabeçalho do app não cabe em 375px e estica a página para ~490px; num celular isso
+//    faz um `position:fixed` ficar mais LARGO que a tela (o conteúdo saía cortado à direita).
+//    Por isso o `html:has(.sens-folha){overflow:hidden}`: com a folha aberta a página não rola
+//    nem estica. O `width:100vw; height:100dvh` é a reserva para navegador sem `:has()`;
+//    ⚠️ A folha fica ACIMA do cabeçalho do app (z 1019) e os avisos (`#toasts`) ficam em 999:
+//    sem subir os avisos, "Falta responder…" e "Sua avaliação foi registrada" sairiam
+//    escondidos atrás dela;
+//  · o Responder é sempre o FOCO (um código por vez). A matriz de Comparação não cabe em 375px;
+//  · as opções viram uma lista de botões largos (48px de altura, alvo de dedo) e o botão de
+//    concluir/enviar fica preso embaixo da tela. ⚠️ Com rodapé preso a folha NÃO pode ter
+//    `padding-bottom`: o `sticky` para antes do padding e o conteúdo aparece por baixo dele;
+//  · campo de texto com letra de 16px — menor que isso o iPhone dá zoom sozinho ao focar.
+// ⚠️ O que precisa MUDAR no celular mora em classe (aqui), não em estilo em linha: estilo em
+//    linha ganha de `@media`. O CSS vai junto com a tela (e não no hub-sensorial1.css) para o
+//    HTML e o estilo nunca chegarem ao aparelho em versões diferentes.
+const _SENS_MQ_ESTREITO='(max-width:640px)';
+function _sensEstreito(){ return !!(window.matchMedia && window.matchMedia(_SENS_MQ_ESTREITO).matches); }
+// girou o aparelho (ou a janela cruzou os 640px): redesenha, porque o modo do Responder muda
+if(window.matchMedia){ try{ window.matchMedia(_SENS_MQ_ESTREITO).addEventListener('change', ()=>{ if(document.getElementById('sens-tab-body')) renderTesteSensorial(); }); }catch(e){} }
+const _SENS_TELA_CSS=`<style>
+.sens-folha{ background:var(--sn-sup,var(--card)); border:1px solid var(--sn-fio,rgba(122,132,150,.38)); border-radius:14px; padding:20px 22px 26px; box-shadow:0 1px 2px rgba(15,23,42,.06); }
+.sens-cab{ display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"tit aco"; gap:10px; align-items:start; }
+.sens-cab-t{ grid-area:tit; min-width:0; }
+.sens-cab-a{ grid-area:aco; display:flex; gap:8px; align-items:center; position:relative; }
+.sens-tit{ font-size:22px; font-weight:700; color:var(--text); overflow-wrap:anywhere; }
+.sens-volta{ grid-area:vol; justify-self:start; display:none; align-items:center; gap:7px; min-height:40px; padding:0 6px 0 0; background:none; border:none; color:var(--text); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+.sens-pills{ display:flex; flex-wrap:wrap; gap:8px; }
+.sens-pill{ display:inline-block; padding:9px 15px; border-radius:9px; font-family:inherit; font-size:13.5px; line-height:1.3; text-align:left; cursor:pointer; transition:all .12s; user-select:none; }
+.sens-rodape{ margin-top:8px; display:flex; justify-content:flex-end; }
+.sens-rodape.centro{ margin-top:24px; justify-content:center; }
+.sens-rodape button{ border:none; border-radius:10px; padding:13px 28px; background:var(--success); color:var(--bg); font:inherit; font-size:14.5px; font-weight:700; cursor:pointer; }
+@media (max-width:640px){
+  html:has(.sens-folha), body:has(.sens-folha){ overflow:hidden !important; }
+  body:has(.sens-folha) #toasts{ z-index:1200 !important; }
+  .sens-folha{ position:fixed; inset:0; width:100vw; height:100dvh; box-sizing:border-box; z-index:1100; border:0; border-radius:0; box-shadow:none; padding:8px 16px 0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  .sens-folha:not(:has(.sens-rodape)){ padding-bottom:24px; }
+  .sens-cab{ grid-template-areas:"vol aco" "tit tit"; align-items:center; row-gap:6px; }
+  .sens-volta{ display:inline-flex; }
+  .sens-tit{ font-size:19px; }
+  .sens-pills{ flex-direction:column; flex-wrap:nowrap; }
+  .sens-pill{ display:flex; align-items:center; width:100%; box-sizing:border-box; min-height:48px; padding:10px 14px; font-size:15px; }
+  .sens-folha .sens-ta{ font-size:16px !important; }
+  .sens-rodape, .sens-rodape.centro{ position:sticky; bottom:0; z-index:2; margin:18px -16px 0; padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); background:var(--sn-sup,var(--card)); border-top:1px solid var(--sn-fio,rgba(122,132,150,.38)); }
+  .sens-rodape button{ width:100%; min-height:48px; font-size:15.5px; }
+}
+</style>`;
 function renderTesteSensorial(){
   const t=_sensTeste(sensorialTesteId); if(!t){ sensVoltarLista(); return; }
   const main=document.getElementById('task-container');
@@ -19991,7 +20044,7 @@ function renderTesteSensorial(){
   ].filter(Boolean);
   const _mi=(x)=>`${x[3]?`<div style="height:1px; margin:5px 8px; background:${_fio};"></div>`:''}<button type="button" role="menuitem" onclick="${x[2]}" style="display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:none; color:var(--text); font-size:13px; font-weight:500; padding:9px 11px; border-radius:7px; cursor:pointer; font-family:inherit; white-space:nowrap;" onmouseover="this.style.background='color-mix(in srgb, var(--blue-mid) 13%, transparent)'" onmouseout="this.style.background='none'"><i class="ti ti-${x[0]}" style="font-size:16px; flex-shrink:0;"></i>${x[1]}</button>`;
   // com um controle só (quem não criou o teste vê apenas "Participantes"), ele vai direto, sem menu
-  const _acoes = `<div style="display:flex; gap:8px; align-items:center; position:relative;">
+  const _acoes = `<div class="sens-cab-a">
           ${_souDono ? `<button type="button" class="sn-bt pri" onclick="sensApresentar('${t.id}')"><i class="ti ti-presentation"></i> Apresentar</button>` : ''}
           ${_lst.length===1 ? `<button type="button" class="sn-bt" onclick="${_lst[0][2]}"><i class="ti ti-${_lst[0][0]}"></i> ${_lst[0][1]}</button>` : ''}
           ${_lst.length>1 ? `<button type="button" class="sn-bt" onclick="sensMenuToggle(event)" title="Controles do teste" aria-label="Controles do teste" aria-haspopup="menu" aria-expanded="false" style="width:40px; min-height:40px; padding:0; font-size:18px;"><i class="ti ti-settings"></i></button>
@@ -20000,13 +20053,14 @@ function renderTesteSensorial(){
   // só as partes que existem: sem produto, a linha não começa com um "·" solto
   const _nR=(t.respostas||[]).length;
   const _meta = [t.produtoBase ? escapeHTML(t.produtoBase) : '', `${(t.amostras||[]).length} amostras`, `${_nR} ${_nR===1?'avaliação':'avaliações'}`, formatDate(t.data), _eu ? 'você já avaliou' : ''].filter(Boolean).join(' · ');
-  main.innerHTML = `
+  main.innerHTML = `${_SENS_TELA_CSS}
     <div class="sn" style="padding:20px 4px 60px; max-width:1180px;">
       ${hubBreadcrumb([{label:'Qualidade', onclick:"setQualidadeView('sensorial')"},{label:'Análise sensorial', onclick:"sensVoltarLista()"},{label:t.titulo||'Teste'}])}
-      <div style="background:var(--sn-sup,var(--card)); border:1px solid ${_fio}; border-radius:14px; padding:20px 22px 26px; box-shadow:0 1px 2px rgba(15,23,42,.06);">
-      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-        <div>
-          <h1 style="font-size:22px; font-weight:700; color:var(--text);">${escapeHTML(t.titulo||'Teste')}</h1>
+      <div class="sens-folha">
+      <div class="sens-cab">
+        <button type="button" class="sens-volta" onclick="sensVoltarLista()"><i class="ti ti-arrow-left"></i> Análise sensorial</button>
+        <div class="sens-cab-t">
+          <h1 class="sens-tit">${escapeHTML(t.titulo||'Teste')}</h1>
           <div style="font-size:12.5px; color:var(--sn-sub,var(--text2)); margin-top:3px;">${_meta}</div>
           ${(()=>{ const m=t.meetingId?(meetings||[]).find(x=>x.id===t.meetingId):null; return m?`<div style="margin-top:7px"><button onclick="_sensAbrirReuniao('${m.id}')" style="display:inline-flex; align-items:center; gap:6px; background:var(--bg2); border:1px solid var(--border); border-radius:99px; padding:4px 11px; font-size:12px; font-weight:600; color:var(--text2); cursor:pointer; font-family:inherit;" onmouseover="this.style.borderColor='var(--blue-mid)';this.style.color='var(--blue-mid)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'"><i class="ti ti-speakerphone" style="color:var(--orange)"></i> Reunião: ${escapeHTML(m.title||'Reunião')} · ${formatDate(m.date)}${m.date===t.data?' · mesmo dia':''}</button></div>`:''; })()}
         </div>
@@ -20046,8 +20100,10 @@ function _sensResponderHTML(t){
     return _aviso('lock','var(--text2)','Teste encerrado','Este teste não recebe mais avaliações.');
   // 2) responder — comparação (matriz) ou foco (amostra por amostra)
   const modoToggle = `<div style="display:inline-flex; background:var(--bg3); border:1px solid var(--sn-lin,#7a8496); border-radius:9px; padding:3px;">${[['comparacao','ti-columns-3','Comparação'],['foco','ti-focus-2','Foco']].map(m=>`<button onclick="setSensRespModo('${m[0]}')" style="background:${sensRespModo===m[0]?'var(--blue-mid)':'transparent'}; color:${sensRespModo===m[0]?'#fff':'var(--text2)'}; border:none; border-radius:7px; padding:6px 13px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px;"><i class="ti ${m[1]}"></i> ${m[2]}</button>`).join('')}</div>`;
-  const header = `<div style="display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-bottom:16px; flex-wrap:wrap;">${modoToggle}</div>`;
-  return header + (sensRespModo==='foco' ? _sensFocoHTML(t) : _sensMatrizHTML(t));
+  // ⭐ No CELULAR só existe o Foco, e sem o seletor de modo: a matriz não cabe (ver _SENS_TELA_CSS)
+  const estreito=_sensEstreito();
+  const header = estreito ? '' : `<div style="display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-bottom:16px; flex-wrap:wrap;">${modoToggle}</div>`;
+  return header + ((estreito || sensRespModo==='foco') ? _sensFocoHTML(t) : _sensMatrizHTML(t));
 }
 // Comparação: matriz (atributos × códigos) numa tela só
 function _sensMatrizHTML(t){
@@ -20078,13 +20134,36 @@ function _sensFocoOrdem(t){
   for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); const tmp=a[i]; a[i]=a[j]; a[j]=tmp; }
   return a;
 }
-// Amostra "respondida" = todas as perguntas obrigatórias não-texto têm resposta no rascunho.
+// Amostra "respondida" = todas as perguntas OBRIGATÓRIAS têm resposta no rascunho.
+// ⚠️ (03/12/2026) Inclui as de texto. Antes o comentário obrigatório ficava de fora: o cartão
+//    dizia "Respondida", o "4 de 4" liberava o Enviar, e o envio recusava ("Falta responder…")
+//    jogando a pessoa de volta na amostra. A regra agora é a MESMA do `sensEnviarRespostas`.
+//    Sem nenhuma obrigatória no teste, vale ter respondido as de marcar.
 function _sensAmostraConcluida(t, amostraId){
   const d=sensorialDraft[amostraId]||{};
-  const obrig=t.perguntas.filter(p=>p.obrigatoria && _sensEsc(p).tipo!=='texto');
+  const obrig=t.perguntas.filter(p=>p.obrigatoria);
   const base=obrig.length?obrig:t.perguntas.filter(p=>_sensEsc(p).tipo!=='texto');
   if(!base.length) return Object.keys(d).length>0;
   return base.every(p=> d[p.id]!=null && String(d[p.id]).trim()!=='');
+}
+// A primeira pergunta obrigatória ainda sem resposta nesta amostra (ou null).
+function _sensFaltaNaAmostra(t, amostraId){
+  const d=sensorialDraft[amostraId]||{};
+  return (t.perguntas||[]).find(p=> p.obrigatoria && (d[p.id]==null || String(d[p.id]).trim()==='')) || null;
+}
+// "Concluir amostra": se falta alguma obrigatória, diz qual e leva até ela, em vez de voltar
+// para os códigos com o cartão ainda "Pendente" e deixar a pessoa procurar numa lista comprida.
+// (Quem quer sair sem terminar usa o "← Códigos".)
+function sensFocoConcluir(){
+  const t=_sensTeste(sensorialTesteId);
+  const falta = (t && sensFocoAmostraId) ? _sensFaltaNaAmostra(t, sensFocoAmostraId) : null;
+  if(falta){
+    toast(`Falta responder "${falta.texto}"`);
+    const el=document.querySelector('#sens-tab-body [data-q="'+falta.id+'"]');
+    if(el) el.scrollIntoView({block:'center'});
+    return;
+  }
+  sensFocoVoltar();
 }
 function _sensFocoHTML(t){
   if(!(t.amostras||[]).length) return `<div style="text-align:center; padding:40px 0; color:var(--sn-sub,var(--text2));">Sem amostras configuradas.</div>`;
@@ -20111,7 +20190,7 @@ function _sensFocoHubHTML(t){
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(108px,1fr)); gap:12px; margin-top:18px;">${cards}</div>
       ${todosFeitos
-        ? `<div style="margin-top:24px; display:flex; justify-content:center;"><button onclick="sensEnviarRespostas()" style="background:var(--success); color:#fff; border:none; border-radius:10px; padding:13px 30px; font-size:15px; font-weight:700; cursor:pointer; font-family:inherit;"><i class="ti ti-send"></i> Enviar avaliação</button></div>`
+        ? `<div class="sens-rodape centro"><button type="button" onclick="sensEnviarRespostas()"><i class="ti ti-send"></i> Enviar avaliação</button></div>`
         : `<div style="margin-top:18px; text-align:center; font-size:12px; color:var(--sn-sub,var(--text2));">Responda todos os códigos para liberar o envio.</div>`}
     </div>`;
 }
@@ -20122,22 +20201,21 @@ function _sensFocoAmostraHTML(t, a){
     const titulo=`<div style="font-size:14px; font-weight:700; color:var(--text); margin:0 0 9px;">${escapeHTML(p.texto)}${p.obrigatoria?' <span style="color:var(--danger)">*</span>':''}${_sensEscTag(p,esc)}</div>`;
     let campo;
     if(esc.tipo==='texto'){
-      campo=`<textarea data-a="${a.id}" data-p="${p.id}" oninput="sensSetTexto(this)" rows="3" placeholder="Comentário…" style="width:100%; box-sizing:border-box; resize:vertical; background:var(--bg2); border:1px solid var(--sn-lin,#7a8496); border-radius:9px; padding:10px 12px; font-size:14px; color:var(--text); font-family:inherit;">${escapeHTML(cur||'')}</textarea>`;
+      campo=`<textarea class="sens-ta" data-a="${a.id}" data-p="${p.id}" oninput="sensSetTexto(this)" rows="3" placeholder="Comentário…" aria-label="${escapeAttr(p.texto)}" style="width:100%; box-sizing:border-box; resize:vertical; background:var(--bg2); border:1px solid var(--sn-lin,#7a8496); border-radius:9px; padding:10px 12px; font-size:14px; color:var(--text); font-family:inherit;">${escapeHTML(cur||'')}</textarea>`;
     } else {
-      campo=`<div style="display:flex; flex-wrap:wrap; gap:8px;">${esc.opcoes.map(op=>{ const sel=cur===op; return `<span class="sens-pill" data-a="${a.id}" data-p="${p.id}" data-op="${escapeAttr(op)}" onclick="sensPickPill(this)" style="display:inline-block; padding:9px 15px; border-radius:9px; border:1.5px solid ${sel?'var(--blue-mid)':'var(--sn-lin,#7a8496)'}; background:${sel?'var(--blue-mid)':'var(--bg2)'}; color:${sel?'#fff':'var(--text2)'}; font-size:13.5px; font-weight:${sel?'700':'500'}; cursor:pointer; transition:all .12s; user-select:none;">${escapeHTML(op)}</span>`; }).join('')}</div>`;
+      // <button>, não <span>: dá para marcar pelo teclado, e no celular vira uma linha larga
+      campo=`<div class="sens-pills">${esc.opcoes.map(op=>{ const sel=cur===op; return `<button type="button" class="sens-pill" data-a="${a.id}" data-p="${p.id}" data-op="${escapeAttr(op)}" aria-pressed="${sel}" onclick="sensPickPill(this)" style="border:1.5px solid ${sel?'var(--blue-mid)':'var(--sn-lin,#7a8496)'}; background:${sel?'var(--blue-mid)':'var(--bg2)'}; color:${sel?'var(--bg)':'var(--text)'}; font-weight:${sel?'700':'500'};">${escapeHTML(op)}</button>`; }).join('')}</div>`;
     }
-    return `<div style="margin-bottom:22px;">${titulo}${campo}</div>`;
+    return `<div data-q="${p.id}" style="margin-bottom:22px;">${titulo}${campo}</div>`;
   }).join('');
   return `<div style="max-width:580px; margin:0 auto;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:20px;">
         <button onclick="sensFocoVoltar()" style="background:none; border:1px solid var(--sn-lin,#7a8496); color:var(--text2); border-radius:9px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;"><i class="ti ti-arrow-left"></i> Códigos</button>
-        <div style="display:inline-block; background:var(--blue-mid); color:#fff; border-radius:12px; padding:8px 22px; font-size:24px; font-weight:800;">${escapeHTML(a.codigo)}</div>
+        <div style="display:inline-block; background:var(--blue-mid); color:var(--bg); border-radius:12px; padding:8px 22px; font-size:24px; font-weight:800;">${escapeHTML(a.codigo)}</div>
         <div style="width:92px;"></div>
       </div>
       ${blocos}
-      <div style="margin-top:6px; display:flex; justify-content:flex-end;">
-        <button onclick="sensFocoVoltar()" style="background:var(--success); color:#fff; border:none; border-radius:9px; padding:12px 24px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit;"><i class="ti ti-check"></i> Concluir amostra</button>
-      </div>
+      <div class="sens-rodape"><button type="button" onclick="sensFocoConcluir()"><i class="ti ti-check"></i> Concluir amostra</button></div>
     </div>`;
 }
 // O nome da escala ao lado da pergunta só aparece quando ACRESCENTA algo. "Aparência · Aparência"
@@ -20185,9 +20263,11 @@ function sensPickPill(el){
   sensorialDraft[a][pq]=op;
   document.querySelectorAll(`.sens-pill[data-a="${a}"][data-p="${pq}"]`).forEach(d=>{
     const on=d.getAttribute('data-op')===op;
+    d.setAttribute('aria-pressed', on?'true':'false');
     d.style.borderColor=on?'var(--blue-mid)':'var(--sn-lin,#7a8496)';
     d.style.background =on?'var(--blue-mid)':'var(--bg2)';
-    d.style.color      =on?'#fff':'var(--text2)';
+    // letra na cor do FUNDO, não branca: em tema escuro o "azul" do app é claro e o branco some
+    d.style.color      =on?'var(--bg)':'var(--text)';
     d.style.fontWeight =on?'700':'500';
   });
 }
@@ -20211,7 +20291,7 @@ function sensEnviarRespostas(){
       const v = sensorialDraft[a.id] && sensorialDraft[a.id][p.id];
       if(v===undefined || v===null || String(v).trim()===''){
         toast(`Falta responder "${p.texto}" na amostra ${a.codigo}`);
-        if(sensRespModo==='foco'){ sensFocoAmostraId=a.id; renderTesteSensorial(); }
+        if(sensRespModo==='foco' || _sensEstreito()){ sensFocoAmostraId=a.id; renderTesteSensorial(); }
         return;
       }
     }

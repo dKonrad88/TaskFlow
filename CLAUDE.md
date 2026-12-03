@@ -422,6 +422,56 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-12-03 (c) — PC da Empresa — **Análise sensorial**: a tela do teste (Responder) no CELULAR
+Pedido: "Todos irão usar essa tela no celular, ou seja, teríamos que preparar essa tela
+responder, para celular". Só o `index.html` mudou. Vale até 640px de largura
+(`_SENS_MQ_ESTREITO` / `_sensEstreito()`); acima disso a tela é a mesma de (b).
+- 🚨 **O app NÃO tem casca de celular.** O menu lateral fica com 210px e sobram ~100px para o
+  conteúdo; o cabeçalho (`.hdr`) não cabe em 375px e estica a página para ~490px. Não mexi na
+  casca (não foi pedido e vale para o app inteiro) — contornei só nesta tela:
+  - a folha do teste vira **tela cheia** (`.sens-folha{position:fixed; inset:0; z-index:1100}`),
+    por cima do menu e do cabeçalho, com o seu próprio "← Análise sensorial";
+  - 🐞 página esticada = `position:fixed` mais LARGO que a tela no celular (o conteúdo saía
+    cortado à direita). Resolvido com `html:has(.sens-folha){overflow:hidden}`; o
+    `width:100vw; height:100dvh` é a reserva para navegador sem `:has()`;
+  - 🐞 os avisos (`#toasts`, z 999) ficavam ATRÁS da folha (1100, para cobrir o `.hdr` de
+    1019): sobem para 1200 enquanto a folha está aberta.
+- ⭐ **No celular o Responder é sempre o Foco** (um código por vez), sem o seletor
+  Comparação/Foco — a matriz não cabe. Códigos em 2 colunas; as opções viram lista de botões
+  largos (48px, alvo de dedo); "Concluir amostra" e "Enviar avaliação" presos embaixo; campo
+  de texto com letra de 16px (menor que isso o iPhone dá zoom ao focar).
+  - As opções do Foco viraram `<button>` (eram `<span>`): teclado e `aria-pressed`.
+  - Girar o aparelho / cruzar os 640px redesenha sozinho (`matchMedia … change`).
+  - ⚠️ O que muda no celular mora em CLASSE (`.sens-folha`, `.sens-cab`, `.sens-pills`,
+    `.sens-pill`, `.sens-rodape`…), no `_SENS_TELA_CSS` — um `<style>` que vai JUNTO com a tela.
+    Estilo em linha ganha de `@media`; e CSS em arquivo separado poderia chegar ao aparelho numa
+    versão diferente do HTML.
+  - ⚠️ Rodapé `sticky` + folha com `padding-bottom` = o conteúdo aparece por baixo do rodapé
+    (o sticky para antes do padding). Por isso o padding de baixo só existe quando NÃO há rodapé
+    (`.sens-folha:not(:has(.sens-rodape))`).
+- 🐞 **"Respondida" que não era.** `_sensAmostraConcluida` ignorava pergunta de TEXTO obrigatória:
+  o cartão dizia "Respondida", o "4 de 4" liberava o Enviar, e o envio recusava e jogava a pessoa
+  de volta numa amostra. No teste de exemplo o comentário é obrigatório — qualquer um cairia
+  nisso. Agora a regra é a mesma do `sensEnviarRespostas`.
+- **"Concluir amostra" confere antes de voltar** (`sensFocoConcluir`): faltando uma obrigatória,
+  avisa qual e rola até ela (`data-q` no bloco da pergunta). Sair sem terminar = "← Códigos".
+- No Foco, a letra dos botões coloridos passou de branca para `--bg` (opção marcada, código, Concluir,
+  Enviar): em tema escuro o "azul"/"verde" do app é claro e o branco sumia (1,4 a 2,9).
+- ✅ Conferido no navegador em 375×812 com testes fictícios: folha 375×812 sem rolagem lateral ·
+  códigos 2×2 · opção 343×48 · rodapé colado na base · Concluir faltando o comentário avisa,
+  rola e fica · quatro amostras → "4 de 4" → Enviar grava uma resposta → "Você já avaliou" ·
+  seta de voltar · dono com abas, Apresentar e menu (cabe na tela) · Resultados (cartões 2×2) ·
+  volta para 1400px sem mudança (folha normal, matriz, seletor de modo, avisos em 999).
+  Nenhum erro de script. Dados de teste limpos.
+- ⚠️ **EM ABERTO:**
+  - 📌 **NÃO testei em aparelho de verdade** — só na emulação do painel (375×812, toque). Teclado
+    virtual, barra do navegador que some e área do entalhe só aparecem no celular.
+  - Para CHEGAR ao teste pelo celular ainda se passa pela casca do app (menu de 210px) e pela
+    tela inicial da Análise sensorial, que ficam espremidas. Dá para usar "Recolher menu". A
+    casca de celular do HUB (menu em gaveta) é assunto do app inteiro — ofereci, ele decide.
+  - A tela inicial (`hub-sensorial1`) e o editor do teste não foram preparados para celular.
+  - No celular o dono vê "Apresentar" (que no celular serve pouco) — deixei, por ser a mesma tela.
+
 ### ⭐ 2026-12-03 (b) — PC da Empresa — **Análise sensorial**: Apresentar item a item · tela do teste mais leve · bolinhas que sumiam · Enter no editor
 Quatro pedidos na mesma sentada, todos no `index.html` (o `hub-sensorial1.css/.js` NÃO mudou):
 - ⭐ **Apresentar revela um item por passada.** Pedido: "quando chegar nessa tela, não quero que
