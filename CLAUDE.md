@@ -422,6 +422,21 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-03 (d) — PC da Empresa — **Análise sensorial › Resultados**: sem Insights, Ranking + Por atributo numa tela só
+Pedido (print da aba Insights): "Pode tirar insights e daí deixa ranking e por atributo numa
+tela só". Só o `index.html`.
+- Os Resultados não têm mais sub-abas: em cima os cartões do ranking ("Aceitação geral, de 1 a
+  5"), embaixo a tabela "Por atributo". No celular a tabela rola de lado dentro dela mesma.
+- **Insights apagados de vez**, não escondidos: saíram `_sensInsights`, `_sensNotaScoresAmostra`
+  (só servia a eles), `sensResTab` e `setSensResTab`. ⚠️ Isto DESFAZ o que (b) dizia ("continuam
+  em Resultados › Insights"): as frases automáticas não existem mais em lugar nenhum — nem no
+  resultado ao vivo do Apresentar, nem aqui. Se ele pedir de volta, está no histórico do git
+  (commit `c20bbb4` ainda tem tudo).
+- ✅ Conferido no navegador com teste fictício: sem botões de sub-aba, 4 cartões + 1 tabela,
+  nenhuma frase de insight, nenhum erro de script; 1400px e 375px.
+- Ficou como estava: a tabela lista as amostras na ordem do TESTE e o ranking na ordem da NOTA
+  (as colunas não acompanham os cartões). Ele não comentou.
+
 ### ⭐ 2026-12-03 (c) — PC da Empresa — **Análise sensorial**: a tela do teste (Responder) no CELULAR
 Pedido: "Todos irão usar essa tela no celular, ou seja, teríamos que preparar essa tela
 responder, para celular". Só o `index.html` mudou. Vale até 640px de largura

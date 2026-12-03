@@ -19774,12 +19774,6 @@ function _sensMediaGeral(t, amostraId){
   for(const p of (t.perguntas||[])){ const m=_sensMediaPergunta(t, amostraId, p); if(m){ soma+=m.media; n++; } }
   return n?{media:soma/n, n}:null;
 }
-// Todas as notas (1–5) das perguntas tipo 'nota' de uma amostra — p/ medir divergência.
-function _sensNotaScoresAmostra(t, amostraId){
-  const arr=[];
-  for(const p of (t.perguntas||[])){ const esc=_sensEsc(p); if(esc.tipo!=='nota') continue; for(const r of (t.respostas||[])){ const va=r.valores[amostraId]; if(!va) continue; const v=va[p.id]; if(v==null) continue; const s=_sensNotaScore(esc, v); if(s!=null) arr.push(s); } }
-  return arr;
-}
 
 // Estado da view
 let sensorialTestes   = null;       // lazy load
@@ -19790,7 +19784,6 @@ let sensorialAvaliadorId = '';      // quem responde: SEMPRE a conta logada (CUR
 let sensorialDraft    = {};         // { [amostraId]:{ [perguntaId]: valor } }
 let sensRespModo      = 'comparacao'; // 'comparacao' (matriz) | 'foco' (1 amostra por vez)
 let sensFocoAmostraId = null;        // amostra aberta no Modo Foco (null = tela de códigos)
-let sensResTab        = 'ranking';   // sub-aba dos Resultados: ranking | atributos | insights
 
 function _sensId(){ return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function _sensPerguntasPadrao(){
@@ -20320,35 +20313,6 @@ function _sensDist(t, amostraId, perguntaId){
   for(const r of (t.respostas||[])){ const v=r.valores[amostraId]&&r.valores[amostraId][perguntaId]; if(v!=null && String(v).trim()!==''){ out[v]=(out[v]||0)+1; n++; } }
   return {out, n};
 }
-// Padrões & insights — conclusões automáticas a partir das respostas (nada inventado).
-function _sensInsights(t){
-  const ins=[]; const nResp=(t.respostas||[]).length; if(nResp<1) return ins;
-  const rev=!!t.revelado;
-  const nome=(a)=> (rev&&a.identidadeReal) ? `${a.codigo} (${a.identidadeReal})` : a.codigo;
-  // preferida geral (média de todas as perguntas tipo 'nota')
-  const rank=t.amostras.map(a=>({a, m:(_sensMediaGeral(t,a.id)||{}).media||0})).sort((x,y)=>y.m-x.m);
-  if(rank[0] && rank[0].m>0){
-    const top=rank[0], seg=rank[1]; let txt=`<strong>${escapeHTML(nome(top.a))}</strong> foi a preferida no geral (${top.m.toFixed(2).replace('.',',')}/5)`;
-    if(seg && seg.m>0){ const d=top.m-seg.m; txt += d>=0.05 ? `, à frente de ${escapeHTML(seg.a.codigo)} por ${d.toFixed(2).replace('.',',')}` : `, em empate técnico com ${escapeHTML(seg.a.codigo)}`; }
-    ins.push({icon:'trophy', cor:'var(--success)', txt});
-  }
-  // controle (fórmula atual) × alternativas
-  const ctrl=t.amostras.find(a=>/atual|controle/i.test(a.identidadeReal||''));
-  if(ctrl){
-    const mc=(_sensMediaGeral(t,ctrl.id)||{}).media||0;
-    const alt=t.amostras.filter(a=>a!==ctrl).map(a=>({a, m:(_sensMediaGeral(t,a.id)||{}).media||0})).sort((x,y)=>y.m-x.m)[0];
-    if(alt){ if(alt.m>mc+0.05) ins.push({icon:'arrow-up-right', cor:'var(--blue-mid)', txt:`Uma alternativa <strong>superou a fórmula atual</strong>: ${escapeHTML(alt.a.codigo)} (${alt.m.toFixed(2).replace('.',',')}) vs ${escapeHTML(ctrl.codigo)} (${mc.toFixed(2).replace('.',',')}). Vale considerar a troca.`});
-      else ins.push({icon:'shield-check', cor:'var(--text2)', txt:`A <strong>fórmula atual</strong> (${escapeHTML(ctrl.codigo)}, ${mc.toFixed(2).replace('.',',')}) segue na frente — nenhuma alternativa superou com clareza.`}); }
-  }
-  // líder por atributo (cada pergunta tipo 'nota')
-  const notaPerguntas=t.perguntas.filter(p=>_sensEsc(p).tipo==='nota');
-  const lideres=notaPerguntas.map(p=>{ const r=t.amostras.map(a=>({a, m:(_sensMediaPergunta(t,a.id,p)||{}).media||0})).sort((x,y)=>y.m-x.m)[0]; return (r&&r.m>0)?`<strong>${escapeHTML(p.texto)}</strong>: ${escapeHTML(r.a.codigo)}`:''; }).filter(Boolean);
-  if(lideres.length) ins.push({icon:'target', cor:'var(--blue-mid)', txt:`Líder por atributo — ${lideres.join(' · ')}.`});
-  // divergência (sobre as notas)
-  const sp=t.amostras.map(a=>{ const arr=_sensNotaScoresAmostra(t,a.id); if(arr.length<2) return {a, sd:0}; const mu=arr.reduce((s,v)=>s+v,0)/arr.length; return {a, sd:Math.sqrt(arr.reduce((s,v)=>s+(v-mu)*(v-mu),0)/arr.length)}; }).sort((x,y)=>y.sd-x.sd);
-  if(sp[0] && sp[0].sd>=1.0) ins.push({icon:'arrows-split', cor:'var(--amber)', txt:`Opiniões mais <strong>divididas</strong> na ${escapeHTML(sp[0].a.codigo)} — vale ler os comentários dela.`});
-  return ins;
-}
 function _sensResultadosHTML(t){
   const nResp=(t.respostas||[]).length;
   if(nResp===0) return `<div style="text-align:center; padding:50px 0; color:var(--sn-sub,var(--text2));"><i class="ti ti-clipboard-off" style="font-size:36px; display:block; margin-bottom:10px; opacity:.5;"></i>Nenhuma avaliação ainda.</div>`;
@@ -20392,25 +20356,14 @@ function _sensResultadosHTML(t){
       </table></div>` : `<div style="text-align:center; color:var(--sn-sub,var(--text2)); padding:30px;">Nenhuma pergunta para mostrar.</div>`;
   };
 
-  // Padrões & insights (conclusões automáticas)
-  const _ins=_sensInsights(t);
-
-  // Sub-abas — deixa os resultados mais leves: uma seção por vez.
-  const TABS=[
-    {k:'ranking',   lbl:'Ranking',      ic:'trophy'},
-    {k:'atributos', lbl:'Por atributo', ic:'table'},
-  ];
-  if(_ins.length) TABS.push({k:'insights', lbl:'Insights',         ic:'bulb'});
-  if(!TABS.some(x=>x.k===sensResTab)) sensResTab='ranking';
-  const subnav=`<div style="display:flex; gap:6px; flex-wrap:wrap; margin:0 0 16px;">${TABS.map(tb=>`<button type="button" class="sn-fl${sensResTab===tb.k?' on':''}" aria-pressed="${sensResTab===tb.k}" onclick="setSensResTab('${tb.k}')">${tb.lbl}</button>`).join('')}</div>`;
-  let body='';
-  if(sensResTab==='atributos'){ body=_sensAtribTabela(); }
-  else if(sensResTab==='insights'){ body=`<div style="display:flex; flex-direction:column; gap:8px;">${_ins.map(x=>`<div style="display:flex; gap:11px; align-items:flex-start; background:var(--card); border:1px solid var(--sn-fio,rgba(122,132,150,.38)); border-left:3px solid ${x.cor}; border-radius:10px; padding:12px 15px;"><i class="ti ti-${x.icon}" style="color:${x.cor}; font-size:17px; margin-top:1px; flex-shrink:0;"></i><div style="font-size:13px; color:var(--text2); line-height:1.45;">${x.txt}</div></div>`).join('')}</div>`; }
-  else { body=`<div style="font-size:12px; font-weight:600; color:var(--sn-sub,var(--text2)); margin-bottom:9px;">Aceitação geral, de 1 a 5</div><div style="display:flex; gap:10px; flex-wrap:wrap;">${rankCards}</div>`; }
-
-  return `${subnav}${body}`;
+  // ⭐ (03/12/2026) Ranking e Por atributo numa tela SÓ, sem sub-abas, e sem os Insights.
+  //    Pedido do Diego: "pode tirar insights e daí deixa ranking e por atributo numa tela só".
+  //    As frases automáticas ("123 foi a preferida…", "superou a fórmula atual…") saíram de
+  //    vez: `_sensInsights` foi APAGADA, não escondida. Se voltarem, está no histórico do git.
+  const rot=(txt,topo)=>`<div style="font-size:12px; font-weight:600; color:var(--sn-sub,var(--text2)); margin:${topo}px 0 9px;">${txt}</div>`;
+  return `${rot('Aceitação geral, de 1 a 5',0)}<div style="display:flex; gap:10px; flex-wrap:wrap;">${rankCards}</div>
+    ${rot('Por atributo',26)}${_sensAtribTabela()}`;
 }
-function setSensResTab(k){ sensResTab=k; renderTesteSensorial(); }
 function _sensAbrirParticipantes(testeId){
   const t=_sensTeste(testeId); if(!t) return;
   const vistos=new Set(), parts=[];
@@ -20856,7 +20809,8 @@ function _sensPresSlideHTML(t, key){
   const best=notas.reduce((mx,x)=>x.m>mx?x.m:mx, 0);
   // ⚠️ (03/12/2026) Aqui NÃO entram os destaques automáticos ("123 foi a preferida…", "superou a
   //    fórmula atual…", "líder por atributo…"). O Diego mandou tirar: na reunião quem lê o
-  //    resultado é a sala, e a conclusão é dela. Eles continuam na aba Resultados › Insights.
+  //    resultado é a sala, e a conclusão é dela. Depois saíram também dos Resultados do teste
+  //    (mesmo dia): não existem mais em lugar nenhum.
   const rows=notas.map(({a,m})=>{ const top=m>0&&m===best; return `<div style="background:${top?'var(--success-bg)':'var(--card)'}; border:${top?'2px':'1px'} solid ${top?'var(--success)':'var(--border)'}; border-radius:14px; padding:${top?'13px 19px':'14px 20px'}; display:flex; align-items:center; gap:16px;">
         <div style="background:var(--blue-mid); color:#fff; border-radius:12px; min-width:64px; padding:12px 10px; text-align:center; font-size:clamp(20px,3vw,30px); font-weight:800;">${escapeHTML(a.codigo)}</div>
         <i class="ti ti-arrow-right" style="color:var(--text3); font-size:20px;"></i>
