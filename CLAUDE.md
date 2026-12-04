@@ -422,6 +422,33 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-04 (d) — PC da Empresa — **Análise sensorial**: botão "Simular" na própria tela
+Ele abriu a Análise sensorial pelo MENU, viu só os dois testes de verdade e perguntou (com print):
+"Cadê os vários testes que iria pôr aqui na tela pra mim, 20 de histórico e 5 em aberto?".
+- 📌 **Lição:** a simulação de (b)/(c) só ligava pelo endereço (`?simular=sensorial`) e eu
+  entreguei um link. Ele não usa link: abre o app e vai na tela. Coisa para ele VER tem de estar
+  alcançável de dentro da tela, não só por um endereço especial.
+- **Agora:** um botão "Simular" (contornado) ao lado do "Novo teste". Um clique troca a tela
+  pelos 25 testes fictícios; o aviso flutuante de baixo continua tendo o "Sair". Na simulação o
+  botão some. O link com `?simular=sensorial` continua funcionando.
+- ⚠️ O botão é TEMPORÁRIO e aparece para todo mundo (a conta é uma só): sai quando o desenho do
+  Histórico estiver decidido. Os testes fictícios continuam só na memória — não entram em
+  `sensorialTestes`, não são gravados, e um F5 desfaz.
+- **Arquivos:** par novo `hub-sensorial5.js` + `.css` e `hub-sensorial-sim2.js`.
+  - `sim2` só ENTREGA a lista (`window.SENS_SIM_LISTA()`); quem baixa, liga e navega é o
+    `hub-sensorial5.js` (`simLigar(depois)`, baixa uma vez só). O `sim1` ligava e navegava
+    sozinho ao ser carregado — por isso só servia para o endereço. `sim1` e os pares 1 a 4
+    ficaram no repo sem uso (regra do número; ninguém pediu limpeza).
+  - A espera pelo boot (`_mcBoot`) saiu do arquivo da simulação e foi para o fim do
+    `hub-sensorial5.js`.
+- ✅ Conferido no navegador: tela normal com "Simular" + "Novo teste" (40px os dois) · clique
+  liga (5 + 8 de 20, aviso) · "Sair" volta aos de verdade · ligar de novo não baixa o arquivo
+  outra vez · pelo endereço continua abrindo · o gravado ficou só com o teste de exemplo.
+  Nenhum erro de script. Dados de teste limpos.
+- ⚠️ **EM ABERTO:** ele ainda não VIU a simulação nem a proposta enxuta de (c) — a decisão do
+  desenho do Histórico continua pendente. Não abri o site publicado no navegador (só conferi por
+  `curl` que os arquivos novos estão no ar).
+
 ### 2026-12-04 (c) — PC da Empresa — **Análise sensorial**: HISTÓRICO ENXUTO como proposta, dentro da simulação
 Depois de ver a simulação de (b), ofereci montar uma versão enxuta do Histórico para comparar;
 ele respondeu "Sim, monta". ⚠️ É PROPOSTA: só existe com `?simular=sensorial`. A tela de verdade
