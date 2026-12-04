@@ -422,6 +422,42 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-04 (g) — PC da Empresa — **Cabeçalho**: saem a busca e o avatar, a Nuvem vem para fora
+Pedido dele (print da tela, apontando o cabeçalho): "tire o buscar tarefas e o ícone D, pois essa
+parte não precisa. Traga pra fora o ícone da nuvem, para baixar ou enviar para a nuvem".
+- **Cabeçalho agora, à direita: nome · nuvem · sino.**
+  - **Busca:** escondida por CSS (`.hdr .search-wrap{display:none}`). O bloco CONTINUA no DOM:
+    `closeSearchPanel()` e `clearSearch()` mexem em `#search-input-topbar` e `#search-clear-btn`
+    sem checar se existem. O Ctrl+K continua abrindo o painel de busca (ele tem campo próprio).
+  - **Avatar** (o quadrado com a inicial, ou a foto): saiu de `navbar()` e de `userUpd()`.
+    O NOME ficou e continua sendo o clique que abre o Perfil. Ganhou `min-height:32px`: sem o
+    avatar a área de clique caía para 21px.
+  - **Nuvem:** `#hdr-cloud-btn` não é mais varrido para o menu escondido do usuário; fica entre
+    o nome e o sino, com a mesma caixa do sino. Clique = `abrirNuvem()`, a janela de sempre (com
+    Enviar e Baixar) — nada mudou nela. `_cloudUpdateBtn()` segue trocando o ícone (nuvem ↔ nuvem
+    com check) e a dica do botão, porque o id é o mesmo.
+  - O botão "Nuvem" de Perfil › Ferramentas continua funcionando: não acha mais o item no menu e
+    cai direto no `abrirNuvem`.
+- ⚠️ **Decisões minhas, ele NÃO ditou:** manter o nome (ele disse "o ícone D"); a ordem
+  nome · nuvem · sino; UM ícone que abre a janela, e não dois botões Enviar/Baixar no cabeçalho.
+- **Arquivos:** par novo `hub-telas18.js` + `hub-telas18.css`, cópias de `hub-telas.js` e
+  `hub-telas.css` (que ficaram no repo; voltar = apontar as duas tags do `index.html` para eles,
+  o css com `?v=17`). No `index.html`: as duas tags e dois comentários no cabeçalho.
+  - ⚠️ **Por que 18 e não 2:** nesta família o número é o da FASE. `hub-telas3.js` é OUTRO
+    arquivo (fase 3, modais de tarefa e projeto em tela cheia) e continua carregado; o css estava
+    em `?v=17`. Um `hub-telas2` viraria `hub-telas3` na mudança seguinte e passaria por cima dele.
+    **Próxima mudança neste par = 19.**
+  - As regras de `#search-input-topbar` no `hub-navbar.css` ficaram mortas (campo escondido); não
+    renumerei um asset só para apagar regra morta.
+- ✅ Conferido no navegador (localhost): ordem dos três itens · busca escondida e ainda no DOM ·
+  sem avatar · clique na nuvem abre a janela (parei na tela de login: não digito senha) · o ícone
+  troca nos três estados (conta simulada só na memória e restaurada na mesma chamada) · nome abre o
+  Perfil · Ferramentas › Nuvem e Agenda · Ctrl+K abre, busca e fecha sem erro · temas claro,
+  pastel, amarelo, matrix e klain (nuvem igual ao sino) · 375px de largura, tudo cabe · nenhum
+  erro de script. Dados de teste limpos.
+- ⚠️ **EM ABERTO:** não vi a janela da nuvem LOGADA (Enviar/Baixar só aparecem com a conta dele)
+  nem abri o site publicado no navegador (só `curl`).
+
 ### 2026-12-04 (f) — PC da Empresa — **Análise sensorial**: tipo "Opções %" sai do seletor · três cores em "Por atributo"
 Dois pedidos seguidos, os dois só no `index.html` (nenhum asset mudou, nenhum número novo).
 
