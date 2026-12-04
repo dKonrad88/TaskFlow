@@ -1,0 +1,152 @@
+/* ══ Qualidade › Análise sensorial — tela inicial ════════════════════════════════════════════
+   Prefixo .sn- · par do hub-sensorial6.js (namespace SENS).
+
+   🚨 O fundo da página deste app NÃO é `--bg`: por cima vai o "véu" da Aparência, de cor
+      escolhida por cada pessoa (o padrão é um verde-água). Por isso, aqui:
+      · todo texto miúdo fica DENTRO de um cartão de cor conhecida (`--sn-sup`), e é contra ela
+        que as cores são medidas — a mesma solução do Organograma;
+      · direto sobre a página só vai o que o próprio app já põe ali (o título, em `--text`
+        cheio) e peças com fundo próprio (filtros, busca, botões).
+   🚨 Seletor de campo de formulário leva DUAS classes (`.sn .sn-busca`): o app tem uma regra
+      geral de `input` mais forte que uma classe sozinha (lição do Organograma, 01/12).
+   · `--sn-sub` é o texto secundário (80% do `--text` sobre a folha): ≥ 6,5 nos 9 temas.
+     ⚠️ Não use nada mais claro que isso em letra pequena — 62% dava 4,4 no tema claro.
+   ⚠️ As VARIÁVEIS `--sn-*` e o botão `.sn-bt` (com `.pri`) também são usados pelas telas de
+      dentro do teste, no index.html (Responder, Resultados): não renomear nem tirar daqui. */
+.sn{ --sn-lin:#7a8496;
+  --sn-sup:color-mix(in srgb, var(--bg) 45%, #fff);
+  --sn-fio:color-mix(in srgb, var(--sn-lin) 38%, transparent);
+  --sn-sub:color-mix(in srgb, var(--text) 80%, var(--sn-sup));
+  --sn-verde:#15803d; }
+body.dark .sn{ --sn-sup:color-mix(in srgb, var(--bg) 95%, #fff); --sn-verde:#4ade80; }
+
+/* a contagem do cabeçalho: pílula com fundo próprio, porque o subtítulo cai sobre o véu.
+   (04/12) DISCRETA — cor de folha e letra comum. Era azul cheio e disputava com a lista. */
+.sn-espera{ display:inline-block; padding:2px 11px; border-radius:999px; background:var(--sn-sup);
+  border:1px solid var(--sn-fio); color:var(--text); font-size:12px; font-weight:600; }
+
+/* ── botões ──────────────────────────────────────────────────────────────────────────────── */
+.sn-bt{ appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:36px; padding:0 14px; border-radius:9px; cursor:pointer; font:inherit; font-size:13px;
+  font-weight:600; background:var(--sn-sup); color:var(--text); border:1px solid var(--sn-lin); }
+.sn-bt:hover{ border-color:var(--blue-mid); }
+.sn-bt:focus-visible, .sn-fl:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:2px; }
+/* letra na cor do FUNDO, não branca: em tema escuro o "azul" do app é claro e o branco some */
+.sn-bt.pri{ min-height:40px; padding:0 18px; background:var(--blue-mid); border-color:var(--blue-mid);
+  color:var(--bg); font-size:13.5px; font-weight:700; }
+.sn-bt.pri:hover{ filter:brightness(1.08); }
+/* 🎭 "Simular" do cabeçalho (temporário): só acompanha a altura do "Novo teste" ao lado */
+.sn-bt.sn-simb{ min-height:40px; }
+
+/* ── a lista ─────────────────────────────────────────────────────────────────────────────────
+   (04/12) UMA lista só. Saíram a seção "Para você avaliar" (linhas grandes com botão) e o
+   "Histórico" de cinco colunas: ver o topo do hub-sensorial6.js. */
+.sn-sec{ margin-top:22px; }
+/* filtros à esquerda, busca à direita */
+.sn-hcab{ display:flex; align-items:center; justify-content:space-between; gap:10px 12px; flex-wrap:wrap;
+  margin-bottom:11px; }
+.sn-chips{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.sn-fl{ appearance:none; min-height:30px; padding:0 12px; border-radius:999px; cursor:pointer; font:inherit;
+  font-size:12.5px; font-weight:600; background:var(--sn-sup); color:var(--text); border:1px solid var(--sn-lin); }
+.sn-fl:hover{ border-color:var(--blue-mid); }
+.sn-fl.on{ background:var(--blue-mid); border-color:var(--blue-mid); color:var(--bg); }
+.sn .sn-busca{ box-sizing:border-box; width:230px; max-width:100%; height:34px; padding:0 12px;
+  border:1px solid var(--sn-lin); border-radius:9px; background:var(--sn-sup); color:var(--text);
+  font:inherit; font-size:13px; outline:none; }
+.sn .sn-busca:focus{ border-color:var(--blue-mid); }
+
+/* as linhas ficam todas dentro de UMA folha: nenhuma linha fina é desenhada sobre a página.
+   ⚠️ A linha se adapta à largura da FOLHA, não à da janela (`@container`): a folha encolhe com o
+      menu do app aberto, e a janela não sabe disso. */
+.sn-tab{ border-radius:12px; background:var(--sn-sup); border:1px solid var(--sn-fio); overflow:hidden;
+  container-type:inline-size; }
+.sn-nada{ margin:0; padding:16px; font-size:13px; color:var(--sn-sub); }
+/* sem teste nenhum */
+.sn-vazio{ display:flex; align-items:center; gap:12px; padding:16px 18px; border-radius:14px;
+  background:var(--sn-sup); border:1px dashed var(--sn-lin); }
+.sn-vazio i{ flex:none; font-size:28px; color:var(--sn-verde); }
+.sn-vazio b{ display:block; font-size:14px; font-weight:700; color:var(--text); }
+.sn-vazio span{ display:block; margin-top:1px; font-size:12.5px; color:var(--sn-sub); }
+
+/* ── a linha ─────────────────────────────────────────────────────────────────────────────────
+   Uma linha de 40px por teste; a linha inteira é um <button>, por isso tudo dentro dela é <span>.
+   ⚠️ Seletor com DUAS classes (`.sn-tab .sn-el`): zera o estilo padrão de botão do app.
+   Três formas, pela largura da folha — colunas (folha larga), duas linhas (até 620px; no celular
+   com o menu recolhido a folha tem ~255px) e empilhada (até 180px; com o menu aberto sobram ~95px).
+   ⚠️ Era `flex-wrap`: no celular o ✓ ficava sozinho numa linha acima do título.
+   ⚠️ A coluna da data tem largura FIXA (cada linha é uma grade própria: com `auto` as colunas
+      não alinhariam entre as linhas). 84px é o que cabe "25 nov 2026" — a data ganha o ano
+      quando o teste é de outro ano, e em janeiro isso é quase a lista inteira. */
+.sn-tab .sn-el{ appearance:none; display:grid; grid-template-columns:16px minmax(0,1.15fr) minmax(0,1fr) 84px 15px;
+  align-items:center; gap:2px 14px; width:100%; box-sizing:border-box; min-height:40px; margin:0;
+  padding:8px 12px 8px 14px; border:0; border-top:1px solid var(--sn-fio); border-radius:0;
+  background:transparent; color:var(--text); font:inherit; font-size:13px; font-weight:400;
+  line-height:1.35; text-align:left; cursor:pointer; }
+.sn-tab .sn-el:first-child{ border-top:0; }
+.sn-tab .sn-el:hover{ background:color-mix(in srgb, var(--blue-mid) 7%, var(--sn-sup)); }
+.sn-tab .sn-el:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:-2px; }
+.sn-e0{ display:inline-flex; justify-content:center; font-size:15px; color:var(--sn-verde); }
+.sn-e1, .sn-e2{ min-width:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:1px 9px; }
+.sn-e2 .sn-chip{ align-self:center; }
+.sn-et{ font-weight:700; overflow-wrap:anywhere; }
+.sn-ep{ font-size:12px; color:var(--sn-sub); }
+.sn-e3{ text-align:right; font-size:12px; color:var(--sn-sub); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sn-e4{ font-size:15px; color:var(--sn-sub); }
+/* a situação se lê pela PALAVRA; a cor do fundo só ajuda. O texto é sempre `--text`. */
+.sn-chip{ display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700;
+  white-space:nowrap; color:var(--text); }
+.sn-chip.and{ background:color-mix(in srgb, var(--blue-mid) 18%, var(--sn-sup)); }
+.sn-chip.rasc{ background:color-mix(in srgb, #d97706 24%, var(--sn-sup)); }
+@container (max-width:620px){
+  /* duas linhas: ✓ + título + data em cima, resultado embaixo; a seta some */
+  .sn-tab .sn-el{ grid-template-columns:16px minmax(0,1fr) auto; column-gap:10px; }
+  .sn-e0{ grid-column:1; grid-row:1; }
+  .sn-e1{ grid-column:2; grid-row:1; }
+  .sn-e3{ grid-column:3; grid-row:1; }
+  .sn-e2{ grid-column:2 / -1; grid-row:2; }
+  .sn-e4{ display:none; }
+}
+@container (max-width:180px){
+  .sn-tab .sn-el{ grid-template-columns:minmax(0,1fr); }
+  .sn-e0, .sn-e1, .sn-e2, .sn-e3{ grid-column:1; grid-row:auto; }
+  .sn-e0{ justify-content:flex-start; }
+  .sn-e0:empty{ display:none; }
+  .sn-e3{ text-align:left; }
+  /* folha de ~95px: "Em andamento" numa linha só não cabe e saía cortado */
+  .sn-chip{ white-space:normal; }
+}
+/* texto só para leitor de tela */
+.sn-so{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* rodapé da folha: "Ver todos os N encerrados" */
+.sn-tab .sn-mais{ appearance:none; display:block; width:100%; box-sizing:border-box; min-height:38px; margin:0;
+  padding:0 16px; border:0; border-top:1px solid var(--sn-fio); border-radius:0; cursor:pointer;
+  background:color-mix(in srgb, var(--sn-lin) 10%, var(--sn-sup)); color:var(--text);
+  font:inherit; font-size:12.5px; font-weight:600; }
+.sn-tab .sn-mais:hover{ background:color-mix(in srgb, var(--blue-mid) 12%, var(--sn-sup)); }
+.sn-tab .sn-mais:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:-2px; }
+
+/* 🎭 simulação (botão "Simular" ou `?simular=sensorial`): aviso flutuante embaixo, FORA do fluxo,
+   para a tela ficar igual à do dia a dia. Cores invertidas (`--text` de fundo, `--bg` de letra):
+   leem em todo tema. */
+.sn-sim{ position:fixed; left:8px; right:8px; bottom:16px; width:fit-content; margin:0 auto; z-index:60; display:flex;
+  align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 14px; box-sizing:border-box;
+  padding:6px 7px 6px 16px; border-radius:20px; background:var(--text);
+  color:var(--bg); font-size:12.5px; font-weight:600; white-space:nowrap; box-shadow:0 6px 20px rgba(15,23,42,.28); }
+/* o aviso flutua sobre o fim da página: abre espaço para ele não tampar a última linha
+   (`!important` porque o espaçamento da tela vem em linha, no .js) */
+.sn:has(.sn-sim){ padding-bottom:88px !important; }
+/* o "Sair" do aviso: vazado */
+.sn-sim .sn-sg{ appearance:none; min-height:28px; padding:0 12px; border-radius:999px; cursor:pointer;
+  font:inherit; font-size:12.5px; font-weight:600; background:transparent; color:var(--bg);
+  border:1px solid color-mix(in srgb, var(--bg) 55%, var(--text)); }
+.sn-sim .sn-sg:hover{ border-color:var(--bg); }
+.sn-sim .sn-sg:focus-visible{ outline:2px solid var(--bg); outline-offset:2px; }
+
+@media (max-width:640px){
+  /* no celular o aviso encosta à esquerda e para antes do botão flutuante do app (`#fab-create`,
+     58px no canto de baixo à direita) — centralizado, o "Sair" ficava atrás dele */
+  .sn-sim{ right:86px; margin:0; justify-content:flex-start; }
+}
+@media (max-width:820px){
+  .sn .sn-busca{ width:100%; }
+}

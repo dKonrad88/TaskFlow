@@ -422,6 +422,51 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-04 (e) — PC da Empresa — **Análise sensorial**: UMA lista enxuta, filtros Todos · Encerrados · Para avaliar
+Ele viu a simulação no modo "Enxuto" e decidiu (com print): "Vamos deixar somente essas
+informações. E daí teria Todos, Encerrados, Para avaliar (Em andamento estaria junto ali, ou
+seja, na hora que se deu o start, vira em andamento)".
+- **Agora a tela inicial é uma lista só**, com a linha enxuta valendo de verdade (não é mais
+  proposta da simulação): ✓ se esta conta avaliou · título + produto · "Em andamento" OU o
+  resultado ("541 venceu · 4,42") · data · seta. A linha inteira abre o teste.
+  - Saíram: a seção "Para você avaliar" (linhas com botão "Avaliar", agrupadas por dia), o
+    "Histórico" de cinco colunas, o rótulo "HISTÓRICO", os filtros "Avaliei" e "Em andamento" e
+    o seletor Atual/Enxuto do aviso da simulação.
+  - Filtros, na ordem que ele ditou: **Todos · Encerrados · Para avaliar** ("Rascunhos" só
+    aparece se existir rascunho).
+  - Ordem da lista: em andamento que esta conta ainda NÃO avaliou (o mais antigo primeiro) →
+    em andamento já avaliado → rascunhos dela → encerrados (o mais recente primeiro). É a ordem
+    que faz o papel da antiga seção de pendentes.
+  - Só os ENCERRADOS são cortados nos 8 mais recentes ("Ver todos os N encerrados"); em
+    andamento e rascunho aparecem sempre. Buscando, aparece tudo o que foi achado.
+  - A pílula do cabeçalho ("5 testes esperando sua avaliação") continua.
+- ⚠️ **Leitura minha, NÃO confirmada por ele:** "Para avaliar" mostra TODOS os testes em
+  andamento, inclusive os que a conta já avaliou (com ✓) — foi como entendi "Em andamento
+  estaria junto ali". Quem ainda falta avaliar se reconhece pela ausência do ✓ e vem no topo.
+  Se ele quiser só os que faltam para ele, é uma linha: em `passa()`, trocar `ehAberto` por
+  `paraMim` no filtro `avaliar`.
+- **Arquivos:** par novo `hub-sensorial6.js` + `.css` (regra do número; o par 5 ficou no repo,
+  voltar = apontar as duas tags do `index.html` para o 5). `hub-sensorial-sim2.js` não mudou.
+  No `index.html`: as duas tags e três comentários.
+  - ⚠️ O `.css` deste par também serve as telas de DENTRO do teste (Responder/Resultados, no
+    `index.html`): elas usam as variáveis `--sn-*` e o botão `.sn-bt`/`.pri`. Conferi antes de
+    apagar as classes velhas (`.sn-lin`, `.sn-c1..c5`, `.sn-plin`, `.sn-grp` etc.) — nenhuma era
+    usada fora da tela inicial.
+  - A coluna da data passou de 62 para 84px: com o ano ("25 nov 2025") não cabia, e em janeiro
+    quase toda a lista vai ter ano.
+  - `abrirSensorial(id)` é chamado SEM a aba: ele mesmo escolhe Responder (em andamento e a
+    conta não avaliou) ou Resultados.
+- ✅ Conferido no navegador (localhost, dados fictícios só na memória): tela normal com o
+  teste de exemplo · simulação com 25 (Todos = 5 pendentes + 3 avaliados + 8 de 17 encerrados;
+  Para avaliar = 8; Encerrados = 8 e 17 com "Ver todos") · busca sem acento, sozinha e junto
+  com filtro · rascunho meu aparece e o de outra pessoa não · teste sem título · data de outro
+  ano · clique na linha de verdade abre o teste · celular 375px com o menu recolhido (folha de
+  255px, duas linhas por teste) e aberto (95px, empilhado) · nenhum erro de script. Dados de
+  teste limpos.
+- ⚠️ **EM ABERTO:** o botão "Simular" continua lá (temporário, aparece para todo mundo) — sai
+  quando ele disser que não precisa mais. Não conferi com os testes de verdade dele nem em
+  celular de verdade; não abri o site publicado no navegador (só `curl`).
+
 ### 2026-12-04 (d) — PC da Empresa — **Análise sensorial**: botão "Simular" na própria tela
 Ele abriu a Análise sensorial pelo MENU, viu só os dois testes de verdade e perguntou (com print):
 "Cadê os vários testes que iria pôr aqui na tela pra mim, 20 de histórico e 5 em aberto?".
