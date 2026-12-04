@@ -422,6 +422,46 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-04 (c) — PC da Empresa — **Análise sensorial**: HISTÓRICO ENXUTO como proposta, dentro da simulação
+Depois de ver a simulação de (b), ofereci montar uma versão enxuta do Histórico para comparar;
+ele respondeu "Sim, monta". ⚠️ É PROPOSTA: só existe com `?simular=sensorial`. A tela de verdade
+continua com o histórico de antes — quem decide o desenho é ele.
+- **Par novo `hub-sensorial4.js` + `.css`** (regra do número). O `hub-sensorial-sim1.js` não mudou
+  (o cabeçalho dele ainda cita o `3`; é só comentário).
+- **Como comparar:** o aviso flutuante da simulação ganhou "Histórico [Atual] [Enxuto]". A
+  simulação abre já no Enxuto (`simular()` liga `S.enxuto`); "Atual" volta ao desenho de hoje.
+- **O que muda no enxuto** (`linhaEnxutaHTML`, `resultadoEnxutoHTML`):
+  - uma linha de 40px por teste (era 65px), e a linha inteira abre: é um `<button>`, sem o botão
+    com borda de cada linha;
+  - a situação só aparece quando NÃO é "Encerrado"; "Em andamento" vira só a etiqueta (some a
+    frase "O resultado sai quando o teste encerrar");
+  - "Você avaliou" vira um ✓ verde na frente (com texto escondido para leitor de tela); "Você não
+    participou" vira a falta do ✓;
+  - resultado na mesma linha, sem o "de 5" e sem "Sua preferida" (isso está dentro do teste);
+  - mostra os 8 mais recentes (`LIM`) e um "Ver todos os N" / "Mostrar só os 8 mais recentes".
+    Buscando, mostra todos os achados; filtrando, o corte continua valendo.
+- 📏 Em 1400px, com os 25 testes: página de ~2000px no desenho atual → **1111px** no enxuto
+  (1591px com os 20 abertos). O Histórico de 20 cabe numa tela só.
+- ⚠️ A linha enxuta se adapta à largura da FOLHA (`@container` em `.sn-tab`), não à da janela: a
+  folha encolhe com o menu do app aberto. Três formas: colunas · duas linhas (até 620px; no
+  celular com o menu recolhido a folha tem ~255px) · empilhada (até 180px).
+  🐞 A 1ª versão usava `flex-wrap` e no celular o ✓ ficava sozinho numa linha acima do título.
+- 🐞 O aviso da simulação tampava o fim da página e, no celular, o "Sair" ficava ATRÁS do botão
+  flutuante do app (`#fab-create`, z 998). Agora a tela ganha espaço embaixo enquanto o aviso
+  existe (`.sn:has(.sn-sim)`) e, até 640px, o aviso encosta à esquerda e para antes do botão.
+- ✅ Conferido no navegador (dados fictícios): 8 linhas de 40px + "Ver todos os 20" · abrir e
+  recolher · filtros (Avaliei 13, Em andamento 3, Encerrados 17) · busca mostra todos · clique na
+  linha só avisa · alternar Atual/Enxuto (o foco volta ao botão) · "Sair" volta aos testes de
+  verdade no desenho ATUAL · 375px com o menu recolhido e aberto · contraste nos 23 temas (texto
+  ≥ 4,7; ✓ ≥ 4,5; borda dos botões do aviso ≥ 3,3). Nenhum erro de script. Dados de teste limpos.
+- ⚠️ **EM ABERTO:**
+  - 📌 Ele ainda não disse se aprova. Se aprovar: no `inicio()`, trocar `SIM && S.enxuto` por
+    `true` (ou tirar a condição) e apagar `linhaHTML`/`resultadoHTML` e as classes `.sn-c2..c5`.
+  - Decisões minhas dentro da proposta, para ele confirmar: tirar o "de 5", tirar "Sua
+    preferida" da lista, o ✓ sem palavra, e o corte em 8.
+  - "Para você avaliar" não mudou (com 5 testes ocupa 386px).
+  - Não testei em aparelho de verdade, só na emulação de 375px.
+
 ### ⭐ 2026-12-04 (b) — PC da Empresa — **Análise sensorial**: SIMULAÇÃO da tela inicial cheia (`?simular=sensorial`)
 Pedido (print da tela com 1 teste para avaliar e 1 no histórico): "Pensando que aqui teremos
 diversos, ou seja, vai ficar ruim e carregado no dia a dia. Crie uma simulação, uns 20 de
