@@ -422,6 +422,43 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-04 (a) — PC da Empresa — **Análise sensorial › tela inicial**: "Para você avaliar" em linhas discretas, por dia
+Pedido (print da tela inicial com 1 cartão grande e botão azul): "Não quero que chame tanta
+atenção assim, esse, para você avaliar, pense em algo diferente, pois poderemos ter em uma
+única sensorial, até 4 itens ou mais".
+- ⭐ **Par novo: `hub-assets/hub-sensorial2.js` + `.css`** (regra do número na ponta: o `1` ficou
+  como estava e a tag do `index.html` aponta para o `2`; voltar atrás = apontar para o `1`). No
+  `index.html` mudaram só as 2 tags e 3 comentários.
+- **Era** um cartão grande por teste (até 440px, "Avaliar" azul cheio de 44px) + pílula azul no
+  cabeçalho. **Agora** é UMA folha com uma linha por teste, do mesmo peso das linhas do
+  Histórico: título, embaixo "produto · N amostras · N perguntas", e um "Avaliar" CONTORNADO à
+  direita.
+  - Agrupadas por DIA (`pendGruposHTML`): o dia vira uma faixa ("Hoje · 4 testes",
+    "09 dez · em 5 dias · 2 testes") e a data deixa de se repetir em cada linha. Uma sensorial =
+    os testes do mesmo dia. ⚠️ Agrupa por `data`, NÃO por `meetingId` — escolha minha: a tela já
+    ordenava por data e nem todo teste tem reunião.
+  - A LINHA inteira abre a avaliação (o `data-avaliar` está na linha); o botão não tem ação
+    própria, o clique dele sobe. Ele existe para o teclado (`aria-label="Avaliar <título>"`).
+  - A pílula do cabeçalho ("N testes esperando sua avaliação") ficou neutra: cor de folha, letra
+    comum. O único azul cheio da tela agora é o "Novo teste".
+  - Teste sem data cai num grupo "Sem data", que vem PRIMEIRO (ordem de texto). Não mexi.
+- 🐞 Pego na conferência: com `flex-wrap:nowrap` a linha espremia o título até UMA LETRA por
+  linha em 375px com o menu do app aberto (sobram ~95px). Agora a linha quebra e o título tem
+  base de 120px: faltando espaço o botão desce; com o menu recolhido (~250px) ele fica ao lado.
+- ✅ Conferido no navegador com testes fictícios (véu cinza `#dedede` e véu verde-água; nada
+  gravado): 1 teste ("Hoje", sem contagem) · 4 no mesmo dia · 6 em dois dias · nenhum (volta o
+  aviso "Nada esperando você agora", sem pílula) · sem data · clique na linha e no botão abrem
+  o Responder do teste certo · 1400px (linha de 59px, a mesma do Histórico) e 375px · no celular
+  o toque abre a folha em tela cheia. Contraste nos 23 temas: texto ≥ 4,7 e borda do botão
+  ≥ 3,2. Depois de trocar o número, conferi de novo que a página carrega o par `2`. Nenhum erro
+  de script. Dados de teste limpos.
+- ⚠️ **EM ABERTO:**
+  - 📌 Ele pediu "algo diferente" e eu escolhi o formato (linhas por dia) SEM mostrar antes. Se
+    não gostar, os cartões estão no `hub-sensorial1` — basta voltar a tag.
+  - Não conferi com os testes de verdade dele nem em aparelho real.
+  - No celular a tela inicial continua dependendo da casca do app (menu de 210px): com o menu
+    aberto as linhas ficam com ~95px de largura. Assunto do app inteiro — ele decide.
+
 ### 2026-12-03 (d) — PC da Empresa — **Análise sensorial › Resultados**: sem Insights, Ranking + Por atributo numa tela só
 Pedido (print da aba Insights): "Pode tirar insights e daí deixa ranking e por atributo numa
 tela só". Só o `index.html`.
