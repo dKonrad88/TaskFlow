@@ -422,6 +422,30 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-04 (h) — PC da Empresa — **Comercial › Positivação**: só o item no menu (a tela vem depois)
+Ele abriu o assunto — "a ideia é construir uma tela, no comercial, sobre positivação" — e pediu só
+o primeiro passo: "Cria primeiro só o nome no menu por enquanto".
+- **O que é positivação (palavras dele):** "um ou mais produtos, que nosso comercial coloca foco em
+  venda, ou seja, melhores condições de preços, valores, volumes e assim por diante".
+  Mês de teste: **novembro/2026**.
+- ⭐ **EXCEÇÃO À REGRA DO DADO REAL, dada por ele para ESTA tela:** "Pode usar os nomes reais,
+  porém não coloca o sobrenome junto. E os valores, deixa os reais também."
+  - Vale só para a Positivação. As outras telas seguem com amostra fictícia.
+  - ⚠️ **Leitura minha, a confirmar quando o dado chegar:** "nomes" = PESSOAS (vendedor,
+    representante), só o primeiro nome. Nome de CLIENTE e razão social ele não citou — não entram
+    sem ele dizer. Nome de produto: perguntar se aparecer algum que não seja da linha Klain.
+- **Feito (só `index.html`, nenhum asset):**
+  - `COM_MENU` ganhou `['positivacao','ti-target-arrow','Positivação']`, último do grupo Comercial
+    (Pedidos · Marcas Próprias · Entrega diária · Positivação).
+  - `renderComercial()` ganhou o ramo `comercialView==='positivacao'`, que mostra só o título.
+    Sem subtítulo "em construção": é a regra do `hubHead` (sem selo).
+- ✅ Conferido no navegador (localhost): item aparece no grupo, com ícone, e fica marcado · clique
+  abre a tela com o título · Pedidos continua abrindo · recarregar a página volta para a
+  Positivação · nenhum erro de script.
+- ⏳ **PRÓXIMO:** ele manda o dado de novembro. Seguir a ordem da casa (blueprint → mockup →
+  construir) e fazer a tela em asset próprio (`hub-positivacao1.js` + `.css`), como as outras do
+  Comercial. Não abri o site publicado no navegador (só `curl`).
+
 ### 2026-12-04 (g) — PC da Empresa — **Cabeçalho**: saem a busca e o avatar, a Nuvem vem para fora
 Pedido dele (print da tela, apontando o cabeçalho): "tire o buscar tarefas e o ícone D, pois essa
 parte não precisa. Traga pra fora o ícone da nuvem, para baixar ou enviar para a nuvem".
