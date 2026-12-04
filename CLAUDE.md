@@ -422,6 +422,66 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-04 (i) — PC da Empresa — **Comercial › Positivação**: a tela, no formato GRADE
+Ele mandou 4 prints (a planilha "PCP. IMPORTANTE" e três telas do Power BI da positivação da
+batata, novembro) e disse: "é extremamente confuso de entender e saber o que estamos olhando,
+precisamos algo leve visualmente, porém mais fácil de entender, e com nomes melhores". Pediu
+"07 mockups de ideias" antes de fazer.
+- **Os 7 mockups** estão em `claude.ai/artifact/CGuqcdANRfZ3PEJLVfW3nh` (quadro "Positivação: 7
+  ideias de tela"): 1 Placar · 2 Grade · 3 Faixas · 4 Volume · 5 Ritmo · 6 Fichas · 7 Lista e
+  detalhe. Não renderizei o quadro para olhar (só conferi tamanho por conta).
+- **Escolha dele:** "Pode fazer o modelo 01, que é o grade".
+  ⚠️ **AMBÍGUO, A CONFIRMAR:** no quadro o **01 é o Placar** e o **Grade é o 02**. Fui pelo NOME
+  (Grade). Se ele queria o Placar: o desenho está no quadro e o `calc()` do asset já entrega
+  tudo o que ele usa — é trocar só o que desenha.
+- **Nomes novos (os da planilha confundiam):** Meta (era "Total") · Vendido (era "Execução" e
+  "Atingido") · Falta (era "Diferença") · Bonificação. As semanas aparecem pela DATA, em ordem
+  de calendário (02 a 08/11, 09 a 15/11, 16 a 22/11, 23 a 29/11): na planilha vinham como
+  "Semana 1..4" (número do ciclo de rota) e fora de ordem — a "Semana 4" é a primeira do mês.
+- **Feito:**
+  - ⭐ **Par novo `hub-assets/hub-positivacao1.js` + `hub-positivacao1.css`** (namespace `PSV`,
+    prefixo `.psv-`). Próxima mudança = **2**, e o 1 fica no repo.
+  - `index.html`: duas tags no fim do `<body>` + o ramo `comercialView==='positivacao'` do
+    `renderComercial()` agora chama `PSV.render(main)` (com o aviso "Não foi possível carregar"
+    se o asset faltar, igual a Marcas e Entrega diária).
+  - **A tela:** título + duas etiquetas à direita (Batata · Novembro 2026) → faixa de resumo
+    (Vendido 3.717 kg · 58% · Meta 6.402 kg · Falta 2.685 kg · Metas semanais batidas 19 de 56
+    · Bonificação R$ 18.500) → grade: linha "Todos" + 14 representantes, do maior para o menor
+    percentual do mês; colunas = 4 semanas + Mês + Bonificação. Cada célula: percentual,
+    "vendido de meta" em kg (inteiro) e uma barrinha até 100%. Bateu a meta = fundo verde + ✓
+    + barra cheia (nunca só a cor). A dica do mouse traz os kg exatos e quanto falta ou passou.
+  - Só leitura: sem estado, sem `localStorage`, sem botão.
+- ⚠️ **Decisões minhas, que ele não ditou:**
+  - As etiquetas do cabeçalho NÃO são botões e a engrenagem do mockup NÃO entrou: hoje só
+    existe uma positivação e nada para configurar. Com mais de um produto ou mês, viram
+    seletores (`POSITIVACOES` no asset já é uma lista).
+  - Saiu a legenda do rodapé do mockup ("✓ bateu a meta · cada célula mostra…"): a regra da
+    casa é sem texto explicativo fixo. A unidade foi para dentro da célula ("378 de 202 kg").
+  - Quem NÃO bateu nunca aparece como 100% (99,6% vira 99%), para a célula não se contradizer.
+  - Folha estreita (menu aberto em tela pequena): o "vendido de meta" desce para baixo do
+    percentual em todas as células (`@container`), e abaixo de 940px a grade rola de lado com
+    o nome preso à esquerda.
+- 🚨 **DIVERGÊNCIA NOS DADOS DELE (avisado, sem resposta ainda):** a planilha do PCP dá
+  "Execução" de **3.955,85 kg** (877,77 · 1.012,61 · 1.092,38 · 973,09); a soma do "Atingido"
+  dos 14 representantes no Power BI dá **3.717,35 kg** (784,46 · 796,83 · 1.129,64 ·
+  1.006,42) — 238,50 kg a menos, e não é a mesma diferença em cada semana. A META bate
+  (6.401,89). A tela usa os números por representante, para tudo somar. Li de PRINT: pode ser
+  outro canal de venda ou as duas fontes tiradas em momentos diferentes.
+- **Dado real:** vale a exceção do item (h) — primeiro nome, sem sobrenome, e valores reais.
+  Código do representante, cidade, cliente e razão social NÃO entraram.
+  Bonificação é a que veio no dado (R$ 1.000 por semana batida; um caso de R$ 500): a regra
+  de quanto se paga não é calculada na tela.
+- 🎨 **Cores medidas nos 23 temas, contra a própria célula:** letra pequena ≥ 4,9 (pior: Rosa)
+  · cabeçalhos e rótulos ≥ 6,0 · barras ≥ 3,2 · ✓ ≥ 5,0. Azul e verde são FIXOS (não
+  `--blue-mid`, que no tema Brasil é verde). `--psv-sub` é 90% do `--text`: com os 80% da
+  Sensorial dava 3,8 no Rosa.
+- ✅ Conferido no navegador (localhost): 16 linhas, 21 células verdes (19 semanais + 2 do mês)
+  · totais batem com a conta à mão · larguras 1680, 1366, 1024 e 820 sem texto estourando ·
+  tema claro e escuro · recarregar volta para a tela · nenhum erro de script.
+- **Não conferido:** o site publicado no navegador (só `curl`); celular de verdade.
+- ⏳ **PRÓXIMO:** ele dizer (a) se era mesmo o Grade, (b) qual total de vendido é o certo,
+  (c) de onde o dado vai vir todo mês (hoje está escrito no asset).
+
 ### 2026-12-04 (h) — PC da Empresa — **Comercial › Positivação**: só o item no menu (a tela vem depois)
 Ele abriu o assunto — "a ideia é construir uma tela, no comercial, sobre positivação" — e pediu só
 o primeiro passo: "Cria primeiro só o nome no menu por enquanto".

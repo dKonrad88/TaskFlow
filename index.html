@@ -15826,9 +15826,9 @@ const _comFechadas={};           // linhas recolhidas — estado de tela, não p
 // Marcas Próprias (nov/2026): porte da tela do SisPro — código em hub-assets/hub-marcas7.js (MP.render).
 // Cobertura (nov/2026): planilha de semanas por produto — código em hub-assets/hub-cobertura2.js (CBP.render).
 // Não confundir com PCP › Cobertura (dias de estoque), que segue no PCP.
-// Positivação (04/12/2026): por enquanto SÓ o item no menu e a tela com o título — o Diego pediu
-// "cria primeiro só o nome no menu". Positivação = um ou mais produtos em que o Comercial põe foco
-// de venda (melhores condições de preço, valor, volume). Mês de teste: novembro/2026.
+// Positivação (04/12/2026): tela própria em hub-assets/hub-positivacao1.js (PSV.render) — a GRADE
+// representante × semana que o Diego escolheu entre 7 mockups. Positivação = um ou mais produtos em
+// que o Comercial põe foco de venda (melhores condições de preço, valor, volume). Mês de teste: novembro/2026.
 // ⚠️ EXCEÇÃO à regra do dado real, dada por ele para ESTA tela: pode usar o nome real das pessoas
 // (só o primeiro nome, SEM sobrenome) e os valores reais. Não vale para as outras telas.
 const COM_MENU=[['pedidos','ti-shopping-cart','Pedidos'],['marcas','ti-tags','Marcas Próprias'],['cobertura','ti-table','Entrega diária'],['positivacao','ti-target-arrow','Positivação']];
@@ -15976,8 +15976,12 @@ function renderComercial(){
     else main.innerHTML=_cpTela('Entrega diária','', '<p style="color:var(--text3)">Não foi possível carregar a Entrega diária.</p>');
     return;
   }
-  // Positivação: ainda sem conteúdo — só o título (ver o comentário junto de COM_MENU).
-  if(comercialView==='positivacao'){ main.innerHTML=_cpTela('Positivação','',''); return; }
+  // Positivação: tela própria (hub-assets/hub-positivacao1.js) — grade representante × semana.
+  if(comercialView==='positivacao'){
+    if(window.PSV && typeof PSV.render==='function') PSV.render(main);
+    else main.innerHTML=_cpTela('Positivação','', '<p style="color:var(--text3)">Não foi possível carregar a Positivação.</p>');
+    return;
+  }
   // Atrasados (nov/2026): tela própria em hub-assets/hub-atrasados2.js (ATR.render) — gráfico + tabela.
   // "Pedidos em aberto" foi substituída por Atrasados (Diego, 19/11/2026): estado/link antigo redireciona.
   if(_comAba==='aberto') _comAba='atrasados';
@@ -48257,4 +48261,6 @@ function importarDadosJSON(){
 <script src="hub-assets/hub-organograma1.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-sensorial6.css">
 <script src="hub-assets/hub-sensorial6.js"></script>
+<link rel="stylesheet" href="hub-assets/hub-positivacao1.css">
+<script src="hub-assets/hub-positivacao1.js"></script>
 </body></html>

@@ -1,0 +1,93 @@
+/* ══ Comercial › Positivação — formato GRADE (representante × semana) ═══════════════════════════
+   Prefixo .psv- · par do hub-positivacao1.js (namespace PSV).
+
+   Mesmas regras de cor da Análise sensorial (hub-sensorial6.css):
+   · o fundo da página NÃO é `--bg` (por cima vai o "véu" da Aparência, de cor escolhida por cada
+     pessoa). Por isso todo texto miúdo fica DENTRO de uma folha de cor conhecida (`--psv-sup`),
+     e direto sobre a página só vão o título e as etiquetas, que têm fundo próprio;
+   · `--psv-sub` é o texto secundário (90% do `--text` sobre a folha). ⚠️ Não clarear: aqui ele
+     cai sobre células COLORIDAS, e com os 80% da Sensorial a letra de 11,5px dava 3,8 no tema
+     Rosa e 4,0 no Amarelo (medido nos 23 temas em 04/12/2026).
+   · Azul = quanto chegou da meta · verde = bateu a meta. São cores FIXAS (não `--blue-mid`):
+     no tema Brasil o `--blue-mid` é verde e as duas leituras se confundiriam. Bater a meta
+     nunca depende só da cor: a célula ganha também o ✓ e a barra cheia.
+   · A grade se adapta à largura da FOLHA (`@container`), não à da janela: a folha encolhe com
+     o menu lateral aberto. */
+.psv{ --psv-lin:#7a8496;
+  --psv-sup:color-mix(in srgb, var(--bg) 45%, #fff);
+  --psv-fio:color-mix(in srgb, var(--psv-lin) 38%, transparent);
+  --psv-sub:color-mix(in srgb, var(--text) 90%, var(--psv-sup));
+  --psv-azul:#1f5fa8; --psv-verde:#1f8a4c; --psv-verde-tx:#17663a;
+  --psv-cel:color-mix(in srgb, var(--text) 6%, var(--psv-sup));
+  --psv-cel-mes:color-mix(in srgb, var(--text) 10%, var(--psv-sup));
+  --psv-cel-ok:color-mix(in srgb, var(--psv-verde) 16%, var(--psv-sup));
+  --psv-trk:color-mix(in srgb, var(--psv-azul) 20%, var(--psv-sup));
+  --psv-trk-ok:color-mix(in srgb, var(--psv-verde) 34%, var(--psv-sup));
+  max-width:1280px; color:var(--text); font-size:13px; line-height:1.35; }
+body.dark .psv{ --psv-sup:color-mix(in srgb, var(--bg) 95%, #fff);
+  --psv-azul:#7aa7ee; --psv-verde:#4ade80; --psv-verde-tx:#4ade80; }
+.psv *{ box-sizing:border-box; }
+
+/* ── etiquetas do cabeçalho (produto e mês). NÃO são botões: hoje só existe uma positivação.
+      Quando houver mais de uma, é aqui que entram os seletores. ─────────────────────────── */
+.psv-chip{ display:inline-flex; align-items:center; min-height:32px; padding:0 13px;
+  border-radius:9px; background:var(--psv-sup); border:1px solid var(--psv-fio);
+  color:var(--text); font-size:13px; font-weight:600; white-space:nowrap; }
+
+/* ── faixa de resumo ─────────────────────────────────────────────────────────────────────── */
+.psv-resumo{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:14px 44px;
+  margin:0 0 16px; padding:16px 22px; border-radius:14px;
+  background:var(--psv-sup); border:1px solid var(--psv-fio); }
+.psv-k-r{ font-size:12px; color:var(--psv-sub); }
+.psv-k-v{ margin-top:2px; font-size:20px; font-weight:700; line-height:1.2; color:var(--text); }
+
+/* ── a grade ─────────────────────────────────────────────────────────────────────────────── */
+.psv-folha{ padding:14px 20px 10px; border-radius:14px; background:var(--psv-sup);
+  border:1px solid var(--psv-fio); overflow-x:auto; container-type:inline-size; }
+.psv-grade{ min-width:940px; }
+.psv-lin{ display:flex; align-items:stretch; gap:10px; padding:5px 0;
+  border-top:1px solid var(--psv-fio); }
+.psv-lin.cab{ align-items:center; padding:0 0 8px; border-top:0;
+  font-size:12px; font-weight:700; color:var(--psv-sub); }
+
+/* o nome fica preso à esquerda quando a grade rola de lado (folha estreita). A margem negativa
+   + o recuo fazem a caixa dele cobrir também os 20px de respiro da folha: sem isso as células
+   que passam por baixo apareciam nessa faixa, à esquerda do nome. */
+.psv-nome{ flex:0 0 138px; min-width:0; display:flex; align-items:center;
+  margin-left:-20px; padding-left:20px;
+  position:sticky; left:-20px; z-index:1; background:var(--psv-sup);
+  font-size:14px; font-weight:600; color:var(--text);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.psv-lin.cab .psv-nome{ font-size:12px; font-weight:700; color:var(--psv-sub); }
+.psv-lin.tot .psv-nome{ font-weight:700; }
+
+.psv-c{ flex:1 1 0; min-width:0; padding:6px 10px 7px; border-radius:8px;
+  background:var(--psv-cel); }
+.psv-c.mes{ flex:1.25 1 0; background:var(--psv-cel-mes); }
+.psv-c.ok{ background:var(--psv-cel-ok); }
+.psv-lin.cab .psv-c{ padding:0 10px; background:none; }
+
+.psv-ct{ display:flex; align-items:baseline; justify-content:space-between; gap:0 6px; }
+.psv-pct{ display:inline-flex; align-items:center; gap:4px; font-size:14px; font-weight:700;
+  color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.psv-pct .ti{ font-size:14px; color:var(--psv-verde-tx); }
+.psv-txt{ font-size:11.5px; color:var(--psv-sub); white-space:nowrap;
+  font-variant-numeric:tabular-nums; }
+.psv-bar{ display:block; margin-top:5px; height:4px; border-radius:2px;
+  background:var(--psv-trk); overflow:hidden; }
+.psv-bar i{ display:block; height:100%; border-radius:2px; background:var(--psv-azul); }
+.psv-c.ok .psv-bar{ background:var(--psv-trk-ok); }
+.psv-c.ok .psv-bar i{ background:var(--psv-verde); }
+
+.psv-bon{ flex:0 0 96px; display:flex; align-items:center; justify-content:flex-end;
+  font-size:13px; font-weight:600; color:var(--text); white-space:nowrap;
+  font-variant-numeric:tabular-nums; }
+.psv-lin.cab .psv-bon{ font-size:12px; font-weight:700; color:var(--psv-sub); }
+.psv-lin.tot .psv-bon{ font-weight:700; }
+.psv-bon.zero{ font-weight:400; color:var(--psv-sub); }
+
+/* folha estreita: em TODAS as células o "vendido de meta" desce para baixo do percentual
+   (se cada célula decidisse sozinha, a linha ficaria com células de dois formatos). */
+@container (max-width:1120px){
+  .psv-ct{ flex-direction:column; align-items:flex-start; gap:1px; }
+}
