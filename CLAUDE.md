@@ -422,6 +422,46 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-12-04 (b) — PC da Empresa — **Análise sensorial**: SIMULAÇÃO da tela inicial cheia (`?simular=sensorial`)
+Pedido (print da tela com 1 teste para avaliar e 1 no histórico): "Pensando que aqui teremos
+diversos, ou seja, vai ficar ruim e carregado no dia a dia. Crie uma simulação, uns 20 de
+histórico e uns 5 para fazer, para vermos como será. Não precisa ter o conteúdo interno de cada
+teste, somente a parte de fora, para simularmos ali".
+- ⭐ **Como abrir:** `https://dkonrad88.github.io/TaskFlow/?simular=sensorial`. O app sobe e cai
+  direto na Análise sensorial com 25 testes de mentira: 5 para avaliar (4 hoje + 1 daqui a 6
+  dias) e 20 no histórico (3 em andamento já avaliados + 17 encerrados: vitória, empate, sem
+  avaliação, com e sem identidade revelada, com e sem a participação da conta).
+- **Par novo `hub-sensorial3.js` + `.css`** (regra do número) e um arquivo novo,
+  `hub-assets/hub-sensorial-sim1.js`, que SÓ é baixado quando o endereço tem o parâmetro.
+  - `hub-sensorial3.js`: `var SIM` (a lista fictícia), `SENS.simular(lista|null)`,
+    `SENS.simulando()`; `testes()` devolve a `SIM` quando ela existe.
+  - 🚨 A lista fictícia fica SÓ nessa variável. Não entra em `sensorialTestes` e não é gravada —
+    conferido: depois da simulação o `taskflow_sensorial` tinha só o teste de exemplo.
+  - Na simulação nada abre: linha, "Abrir"/"Ver resultado" e "Novo teste" respondem com um aviso
+    ("Simulação: aqui os testes não abrem"). Filtros e busca funcionam de verdade.
+  - Um aviso flutuante embaixo ("Simulação · dados fictícios · Sair") — fora do fluxo, para a
+    tela ficar igual à do dia a dia. "Sair" desliga e tira o parâmetro do endereço.
+  - Datas contadas a partir de HOJE (não envelhece); notas por sorteio de semente fixa (a tela é
+    a mesma toda vez). As respostas usam o TEXTO das opções da escala `hedonica` como está na
+    biblioteca na hora — se alguém renomear as opções, continua calculando.
+  - ⚠️ O boot do app é assíncrono e termina restaurando a última tela: a simulação espera
+    `_mcBoot` virar true (última linha do boot) antes de navegar; em 8s abre assim mesmo.
+  - Produtos e títulos são genéricos e inventados (repo público).
+- 📏 **O que a simulação mostrou** (1400px, tema claro, véu cinza): a página fica com ~2000px.
+  "Para você avaliar" com 5 = 386px (cabe na primeira tela). O Histórico com 20 = 1346px (65px
+  por linha), mais de duas telas de rolagem. O peso está no Histórico, não na lista de avaliar.
+- ✅ Conferido no navegador: 5 + 20 · contagem do cabeçalho · filtros (Avaliei 13, Em andamento
+  3, Encerrados 17) · busca sem acento · cliques não abrem nada · sair para outra tela e voltar
+  mantém · "Sair" volta aos testes de verdade e limpa o endereço · sem o parâmetro o arquivo da
+  simulação nem é baixado. Nenhum erro de script. Dados de teste limpos.
+- ⚠️ **EM ABERTO:**
+  - 📌 A simulação é uma ferramenta para DECIDIR o desenho do Histórico; a decisão é dele. O
+    desenho NÃO mudou. Ofereci montar uma versão enxuta dentro da simulação para comparar.
+  - Quando não servir mais: apagar `hub-sensorial-sim1.js` e o bloco `simular=sensorial` no fim
+    do `hub-sensorialN.js` (`SIM`/`simular` podem sair junto).
+  - Não há rascunho na simulação (o app ainda não cria rascunho).
+  - Só vi no navegador daqui (1400px). NÃO conferi a simulação em largura de celular.
+
 ### 2026-12-04 (a) — PC da Empresa — **Análise sensorial › tela inicial**: "Para você avaliar" em linhas discretas, por dia
 Pedido (print da tela inicial com 1 cartão grande e botão azul): "Não quero que chame tanta
 atenção assim, esse, para você avaliar, pense em algo diferente, pois poderemos ter em uma
