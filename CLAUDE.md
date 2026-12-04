@@ -422,6 +422,50 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-04 (f) — PC da Empresa — **Análise sensorial**: tipo "Opções %" sai do seletor · três cores em "Por atributo"
+Dois pedidos seguidos, os dois só no `index.html` (nenhum asset mudou, nenhum número novo).
+
+**1. "Tire fora a opção de %, deixa só nota e texto"** (print da janela "Editar resposta").
+- O seletor de TIPO da resposta tem agora dois botões: **Nota** e **Texto**. O "Opções /
+  distribuição %" saiu. Resposta nova nasce Nota, como antes.
+- ⚠️ **Decisão minha, ele NÃO pediu e NÃO confirmou:** resposta que já é do tipo antigo
+  (`tipo:'opcoes'`) NÃO foi convertida. As duas do seed — "Dulçor (ponto ideal)" e "Descrição
+  da textura" — continuam dando resultado em % até alguém abrir cada uma e escolher Nota ou
+  Texto. Motivo: virar Nota sozinha mudaria a média geral e o ranking de testes JÁ feitos, e no
+  Dulçor a ordem atual das opções faria "Extremamente doce" ser a nota 5 (em Nota a primeira
+  opção é a melhor) — a escala dele é de "ponto ideal", o melhor fica no MEIO.
+  - Na janela, a resposta antiga abre com nenhum dos dois marcado e uma linha: "Tipo antigo, com
+    resultado em %. Escolha Nota ou Texto para trocar." A linha só existe nesse caso e some ao
+    escolher. Salvar sem escolher mantém o tipo antigo.
+  - Na lista "Respostas" o rótulo virou "Opções em % (tipo antigo)".
+  - O seed (`_sensRespostasSeed`), `SENS_ESCALAS_LEGADO`, a pergunta `custom` e a tabela de
+    resultados em % ficaram como estavam: ainda servem ao dado antigo.
+- **Onde:** `_sensRenderRespostasModal` (const `antigo`), `SENS_TIPO_LABEL`, e o aviso junto de
+  `LS_SENS_RESPOSTAS`.
+
+**2. "Deixamos somente 03 cores (…) Verde a maior nota do atributo, vermelho a menor e preto,
+normal, os demais"** (print dos Resultados).
+- Tabela "Por atributo": a cor de cada nota vem agora da comparação DENTRO da linha. Antes eram
+  faixas fixas (4 ou mais verde, 3 ou mais âmbar, abaixo vermelho) — o âmbar saiu.
+  - compara a nota como aparece (duas casas): número igual, cor igual;
+  - empate na maior = todas verdes; empate na menor = todas vermelhas;
+  - todas iguais, ou uma amostra só com nota = sem cor; amostra sem nota ("—") fica de fora.
+- Vermelho com cor própria, `--sens-verm` (definida em `_SENS_TELA_CSS`: `#b91c1c` nos temas
+  claros, `#fb8a8a` nos escuros). O `--danger` do app dava 2,9 de contraste em alguns temas;
+  este mede 5,8 ou mais (claros) e 5,2 ou mais (escuros) nos 23 temas. Verde = `--sn-verde`,
+  o mesmo do 1º lugar dos cartões.
+- Os cartões "Aceitação geral" não mudaram (1º verde, os outros na cor do texto). O modo
+  Apresentar não tem tabela por atributo. As linhas em % continuam sem cor.
+- **Onde:** `_sensAtribTabela`, dentro de `renderTesteSensorial`.
+
+- ✅ Conferido no navegador (localhost, teste fictício só na memória, nunca gravado): linha com
+  notas distintas · empate em cima e embaixo · todas iguais · amostra sem nota · tema claro e
+  escuro · janela da resposta antiga (dois botões, linha de aviso) · escolher Nota tira o aviso ·
+  "Voltar" não grava nada · resposta nova (Nota marcada) e Texto. Nenhum erro de script. Dados
+  de teste limpos.
+- ⚠️ **EM ABERTO:** o que fazer com "Dulçor" e "Descrição da textura" é dele (ver item 1). Não
+  conferi com os testes de verdade nem abri o site publicado no navegador (só `curl`).
+
 ### 2026-12-04 (e) — PC da Empresa — **Análise sensorial**: UMA lista enxuta, filtros Todos · Encerrados · Para avaliar
 Ele viu a simulação no modo "Enxuto" e decidiu (com print): "Vamos deixar somente essas
 informações. E daí teria Todos, Encerrados, Para avaliar (Em andamento estaria junto ali, ou

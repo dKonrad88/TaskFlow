@@ -19722,7 +19722,12 @@ const LS_SENSORIAL = 'taskflow_sensorial';
 
 // Biblioteca de escalas (tipos de pergunta) — reaproveitáveis entre testes
 // ── Biblioteca de "Respostas" (conjuntos reutilizáveis) — editável pelo usuário, p/ ganhar velocidade.
-// tipo: 'nota' (opções da melhor→pior → média + Ranking) | 'opcoes' (distribuição %) | 'texto' (comentário).
+// tipo: 'nota' (opções da melhor→pior → média + Ranking) | 'texto' (comentário).
+// ⚠️ (04/12/2026) O tipo 'opcoes' (distribuição %) NÃO pode mais ser escolhido — pedido do Diego:
+//    "Tire fora a opção de %, deixa só nota e texto". Ele saiu só do seletor da janela "Editar
+//    resposta". Resposta que JÁ é 'opcoes' (as duas do seed abaixo, pergunta 'custom', dado
+//    antigo) continua funcionando igual, com o resultado em %, até alguém abrir e escolher Nota
+//    ou Texto: converter sozinho mudaria a média e o ranking de testes já feitos.
 const LS_SENS_RESPOSTAS='taskflow_sens_respostas';
 let sensRespostas=null;
 function _sensRespostasSeed(){
@@ -19967,6 +19972,11 @@ function _sensEstreito(){ return !!(window.matchMedia && window.matchMedia(_SENS
 if(window.matchMedia){ try{ window.matchMedia(_SENS_MQ_ESTREITO).addEventListener('change', ()=>{ if(document.getElementById('sens-tab-body')) renderTesteSensorial(); }); }catch(e){} }
 const _SENS_TELA_CSS=`<style>
 .sens-folha{ background:var(--sn-sup,var(--card)); border:1px solid var(--sn-fio,rgba(122,132,150,.38)); border-radius:14px; padding:20px 22px 26px; box-shadow:0 1px 2px rgba(15,23,42,.06); }
+/* (04/12/2026) vermelho da MENOR nota na tabela "Por atributo". Cor propria, clara/escura como o
+   --sn-verde: o --danger do app dava 2,9 de contraste em alguns temas. Medido nos 23 temas contra a
+   folha: 5,8 ou mais nos claros, 5,2 ou mais nos escuros. (Sem crase aqui: isto e uma template string.) */
+.sens-folha{ --sens-verm:#b91c1c; }
+body.dark .sens-folha{ --sens-verm:#fb8a8a; }
 .sens-cab{ display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"tit aco"; gap:10px; align-items:start; }
 .sens-cab-t{ grid-area:tit; min-width:0; }
 .sens-cab-a{ grid-area:aco; display:flex; gap:8px; align-items:center; position:relative; }
@@ -20343,7 +20353,18 @@ function _sensResultadosHTML(t){
       const esc=_sensEsc(p);
       if(esc.tipo==='texto') return '';
       if(esc.tipo==='nota'){
-        const cels=t.amostras.map(a=>{ const m=_sensMediaPergunta(t,a.id,p); const val=m?m.media:null; const cor=val==null?'var(--sn-sub,var(--text2))':val>=4?'var(--success)':val>=3?'var(--amber)':'var(--danger)'; return `<td style="text-align:center; font-weight:700; color:${cor}; padding:7px 8px; font-size:12.5px;">${val!=null?val.toFixed(2).replace('.',','):'—'}</td>`; }).join('');
+        // ⭐ (04/12/2026) TRÊS cores, comparando as amostras DENTRO do atributo (a linha) — pedido
+        //    do Diego: "Verde a maior nota do atributo, vermelho a menor e preto, normal, os
+        //    demais". Antes a cor vinha de faixas fixas (4 ou mais verde, 3 ou mais âmbar, abaixo
+        //    vermelho) e a linha podia sair toda de uma cor só.
+        //    · compara a nota como ela APARECE (duas casas): número igual na tela, cor igual;
+        //    · empate na maior = todas verdes; empate na menor = todas vermelhas;
+        //    · todas iguais (ou uma amostra só com nota) = nenhuma cor: não há maior nem menor.
+        //    Cores: verde `--sn-verde` (o mesmo do 1º lugar dos cartões) e vermelho `--sens-verm`
+        //    (definido em _SENS_TELA_CSS); o `--danger` do app é fraco em vários temas.
+        const notas=t.amostras.map(a=>{ const m=_sensMediaPergunta(t,a.id,p); return m?m.media.toFixed(2):null; });
+        const nums=notas.filter(v=>v!=null).map(Number), maior=nums.length?Math.max(...nums):null, menor=nums.length?Math.min(...nums):null;
+        const cels=notas.map(v=>{ const n=v==null?null:+v; const cor=n==null?'var(--sn-sub,var(--text2))':maior===menor?'var(--text)':n===maior?'var(--sn-verde,var(--success))':n===menor?'var(--sens-verm,var(--danger))':'var(--text)'; return `<td style="text-align:center; font-weight:700; color:${cor}; padding:7px 8px; font-size:12.5px;">${v!=null?v.replace('.',','):'—'}</td>`; }).join('');
         return `<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:7px 8px; color:var(--text); font-size:12.5px; font-weight:600;">${escapeHTML(p.texto)}</td>${cels}</tr>`;
       }
       const head=`<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:8px 8px 2px; color:var(--text); font-size:12.5px; font-weight:600;">${escapeHTML(p.texto)} <span style="font-size:10px; color:var(--sn-sub,var(--text2)); font-weight:500;">· %</span></td>${t.amostras.map(()=>'<td></td>').join('')}</tr>`;
@@ -20440,7 +20461,8 @@ function sensEdSetAvaliar(i,val){ if(!sensEditorBuf.oQueAvaliar) return; sensEdi
 function sensEdDelAvaliar(i){ if(!sensEditorBuf.oQueAvaliar) return; sensEditorBuf.oQueAvaliar.splice(i,1); renderSensorialEditor(); }
 // ── Biblioteca de Respostas: gerenciador (criar / editar / apagar). ──
 let _sensRespEdit=null; // resposta em edição (buffer) ou null = modo lista
-const SENS_TIPO_LABEL={nota:'Nota (média / ranking)', opcoes:'Opções (distribuição %)', texto:'Texto (comentário)'};
+// 'opcoes' só existe em resposta antiga (ver o aviso junto de LS_SENS_RESPOSTAS): o rótulo diz isso
+const SENS_TIPO_LABEL={nota:'Nota (média / ranking)', opcoes:'Opções em % (tipo antigo)', texto:'Texto (comentário)'};
 function _sensRespUsoCount(id){ let n=0; (sensorialTestes||[]).forEach(t=>(t.perguntas||[]).forEach(p=>{ if(p.escala===id) n++; })); return n; }
 function _sensAbrirGerenciarRespostas(){ _sensRespEdit=null; _sensRenderRespostasModal(); }
 function _sensRespNova(){ _sensRespEdit={ id:_sensRespNovoId(), nome:'', tipo:'nota', opcoes:['',''], _novo:true }; _sensRenderRespostasModal(); }
@@ -20475,6 +20497,10 @@ function _sensRenderRespostasModal(){
   let inner;
   if(_sensRespEdit){
     const b=_sensRespEdit;
+    // ⚠️ Só dois tipos para escolher (04/12/2026). Resposta do tipo antigo ('opcoes', em %) abre
+    //    com NENHUM dos dois marcado e uma linha avisando; salvar sem escolher mantém o tipo
+    //    antigo. A linha só aparece nesse caso — some assim que a pessoa escolhe.
+    const antigo = b.tipo!=='nota' && b.tipo!=='texto';
     const tipoBtn=(tp,lbl,desc)=>{ const on=b.tipo===tp; return `<button onclick="_sensRespSet('tipo','${tp}')" style="flex:1; text-align:left; background:${on?'var(--bg2)':'var(--bg3)'}; border:1.5px solid ${on?'var(--blue-mid)':'var(--border)'}; border-radius:9px; padding:9px 11px; cursor:pointer; font-family:inherit;"><div style="font-size:12.5px; font-weight:700; color:${on?'var(--blue-mid)':'var(--text)'};">${lbl}</div><div style="font-size:10px; color:var(--text3); margin-top:2px;">${desc}</div></button>`; };
     const opsEditor = b.tipo==='texto' ? `<div style="font-size:12px; color:var(--text3); background:var(--bg2); border:1px solid var(--border); border-radius:9px; padding:11px 13px;">Resposta livre (campo de texto). Não tem opções.</div>` : `
       <div style="font-size:10.5px; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.4px; margin-bottom:6px;">Opções ${b.tipo==='nota'?'(da melhor pra pior)':''} ${_hint('As alternativas que o avaliador escolhe. Mínimo 2.')}</div>
@@ -20494,11 +20520,11 @@ function _sensRenderRespostasModal(){
       <label style="font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; display:block; margin-bottom:5px;">Nome</label>
       <input value="${escapeAttr(b.nome)}" oninput="_sensRespSet('nome',this.value)" placeholder="Ex.: Aceitação, Intensidade do sabor…" style="width:100%; box-sizing:border-box; background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:9px 11px; font-size:13px; color:var(--text); font-family:inherit; margin-bottom:13px;">
       <label style="font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; display:block; margin-bottom:6px;">Tipo</label>
-      <div style="display:flex; gap:7px; margin-bottom:14px;">
+      <div style="display:flex; gap:7px; margin-bottom:${antigo?'7':'14'}px;">
         ${tipoBtn('nota','Nota','média + ranking')}
-        ${tipoBtn('opcoes','Opções','distribuição %')}
         ${tipoBtn('texto','Texto','comentário')}
       </div>
+      ${antigo?`<div style="font-size:11.5px; color:var(--text2); margin-bottom:14px;">Tipo antigo, com resultado em %. Escolha Nota ou Texto para trocar.</div>`:''}
       ${opsEditor}
       <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:18px;">
         <button onclick="_sensRespCancelar()" style="background:none; border:1px solid var(--border); color:var(--text2); border-radius:8px; padding:8px 16px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;">Voltar</button>
