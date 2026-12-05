@@ -422,6 +422,40 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-05 (c) — PC da Empresa — **Positivação**: diferença também na lista, e as caixas
+Perguntei se ele queria a diferença colorida na lista também. Resposta: "Sim, na lista também,
+e coloca tanto na lista como no card, as caixas faltantes também".
+- **Feito:**
+  - ⭐ **Par novo `hub-assets/hub-positivacao4.js` + `hub-positivacao4.css`** (cópia do 3 + a
+    mudança). O 3 fica no repo. Próxima mudança = **5**.
+  - **Cartões das semanas:** a linha virou "Falta: 1.216 kg · 715 caixas" (vermelho) —
+    as quatro: 715 · 443 · 144 · 277 caixas.
+  - **Lista por representante:** coluna nova entre o "vendido de meta" e o percentual, com a
+    mesma frase: "Passou: 368 kg · 216 caixas" em verde (Fernando, Vanderlei) e
+    "Falta: N kg · M caixas" em vermelho (os outros 12).
+  - `index.html`: só as duas tags e o nome do arquivo em dois comentários.
+- ⚠️ **Decisões minhas, que ele não ditou:**
+  - **Caixas = diferença EXATA em kg ÷ 1,7**, arredondada para caixa inteira (`kgPorCaixa` no
+    dado). Com menos de meia caixa a parte das caixas some. "1 caixa" no singular.
+  - Quando passou, as caixas aparecem também ("Passou: 368 kg · 216 caixas") — ele falou em
+    "caixas faltantes", mas deixar o excedente só em kg ficaria desigual.
+  - O kg escrito continua sendo a diferença dos inteiros mostrados (item (b)).
+  - O bloco do mês segue sem cor na letra ("Falta para a meta: 2.685 kg · 1.579 caixas"):
+    ele respondeu só sobre a lista.
+- **Largura (tudo por `@container`, agora com nome):**
+  - `psvcorpo` ≤ 900px: cada representante vira três linhas (nome + percentual · barra ·
+    kg à esquerda e diferença à direita). Antes era só ≤ 640px; com a coluna nova a barra
+    ficaria com menos de 200px. ≤ 460px: a diferença ganha uma linha só dela.
+  - `psvsem` (cada cartão é um contêiner) ≤ 185px de miolo: as caixas descem para a linha de
+    baixo e o " · " some. A frase mede 162px.
+- ✅ Conferido no navegador (localhost): contas batem à mão (ex.: Adelmo 330 de 442 → falta
+  112 kg, 66 caixas) · janelas de 1680, 1366, 1280, 1024, 820 e 700 sem nada cortado nem
+  sobreposto · tema claro e escuro olhados · o verde agora aparece de verdade (duas linhas da
+  lista) · casos de borda pela função (`PSV._dif`) · nenhum erro de script.
+- **Não conferido:** o site publicado no navegador (só `curl`); o verde num CARTÃO de semana
+  (nenhuma semana de novembro passou); as cores novas não foram medidas de novo nos 23 temas —
+  são as mesmas variáveis e a mesma folha do item (b) (vermelho ≥ 5,9 · verde ≥ 6,3).
+
 ### 2026-12-05 (b) — PC da Empresa — **Positivação**: a diferença nos cartões das semanas
 Pedido dele (print dos 4 cartões): "Aqui poderia trazer junto, em vermelho, nos cards, a
 diferença, ou seja, kg faltantes, e caso passou, o excedente fique verde".
