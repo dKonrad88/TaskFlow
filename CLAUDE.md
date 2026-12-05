@@ -422,6 +422,49 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-05 (d) — PC da Empresa — **Positivação**: cinco cartões numa linha (o mês virou cartão)
+Pedido (com print do bloco do mês + os quatro cartões): "Deixe isso em 5 cards, mas em uma
+linha só, não precisa o vendido ocupando uma linha inteira. E pode tirar bonificação e metas
+semanais batidas".
+- **Feito:**
+  - ⭐ **Par novo `hub-assets/hub-positivacao5.js` + `hub-positivacao5.css`** (cópia do 4 + a
+    mudança). O 4 fica no repo. Próxima mudança = **6**.
+  - O bloco grande do mês saiu. No lugar, o mês é o **1º de cinco cartões iguais**, numa linha:
+    "Novembro · 58% · 3.717 kg de 6.402 kg · Falta: 2.685 kg · 1.579 caixas · 2 de 14 bateram
+    a meta", seguido das quatro semanas em ordem de calendário.
+  - **Saíram da tela:** os indicadores "Bonificação" e "Metas semanais batidas".
+  - No código: `heroiHTML` + `semanasHTML` viraram `cartaoHTML` (um cartão) + `cartoesHTML`
+    (os cinco); o `calc()` deixou de somar `batidas`/`possiveis` do mês. No CSS saiu tudo do
+    bloco antigo (`.psv-heroi`, `.psv-h-*`, `.psv-k-*`, `.psv-m.p`).
+  - `index.html`: só as duas tags e o texto de dois comentários.
+- ⚠️ **Decisões minhas, que ele não ditou:**
+  - A **bonificação continua no balão do mouse** (cartões e linhas da lista) — ele pediu para
+    tirar da tela, e o dado segue no arquivo. Se for para sumir de vez, é apagar a linha
+    `'Bonificação: …'` das dicas (`cartaoHTML` e `rankHTML`).
+  - "Semanas batidas: N de 4" segue no balão de cada representante (é por pessoa, não o
+    indicador do mês que ele mandou tirar).
+  - O "Falta" do mês agora é **vermelho**, igual ao das semanas (antes era cinza: no item (c)
+    ele só tinha respondido sobre a lista). Cartão igual = regra igual.
+  - O rótulo do cartão do mês é só "Novembro" (o ano já está na etiqueta do cabeçalho).
+  - "2 de 14 bateram a meta" ficou no cartão do mês: é a mesma linha dos cartões das semanas.
+- **Largura (`@container psvcorpo`, a largura do corpo, não da janela):**
+  - acima de 940px: os cinco lado a lado (janelas de 1280 para cima com o menu aberto);
+  - ≤ 940px: cinco não cabem sem quebrar texto ("N de 14 bateram a meta" mede 131px) — o do
+    mês ocupa a linha de cima e as semanas ficam em 4 colunas; ≤ 760px, em 2 × 2.
+  - `psvsem` ≤ 185px de miolo: as caixas descem para a linha de baixo (isso acontece em janelas
+    de 1280 a 1440; em 1680 fica tudo numa linha).
+- ✅ Conferido no navegador (localhost): janelas de 1680, 1440, 1366 e 1280 com os cinco numa
+  linha, todos da mesma largura e altura, nada cortado nem sobreposto · 1180, 1024 e 700 caem
+  no arranjo estreito sem rolagem lateral · tema claro e escuro olhados · as palavras
+  "Bonificação" e "semanais batidas" não aparecem mais no texto da tela · recarregar a página
+  volta para a Positivação já com o par 5 (nenhum par antigo carregado) · nenhum erro de script.
+- **Não conferido:** o site publicado no navegador (só `curl`); o verde num CARTÃO (nem o mês
+  nem semana alguma de novembro passou da meta); as cores não foram medidas de novo nos 23
+  temas — são as mesmas variáveis e a mesma folha do item (b).
+- **Continua sem resposta dele** (não insistir, só lembrar se ele tocar no assunto): qual total
+  de "vendido" vale (planilha 3.955,85 kg × soma dos representantes 3.717,35 kg) e de onde
+  virá o dado dos próximos meses.
+
 ### 2026-12-05 (c) — PC da Empresa — **Positivação**: diferença também na lista, e as caixas
 Perguntei se ele queria a diferença colorida na lista também. Resposta: "Sim, na lista também,
 e coloca tanto na lista como no card, as caixas faltantes também".
