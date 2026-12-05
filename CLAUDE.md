@@ -422,6 +422,50 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-05 (a) — PC da Empresa — **Comercial › Positivação**: sai a Grade, entra o PLACAR
+Resposta dele à dúvida que ficou no item (i) de 04/12: "Me enganei, era o formato PLACAR e não
+grade que eu queria". Era o **modelo 01** do quadro (`claude.ai/artifact/CGuqcdANRfZ3PEJLVfW3nh`).
+- **Feito:**
+  - ⭐ **Par novo `hub-assets/hub-positivacao2.js` + `hub-positivacao2.css`** (mesmo namespace
+    `PSV`, mesmo prefixo `.psv-`). O par **1 (a Grade) fica no repo** e saiu do ar; não há botão
+    para alternar. Próxima mudança = **3**. Voltar para a Grade = apontar as duas tags para o 1.
+  - `index.html`: só as duas tags no fim do `<body>` e dois comentários.
+- **A tela, de cima para baixo:**
+  1. **O mês:** "Vendido em novembro" → **58%** em letra grande, "da meta · 3.717 kg de 6.402 kg",
+     um medidor, "Falta para a meta: 2.685 kg · 1.579 caixas"; à direita três indicadores:
+     Metas semanais batidas 19 de 56 · Bateram a meta do mês 2 de 14 · Bonificação R$ 18.500.
+  2. **As 4 semanas**, um cartão cada, pela data: percentual, medidor, "vendido de meta" e
+     "N de 14 bateram a meta" (2 · 5 · 7 · 5).
+  3. **Por representante:** 14 linhas, do maior para o menor percentual do mês. Barra numa
+     escala comum (0 a 150% da meta) com o risco da meta sempre no mesmo lugar; quem bateu
+     fica verde e ganha ✓. À direita "vendido de meta" em kg e o percentual.
+  - A dica do mouse traz os kg exatos, quanto falta ou passou e, por representante, quantas
+    semanas bateu e a bonificação.
+- ⚠️ **Decisões minhas, que ele não ditou:**
+  - Mesmas do item (i): etiquetas em vez de seletores, sem engrenagem, e quem não bateu nunca
+    aparece como 100%.
+  - "Faltaram 2.685 kg" do mockup virou **"Falta para a meta: …"**, que serve para mês
+    fechado e mês em andamento sem a tela precisar saber a data.
+  - Fica a legenda "▏meta do mês" (três palavras): sem ela o risco da barra não se explica.
+  - Caixas = kg ÷ 1,7 (`kgPorCaixa` no dado; na planilha dele 6.401,89 kg = 3.766 caixas).
+  - A escala da barra começa em 150% e cresce de 25 em 25 se alguém passar disso (hoje o
+    maior é 145%).
+  - ⚠️ **O que a Grade mostrava e o Placar NÃO mostra na tela:** o vendido de cada
+    representante semana a semana e a bonificação de cada um (ficaram só na dica do mouse:
+    semanas batidas e bonificação). Se ele sentir falta, é o desenho 7 (Lista e detalhe).
+- 🚨 **Continua em aberto (ele ainda não respondeu):** a divergência de 238,50 kg entre a
+  "Execução" da planilha do PCP (3.955,85 kg) e a soma dos representantes (3.717,35 kg), e de
+  onde o dado vai vir todo mês. Detalhe no item (i) de 04/12.
+- 🎨 **Cores medidas nos 23 temas, contra a folha:** texto secundário ≥ 6,0 (pior: Rosa) ·
+  texto principal ≥ 7,8 · barra azul ≥ 4,9 · barra verde ≥ 3,9 · ✓ ≥ 6,3 · risco ≥ 7,8.
+- ✅ Conferido no navegador (localhost): números batem com a conta à mão · larguras 1680,
+  1366, 1024 e 820 sem nada cortado nem rolagem lateral (abaixo de 760px de corpo as semanas
+  viram 2 × 2; abaixo de 640px cada representante vira três linhas) · tema claro e escuro ·
+  recarregar volta para a tela · nenhum erro de script · só o par 2 é carregado.
+- ❌ **Celular (375px): NÃO fica bom**, e não é desta tela — o menu lateral do app continua
+  aberto e sobra 95px para o conteúdo. É a pendência antiga do menu no celular.
+- **Não conferido:** o site publicado no navegador (só `curl`).
+
 ### 2026-12-04 (i) — PC da Empresa — **Comercial › Positivação**: a tela, no formato GRADE
 Ele mandou 4 prints (a planilha "PCP. IMPORTANTE" e três telas do Power BI da positivação da
 batata, novembro) e disse: "é extremamente confuso de entender e saber o que estamos olhando,
