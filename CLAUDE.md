@@ -422,6 +422,38 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-05 (e) — PC da Empresa — **Positivação**: cartão de Novembro com cor própria
+Pedido: "Deixa o card novembro, de uma cor diferente, para destacar dos demais".
+- **Feito:**
+  - ⭐ **Par novo `hub-assets/hub-positivacao6.js` + `hub-positivacao6.css`**. O 5 fica no repo.
+    Próxima mudança = **7**. A mudança é só no CSS; o `.js` é o 5 renumerado (corpo idêntico,
+    só o cabeçalho mudou) para o par andar junto.
+  - O cartão do mês (`.psv-sem.mes`) ficou **azulado**: a folha tingida com 14% do azul do
+    medidor (`--psv-mes`) e borda azul (`--psv-mes-fio`). Os quatro das semanas não mudaram.
+  - Dentro dele o trilho da barra é a própria cor da folha (um sulco claro no azulado).
+  - `index.html`: só as duas tags e o texto de três comentários.
+- ⚠️ **Decisões minhas, que ele não ditou:**
+  - **A cor: azul, em tom claro, não cor cheia.** Verde e vermelho já têm sentido na tela
+    (bateu / falta), então sobrou o azul do medidor. E é tom, não fundo azul forte com letra
+    branca, porque num fundo cheio o "Falta" vermelho que ele pediu no item (b) não teria
+    contraste. Se ele achar fraco: NÃO subir o tom sem medir (ver abaixo) — o caminho é
+    engrossar a borda ou trocar o desenho do cartão, perguntando antes.
+- 🔬 **Medido nos 23 temas, no cartão do mês** (contraste contra o fundo azulado):
+  - letra miúda ≥ 4,92 (Rosa) · números ≥ 6,39 · "Falta" vermelho ≥ 4,78 (Dracula) e 4,83
+    (Biscoito) · "Passou" verde e o ✓ ≥ 5,15 · barra contra o trilho ≥ 5,0 (azul) e ≥ 3,94
+    (verde) · barra contra o fundo ≥ 3,94.
+  - **Por que 14% e não mais:** com 18% o vermelho cai para 4,45 no Dracula (mínimo 4,5); com
+    20%, 4,30. Tentei 20% só nos temas escuros e voltei atrás por isso.
+  - **Por que o trilho é a cor da folha:** a primeira versão escurecia o trilho (34% de azul)
+    e a barra ficava com 2,77 contra ele no Dracula e 2,31 (barra verde) no Biscoito —
+    abaixo de 3:1.
+  - O verde foi medido forçando a classe no navegador (em novembro o mês não bateu a meta).
+- ✅ Conferido no navegador (localhost): tema claro e escuro olhados · janelas de 1680, 1440 e
+  1280 com os cinco numa linha, mesma largura e altura · 1180 e 700 no arranjo estreito (o
+  cartão do mês, azulado, na linha de cima) · nada cortado, sem rolagem lateral · nenhum erro
+  de script · só o par 6 carregado.
+- **Não conferido:** o site publicado no navegador (só `curl`).
+
 ### 2026-12-05 (d) — PC da Empresa — **Positivação**: cinco cartões numa linha (o mês virou cartão)
 Pedido (com print do bloco do mês + os quatro cartões): "Deixe isso em 5 cards, mas em uma
 linha só, não precisa o vendido ocupando uma linha inteira. E pode tirar bonificação e metas
