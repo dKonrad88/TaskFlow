@@ -1,0 +1,61 @@
+/* ══ 🎭 Comercial › Positivação — SIMULAÇÃO (par do hub-positivacao-sim2.js) ═════════════════════
+   TEMPORÁRIO. Só é baixado no clique do "Simular" e entra no FIM do <body>, depois do
+   hub-positivacao8.css — por isso estas regras valem sobre as da tela.
+   Tudo aqui é `.psv-sim*` (o aviso flutuante) ou `.psv-x-*` (peças das três ideias que ficaram
+   na simulação: Ritmo, Clientes e Mês anterior); a tela do dia a dia não usa estas classes.
+   (As peças das Semanas, da engrenagem e das Faixas saíram daqui no sim2: foram para o CSS da
+   tela, com outros nomes.) As cores são as variáveis `--psv-*` da tela.
+   ⚠️ Conferido no tema claro e no escuro, NÃO medido nos 23 temas: a ideia aprovada é refeita
+      no CSS da tela com a medição de sempre. */
+
+/* ── o aviso flutuante (igual ao da Análise sensorial: cores invertidas, leem em todo tema) ── */
+.psv-sim{ position:fixed; left:8px; right:8px; bottom:16px; width:fit-content; max-width:calc(100% - 16px);
+  margin:0 auto; z-index:60; display:flex; flex-direction:column; align-items:center; gap:6px;
+  box-sizing:border-box; padding:8px 10px; border-radius:20px; background:var(--text); color:var(--bg);
+  font-size:12.5px; font-weight:600; box-shadow:0 6px 20px rgba(15,23,42,.28); }
+.psv-sim-l{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; }
+.psv-sim-t{ padding:0 6px 0 8px; white-space:nowrap; }
+.psv-sim-c{ padding:0 8px; font-size:12px; font-weight:500; text-align:center; }
+.psv-sim .psv-sg{ appearance:none; min-height:28px; padding:0 12px; border-radius:999px; cursor:pointer;
+  font:inherit; font-size:12.5px; font-weight:600; white-space:nowrap; background:transparent;
+  color:var(--bg); border:1px solid color-mix(in srgb, var(--bg) 55%, var(--text)); }
+.psv-sim .psv-sg:hover{ border-color:var(--bg); }
+.psv-sim .psv-sg.on{ background:var(--bg); color:var(--text); border-color:var(--bg); }
+.psv-sim .psv-sg:focus-visible{ outline:2px solid var(--bg); outline-offset:2px; }
+.psv-sim .psv-sg.sair{ margin-left:8px; }
+/* o aviso flutua sobre o fim da página: abre espaço para não tampar a última linha */
+.psv:has(.psv-sim){ padding-bottom:110px; }
+@media (max-width:640px){
+  /* no celular encosta à esquerda e para antes do botão flutuante do app (canto de baixo) */
+  .psv-sim{ right:86px; margin:0; align-items:flex-start; }
+  .psv-sim-l{ justify-content:flex-start; }
+  .psv-sim-c{ text-align:left; }
+}
+
+/* ── peças comuns: a linha a mais no cartão do mês e a linha miúda embaixo do nome ───────── */
+.psv-x-l b{ font-weight:700; color:var(--text); }
+.psv-x-s{ font-size:12px; font-weight:500; color:var(--psv-sub); white-space:nowrap;
+  font-variant-numeric:tabular-nums; }
+
+/* ── Ritmo ───────────────────────────────────────────────────────────────────────────────── */
+/* o medidor do mês com o risco de "onde deveria estar" (mais alto que a barra, como na lista) */
+.psv-m.psv-x-m{ position:relative; overflow:visible; }
+.psv-x-m b{ position:absolute; top:-4px; width:2px; height:16px; margin-left:-1px;
+  background:var(--text); box-shadow:0 0 0 1.5px var(--psv-mes); }
+.psv-x-esp{ display:flex; align-items:center; gap:7px; }
+.psv-x-esp i{ flex:none; width:2px; height:13px; background:var(--text); }
+.psv-x-fut .psv-s-pct{ color:var(--psv-sub); }
+/* a projeção na lista: barra clara por trás da barra do vendido */
+.psv-r-bar u{ position:absolute; left:0; top:0; height:100%; border-radius:5px 4px 4px 5px;
+  background:color-mix(in srgb, var(--psv-azul) 40%, var(--psv-trk-n)); }
+.psv-x-lg{ display:inline-block; width:20px; height:8px; border-radius:4px;
+  background:color-mix(in srgb, var(--psv-azul) 40%, var(--psv-sup)); }
+/* sem as marcas das semanas a coluna do nome volta ao tamanho antigo */
+@container psvcorpo (min-width:981px){
+  .psv-x-ritmo .psv-r{ grid-template-columns:120px minmax(0, 1fr) 160px 200px 52px 18px; }
+}
+
+/* ── Mês anterior: a variação — seta + palavra + cor ─────────────────────────────────────── */
+.psv-x-d{ font-weight:700; white-space:nowrap; }
+.psv-x-d.up{ color:var(--psv-verde-tx); }
+.psv-x-d.down{ color:var(--psv-verm-tx); }

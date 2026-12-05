@@ -422,6 +422,76 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-05 (g) — PC da Empresa — **Positivação**: Semanas, Ordenar e Faixas entraram na tela de verdade
+Depois de ver a simulação das seis ideias (entrada (f)), ele respondeu: "Pode fazer, e vemos
+quais desses vou ficar".
+- ⚠️ **Como eu li o pedido (ele não detalhou):** construir DE VERDADE as três ideias que usam
+  só dado real, para ele usar e dizer quais ficam. As outras três (Ritmo, Clientes, Mês
+  anterior) dependem de dado que não existe e continuam só no "Simular" — número inventado ao
+  lado de nome de gente de verdade só aparece dentro da simulação, com o aviso. Se a intenção
+  dele era outra (por exemplo, as seis na tela), é só ele dizer.
+- **O que entrou na tela (as três ficam sempre ligadas; cada uma sai sozinha):**
+  1. **Semanas** — quatro quadradinhos ao lado do nome de cada representante: cheio com ✓ =
+     bateu a meta da semana, só o contorno = não bateu. Passando o mouse: "02 a 08/11 · 378 de
+     202 kg · bateu". Legenda nova na lista: "✓ semana batida".
+     *Para tirar:* `semanasHTML()` e o 2º argumento do `nomeHTML()` no `rankHTML()`; CSS
+     `.psv-ws`/`.psv-w`; a coluna do nome pode voltar de 176 para 120px (e o corte de 980 para 900).
+  2. **Ordenar** — engrenagem no cabeçalho (à direita das etiquetas) com "Ordenar por: % da
+     meta · Kg que falta · Kg vendido". Abre em "% da meta". Quando a ordem não é a padrão, a
+     legenda da lista diz qual é ("ordem: kg que falta"). Teclado: ↑ ↓ Home End, Enter, Esc.
+     *Para tirar:* o bloco da engrenagem no `acaoHTML()`, `ORDENS`/`CMP`/`S.ordem` e o
+     `.psv-eng`/`.psv-menu` do CSS.
+  3. **Faixas** — tira entre os cartões e a lista: 2 bateram a meta · 1 perto (70 a 99%) ·
+     3 no meio (40 a 69%) · 8 abaixo de 40%. Passando o mouse no item da legenda aparecem os nomes.
+     *Para tirar:* `faixasHTML()` na montagem do corpo (`desenhar()`), `FAIXAS` e o `.psv-fx*`.
+- **O que ficou no "Simular"** (🎭 TEMPORÁRIO, aparece para todo mundo): só **Ritmo**,
+  **Clientes** e **Mês anterior**, agora desenhados POR CIMA da tela de verdade (as marcas das
+  semanas, a tira das faixas e a engrenagem continuam lá em Clientes e Mês anterior; o Ritmo tem
+  corpo próprio e fica sem engrenagem). O que é inventado (`CLIENTES`, `OUTUBRO`, `HOJE`)
+  continua só no arquivo da simulação.
+- **Arquivos:**
+  - ⭐ par novo `hub-assets/hub-positivacao8.js` + `.css` (o 7 fica no repo; próxima mudança =
+    **9**). A tela agora é montada por `desenhar(main, opt)`; a simulação chama essa mesma
+    função com `opt` (`corpo`, `mesLinha`, `sub`, `semEng`, `semSimular`, `classe`, `depois`,
+    `ligar`) em vez de redesenhar tudo por conta própria.
+  - ⭐ `hub-assets/hub-positivacao-sim2.js` + `hub-positivacao-sim2.css` (NOVOS; o `sim1` fica
+    no repo). As ideias agora têm nome, não número: `PSV_SIM.ideia('ritmo'|'clientes'|'outubro')`.
+  - `index.html`: as duas tags e três comentários.
+- ⚠️ **Decisões minhas, que ele não ditou:**
+  - As três sempre ligadas, sem liga/desliga na engrenagem: ele disse que vai escolher, então
+    é mais simples ele ver tudo e mandar tirar.
+  - A ordem escolhida NÃO é gravada: F5 (ou sair e voltar ao HUB) volta para "% da meta".
+  - A engrenagem só tem "Ordenar por". É a primeira engrenagem desta tela.
+  - Coluna do nome 120 → 176px para caber nome + quatro marcas; as três linhas por pessoa
+    começam em 980px de corpo (era 900) para a barra não ficar com menos de ~240px.
+  - Faixas: as duas mais claras ("no meio" e "abaixo de 40%") têm CONTORNO. Um miolo claro o
+    bastante para se distinguir do azul cheio não dá 3:1 contra a folha (azul 55% deu 2,41 no
+    Biscoito; cinza de 45% do texto deu 2,16 no Rosa), então quem marca o limite é o contorno.
+  - Não construí o Ritmo de verdade: novembro está fechado e não há dado chegando durante o mês.
+- 📏 **Medido nos 23 temas** (contra a folha da lista / da tira — ⚠️ NÃO usar
+  `document.querySelector('.psv-folha')` como referência: o primeiro é o cartão do mês, azulado):
+  quadradinho cheio 3,94 (Biscoito) · ✓ sobre o verde 3,94 (Biscoito) · contorno do quadradinho
+  vazio 3,24 (Dracula) · faixa verde 3,94 · faixa azul 5,0 · contorno da "no meio" 5,0 ·
+  contorno da "abaixo de 40%" 3,24 (Dracula) · texto da legenda e do menu ≥ 6,05 (Rosa) · ✓ do
+  item escolhido no menu 5,0 (3,38 com o mouse em cima). "No meio" × "abaixo de 40%" diferem
+  pouco em claro/escuro (1,5 a 1,6): a diferença é o tom (azul × cinza) — por isso a legenda
+  sempre diz o número e o nome, na mesma ordem da tira.
+- ✅ Conferido no navegador (localhost): contagem das faixas e marcas das semanas batem com a
+  conta à mão · clique de verdade na engrenagem (abre, escolhe as três ordens, fecha com clique
+  fora e com Esc; ↓ + Enter pelo teclado) · janelas de 1680, 1440, 1366, 1280, 1180, 1024, 820 e
+  700: nada cortado, nada sobreposto, sem rolagem lateral, nome nenhum com "…" · "Simular" →
+  Ritmo, Clientes, Mês anterior (clique e setas ← →), engrenagem dentro da simulação, "Sair" ·
+  simulação em 1280, 1024 e 700 · tema escuro olhado na tela e na simulação · ligar de novo não
+  baixa os arquivos outra vez · nada no `localStorage` · F5 volta à ordem padrão e à tela
+  normal · nenhum erro de script.
+- **Observação do dado de novembro:** "Kg vendido" dá exatamente a mesma ordem de "% da meta"
+  (coincidência deste mês). A ordem que muda a lista é "Kg que falta": Matheus, Joel, Geferson,
+  Gilmar, Valdeni no topo.
+- **Não conferido:** o site publicado no navegador (só `curl`); celular de verdade; a
+  simulação nos 23 temas (só claro e escuro).
+- ⏳ **PRÓXIMO:** ele usa e diz quais das três ficam (e se alguma das três da simulação vale
+  buscar o dado). Quando decidir, o botão "Simular" sai.
+
 ### 🎭 2026-12-05 (f) — PC da Empresa — **Positivação**: SIMULAÇÃO de seis ideias de melhoria (botão "Simular")
 Ele mandou um print da tela e perguntou o que eu entendia e o que sugeria, "usando como ideia
 outras análises mundo afora". Respondi com seis sugestões (abaixo). Em seguida: "Faz uma
