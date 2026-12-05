@@ -15836,7 +15836,11 @@ const _comFechadas={};           // linhas recolhidas — estado de tela, não p
 // preço, valor, volume). Mês de teste: novembro/2026.
 // ⚠️ EXCEÇÃO à regra do dado real, dada por ele para ESTA tela: pode usar o nome real das pessoas
 // (só o primeiro nome, SEM sobrenome) e os valores reais. Não vale para as outras telas.
-const COM_MENU=[['pedidos','ti-shopping-cart','Pedidos'],['marcas','ti-tags','Marcas Próprias'],['cobertura','ti-table','Entrega diária'],['positivacao','ti-target-arrow','Positivação']];
+// Loja de fábrica (05/12/2026): tela própria em hub-assets/hub-loja1.js (LJF.render) — as vendas do balcão da
+// empresa: 6 cartões do período + 3 abas (Produtos, tabela de colunas agrupadas por categoria · Categorias e
+// pagamento · Pico de venda, o mapa de dia × hora). Montada com as 4 peças que o Diego escolheu entre 5 mockups.
+// ⚠️ DADO 100% INVENTADO (todo produto leva "demo" no nome): ele NÃO liberou dado real para esta tela.
+const COM_MENU=[['pedidos','ti-shopping-cart','Pedidos'],['marcas','ti-tags','Marcas Próprias'],['cobertura','ti-table','Entrega diária'],['positivacao','ti-target-arrow','Positivação'],['loja','ti-building-store','Loja de fábrica']];
 const COM_PERIODOS=[['aberto','Em aberto'],['ontem','Ontem'],['hoje','Hoje'],['semana','Semana'],['semanaAnt','Semana ant.'],['mes','Mês'],['mesAnt','Mês ant.'],['ano','Ano']];
 // Totais do rodapé do Power BI. Clientes e pedidos NÃO são a soma das linhas (o mesmo pedido leva
 // produtos de várias linhas) — por isso vêm do total, nunca somados. As CAIXAS por produto vêm
@@ -15985,6 +15989,12 @@ function renderComercial(){
   if(comercialView==='positivacao'){
     if(window.PSV && typeof PSV.render==='function') PSV.render(main);
     else main.innerHTML=_cpTela('Positivação','', '<p style="color:var(--text3)">Não foi possível carregar a Positivação.</p>');
+    return;
+  }
+  // Loja de fábrica: tela própria (hub-assets/hub-loja1.js) — cartões do período, produtos, categorias e pico de venda.
+  if(comercialView==='loja'){
+    if(window.LJF && typeof LJF.render==='function') LJF.render(main);
+    else main.innerHTML=_cpTela('Loja de fábrica','', '<p style="color:var(--text3)">Não foi possível carregar a Loja de fábrica.</p>');
     return;
   }
   // Atrasados (nov/2026): tela própria em hub-assets/hub-atrasados2.js (ATR.render) — gráfico + tabela.
@@ -48268,4 +48278,6 @@ function importarDadosJSON(){
 <script src="hub-assets/hub-sensorial6.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-positivacao8.css">
 <script src="hub-assets/hub-positivacao8.js"></script>
+<link rel="stylesheet" href="hub-assets/hub-loja1.css">
+<script src="hub-assets/hub-loja1.js"></script>
 </body></html>

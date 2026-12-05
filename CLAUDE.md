@@ -422,6 +422,74 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-05 (i) — PC da Empresa — **Loja de fábrica** NO AR (Comercial › Loja de fábrica): par novo `hub-loja1`
+Ele viu os 5 mockups da entrada (h) e respondeu com quatro prints: *"Para produtos, pode ser
+esse. Sobre cupons por dia e hora pode ser esse. Todas prints que coloquei ali, é legal"*. Os
+prints: (1) a moldura da ideia 1 (cartões + abas + tabela por categoria), (2) o mapa de dia ×
+hora da ideia 4, (3) os blocos "Categorias" e "Forma de pagamento" da ideia 2, (4) a tabela de
+colunas agrupadas da ideia 3. **Leitura minha:** juntar as quatro peças numa tela só.
+- **Arquivos:** `hub-assets/hub-loja1.js` (namespace `LJF`) + `hub-assets/hub-loja1.css`
+  (prefixo `.ljf-`). No `index.html`: `['loja','ti-building-store','Loja de fábrica']` no fim do
+  `COM_MENU`, o ramo `comercialView==='loja'` → `LJF.render(main)` no `renderComercial()`, as duas
+  tags no fim do `<body>` e um comentário. Para tirar a tela do ar: apagar essas quatro coisas.
+- **A tela, de cima para baixo:** cabeçalho (busca de produto · etiqueta "Semana 23 a 28/11",
+  que NÃO é botão · engrenagem) → **6 cartões** sempre à vista (Valor vendido com o acumulado do
+  ano embaixo · Cupons · Unidades · Ticket médio · Itens diferentes · Maior compra) → **3 abas**:
+  - **Produtos (44)** — `<table>` com as colunas agrupadas *Quantidade (Und, %) · Cupons (Nº, %,
+    Und/cupom) · Valor (R$, %)*; as categorias são linhas que abrem e fecham; "Recolher todas /
+    Abrir todas" à direita das abas; linha de Total. Buscando, vira lista corrida só com o que
+    bate (nome do produto OU da categoria, sem acento), e a pastilha da aba mostra "5 de 44".
+  - **Categorias e pagamento** — os dois blocos lado a lado; a barra é a fatia dos CUPONS
+    (nas categorias soma mais de 100%, um cupom leva mais de uma), o valor em R$ vai escrito.
+  - **Pico de venda** — mapa dia × hora: cada casa leva o número e um de 5 tons; coluna "Total
+    do dia" com barra, rodapé "Total da hora"; o pico do dia e o da hora levam a palavra "pico".
+- ⚠️ **DADO 100% INVENTADO** (decisão minha, pela regra do repo público; ele NÃO liberou dado
+  real para esta tela — a exceção dele vale só para a Positivação). Todo produto leva "demo" no
+  nome. Do Power BI vieram só o formato e os nomes das categorias e das formas de pagamento.
+  Está tudo num objeto só (`LOJA`, no topo do .js); a tela calcula totais, % e picos a partir
+  dele, e `LJF._confere()` devolve o que não fecha (hoje: lista vazia).
+- ⚠️ **Decisões minhas (não ditadas por ele):**
+  - "Categorias" e "Pagamento" eram duas abas nos mockups → UMA aba, como no print aprovado;
+  - as abas ficam DENTRO de uma folha (nos mockups ficavam soltas): sobre a página o texto
+    cairia em cima do "véu" da Aparência;
+  - busca e engrenagem falam de produto: usar qualquer uma leva para a aba Produtos. A
+    engrenagem só tem "Ordenar produtos por: Valor · Unidades · Cupons"; a coluna da ordem
+    ganha uma seta (`aria-sort`). Cabeçalho de coluna NÃO é clicável;
+  - "Ticket M." da tabela do BI virou **"Und/cupom"** (lá é quantidade ÷ cupons, não dinheiro);
+  - a hora 12h aparece vazia no mapa (loja fechada); no BI ela nem existe no eixo;
+  - nada vai para o `localStorage`: aba, ordem, busca e categorias recolhidas vivem na memória
+    e voltam ao começo com F5 (mas sobrevivem a sair e voltar pelo menu).
+- 🪤 **Armadilhas que custaram tempo (valem para a próxima tela com tabela):**
+  - o HUB tem estilo genérico `html[data-bs-theme] #task-container table:not(.tk-table) th|td`
+    que põe todo `<th>` em MAIÚSCULAS, miúdo e de fundo cinza. Por isso TODA regra das duas
+    tabelas começa com `#task-container .ljf .ljf-rolo` (id + 3 classes). Sem isso o nome do
+    produto sai em maiúsculas e sem recuo;
+  - `<input>` SEM classe ganha 40px de altura de uma regra geral → a busca tem `class`;
+  - há um Esc geral no HUB que tira o foco do campo → o Esc da busca limpa e dá
+    `stopPropagation`;
+  - `hubHead()` monta o cabeçalho sem quebra de linha e com `flex-shrink:0` na própria tag: em
+    700px a busca passava por cima do título. O .js marca `.ljf-cab` / `.ljf-acao` e o CSS deixa
+    quebrar (um `!important`, só para vencer o estilo da tag);
+  - número dentro do tom do mapa NÃO pode usar `--text`: no tema Rosa o tom médio dava 3,24.
+    Virou tinta fixa (`--ljf-tinta-c` / `--ljf-tinta-f`); não existe tom "do meio" (entre o q3 e
+    o q4 nenhuma tinta dá 4,5);
+  - ⚠️ ao escrever o escape "barra invertida + u0300" num arquivo pelas ferramentas de edição, o escape vira o caractere
+    de verdade (e o awk troca por `?`). A linha do `plano()` foi escrita com `printf '\134u…'`.
+- **Conferido (localhost, tema claro, véu #dedede):** os números fecham (234 cupons, R$
+  12.480,90, 2.808 und, 44 produtos; dias 31/28/52/44/68/11; horas 2/6/23/22/28/–/17/23/30/39/44);
+  busca digitando de verdade ("pacoca" acha Paçoca, sai de outra aba para Produtos, Esc limpa,
+  "zzz" mostra "Nenhum produto…"); engrenagem por mouse e teclado (setas, Enter, Esc, clique
+  fora); abrir/recolher uma categoria e todas, com o foco voltando ao botão; setas ← → Home/End
+  nas abas; larguras 620 a 1680 (cartões 6 → 3 → 2, blocos empilham, tabelas rolam dentro da
+  folha, nada vaza); contraste nos **23 temas** sem reprovado (pior texto: 5,44 Rosa; número do
+  mapa: 5,52 Dracula; barra × trilho: 3,54 Dracula); item do menu com ícone; sem erro no console.
+- **NÃO conferido:** celular de verdade; leitor de tela; impressão. O site publicado, só por
+  `curl`.
+- ⏳ **PENDENTE com ele:** (1) de onde vem o dado de verdade (export do ERP/BI? por semana? por
+  mês?) e se pode usar o real — até lá é amostra; (2) a etiqueta do período vira seletor quando
+  houver mais de um; (3) continua em aberto, da entrada (g): quais de Semanas / Ordenar / Faixas
+  ficam na Positivação (aí sai o botão "Simular").
+
 ### 2026-12-05 (h) — PC da Empresa — **Loja de fábrica** (tela nova do Comercial): 5 mockups, NADA no código ainda
 Ele mandou dois prints do Power BI "Vendas Loja de Fábrica" e pediu: usar os INDICADORES (não
 o layout do BI), montar em cima do que já existe no HUB, tomando o **Resumo de pedido**
