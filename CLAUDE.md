@@ -422,6 +422,53 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-05 (h) — PC da Empresa — **Loja de fábrica** (tela nova do Comercial): 5 mockups, NADA no código ainda
+Ele mandou dois prints do Power BI "Vendas Loja de Fábrica" e pediu: usar os INDICADORES (não
+o layout do BI), montar em cima do que já existe no HUB, tomando o **Resumo de pedido**
+(Comercial › Pedidos) e a **Cobertura** (PCP) como ideia de layout — e, antes de construir,
+**5 mockups**. Nome da tela: **"Loja de fábrica"**, dentro do grupo **Comercial**.
+- **Feito:** só o quadro de mockups (artefato "Loja de fábrica: 5 ideias de tela", na conta
+  dele do Claude). **Nenhum arquivo do repo mudou além deste log; o item de menu NÃO foi criado.**
+- **Indicadores levantados dos prints** (é o que a tela precisa mostrar):
+  - do período: valor vendido · nº de cupons · unidades · ticket médio (valor ÷ cupons) ·
+    unidades por cupom · itens diferentes por cupom · maior compra · acumulado do ano;
+  - **dia de pico** (cupons por dia da semana, seg a sáb) e **hora de pico** (cupons por hora,
+    07h a 17h, sem 12h);
+  - **categorias** (01 Biscoitos, 02 Snacks, 03 Massas, 04 Alfajores, 05 Amendoins, 06
+    Diversos…): nº de cupons e % dos cupons — a soma passa de 100% porque um cupom leva mais
+    de uma categoria;
+  - **forma de pagamento** (À vista, Convênio funcionários, A prazo): valor e % dos cupons;
+  - **produtos**: quantidade e %, cupons e %, quantidade por cupom (no BI chama "Ticket M."),
+    total R$ e %; no BI há também a troca "Quantidade Controle Estoque × Quantidade Cupom" e
+    um quadro de cupons e quantidade por ano/mês — **não entraram nos mockups**.
+- **As 5 ideias** (todas com o acabamento da Positivação: folhas claras, cartões pequenos no
+  topo, período numa etiqueta e engrenagem):
+  1. **Resumo** — o molde do Pedidos: 6 cartões, abas (Produtos · Categorias · Pagamento ·
+     Pico de venda) e tabela agrupada por categoria.
+  2. **Painel** — tudo numa página, sem abas: cartões, dia e hora lado a lado, categorias e
+     pagamento, mais vendidos.
+  3. **Filtros** — o molde da Cobertura: os cartões do topo SÃO as categorias e filtram a
+     tabela; "Pico de venda" numa faixa recolhível; tabela com colunas agrupadas (Quantidade ·
+     Cupons · Valor). É o único clicável.
+  4. **Pico de venda** — mapa de dia × hora no centro (cruza os dois gráficos do BI), com
+     total por dia e por hora; categorias, pagamento e mais vendidos embaixo.
+  5. **Dia a dia** — uma linha por dia (cupons, valor, unidades, ticket, und/cupom e as horas
+     em mini-barras), total da semana; os mesmos três blocos embaixo.
+- ⚠️ **Dado dos mockups é FICTÍCIO** (decisão minha, pela regra do repo público — ele não
+  liberou dado real para esta tela como liberou na Positivação): semana 23 a 28/11/2026,
+  R$ 12.480,90, 234 cupons, 2.808 unidades, pico sexta e 17h, produtos de nome genérico. Só
+  os nomes das categorias e das formas de pagamento vieram dos prints. Se ele liberar o real,
+  é troca de números.
+- ⚠️ **Outras decisões minhas:** "Acumulado" virou a linha miúda do cartão do valor ("R$ … no
+  ano"); pagamento e categoria em barras com rótulo (sem pizza, sem cor por categoria); o pico
+  é marcado com tom mais forte + a palavra, nunca só a cor; o mapa dia × hora supõe que cada
+  cupom tem data e hora (no BI os dois gráficos são separados).
+- **Não conferido:** os mockups não foram abertos por mim depois de publicados (o tipo de
+  quadro pede para não renderizar); os tamanhos foram conferidos na conta.
+- ⏳ **PRÓXIMO:** ele escolhe a ideia (ou mistura). Aí: criar `['loja','ti-building-store',
+  'Loja de fábrica']` no `COM_MENU`, par novo `hub-assets/hub-loja1.js` + `.css`, amostra
+  fictícia no arquivo — e perguntar de onde vem o dado de verdade (export do ERP/BI).
+
 ### 2026-12-05 (g) — PC da Empresa — **Positivação**: Semanas, Ordenar e Faixas entraram na tela de verdade
 Depois de ver a simulação das seis ideias (entrada (f)), ele respondeu: "Pode fazer, e vemos
 quais desses vou ficar".
