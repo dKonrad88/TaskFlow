@@ -1,0 +1,125 @@
+/* ══ Comercial › Positivação — formato PLACAR ══════════════════════════════════════════════════
+   Prefixo .psv- · par do hub-positivacao3.js (namespace PSV).
+   (3 = o 2 + a linha da diferença nos cartões das semanas, `.psv-s-dif`.)
+   (O hub-positivacao1.css era o formato Grade, que saiu do ar em 05/12/2026 — ver o .js.)
+
+   Mesmas regras de cor da Análise sensorial (hub-sensorial6.css):
+   · o fundo da página NÃO é `--bg` (por cima vai o "véu" da Aparência, de cor escolhida por cada
+     pessoa). Por isso todo texto miúdo fica DENTRO de uma folha de cor conhecida (`--psv-sup`),
+     e direto sobre a página só vão o título e as etiquetas, que têm fundo próprio;
+   · `--psv-sub` é o texto secundário (90% do `--text` sobre a folha). ⚠️ Não clarear: com os
+     80% da Sensorial a letra pequena dava 3,8 no tema Rosa (medido nos 23 temas, 04/12/2026).
+   · Azul = quanto chegou da meta · verde = bateu a meta. São cores FIXAS (não `--blue-mid`):
+     no tema Brasil o `--blue-mid` é verde e as duas leituras se confundiriam. Bater a meta
+     nunca depende só da cor: vem junto o ✓.
+   · Vermelho (`--psv-verm-tx`) só na LETRA da diferença que falta, a pedido do Diego (05/12).
+     É cor de texto: tem de dar pelo menos 4,5 contra a folha em todos os temas — medir de novo
+     se mexer. Vem sempre com a palavra ("Falta:" / "Passou:"), nunca só a cor.
+   · Tudo se adapta à largura do CORPO da tela (`@container`), não à da janela: o corpo encolhe
+     com o menu lateral aberto. */
+.psv{ --psv-lin:#7a8496;
+  --psv-sup:color-mix(in srgb, var(--bg) 45%, #fff);
+  --psv-fio:color-mix(in srgb, var(--psv-lin) 38%, transparent);
+  --psv-sub:color-mix(in srgb, var(--text) 90%, var(--psv-sup));
+  --psv-azul:#1f5fa8; --psv-verde:#1f8a4c; --psv-verde-tx:#17663a; --psv-verm-tx:#b42318;
+  --psv-trk:color-mix(in srgb, var(--psv-azul) 20%, var(--psv-sup));
+  --psv-trk-ok:color-mix(in srgb, var(--psv-verde) 30%, var(--psv-sup));
+  --psv-trk-n:color-mix(in srgb, var(--text) 13%, var(--psv-sup));
+  max-width:1280px; color:var(--text); font-size:13px; line-height:1.35; }
+body.dark .psv{ --psv-sup:color-mix(in srgb, var(--bg) 95%, #fff);
+  --psv-azul:#7aa7ee; --psv-verde:#4ade80; --psv-verde-tx:#4ade80; --psv-verm-tx:#ff9c92; }
+.psv *{ box-sizing:border-box; }
+
+/* ── etiquetas do cabeçalho (produto e mês). NÃO são botões: hoje só existe uma positivação.
+      Quando houver mais de uma, é aqui que entram os seletores. ─────────────────────────── */
+.psv-chip{ display:inline-flex; align-items:center; min-height:32px; padding:0 13px;
+  border-radius:9px; background:var(--psv-sup); border:1px solid var(--psv-fio);
+  color:var(--text); font-size:13px; font-weight:600; white-space:nowrap; }
+
+.psv-corpo{ display:flex; flex-direction:column; gap:16px; container-type:inline-size; }
+.psv-folha{ border-radius:14px; background:var(--psv-sup); border:1px solid var(--psv-fio); }
+.psv-rot{ font-size:12.5px; font-weight:700; color:var(--psv-sub); }
+
+/* medidor (a barra do mês e a de cada semana): trilho + preenchimento, até 100% */
+.psv-m{ display:block; height:12px; margin-top:14px; border-radius:6px;
+  background:var(--psv-trk); overflow:hidden; }
+.psv-m i{ display:block; height:100%; border-radius:6px 4px 4px 6px; background:var(--psv-azul); }
+.psv-m.ok{ background:var(--psv-trk-ok); }
+.psv-m.ok i{ background:var(--psv-verde); }
+.psv-m.p{ height:8px; margin-top:10px; border-radius:4px; }
+.psv-m.p i{ border-radius:4px; }
+
+/* ── 1 · o mês: número grande, medidor e três indicadores ────────────────────────────────── */
+.psv-heroi{ display:flex; align-items:center; flex-wrap:wrap; gap:24px 40px; padding:22px 26px; }
+.psv-h-esq{ flex:3 1 420px; min-width:0; }
+.psv-h-num{ display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 14px; margin-top:2px; }
+.psv-h-pct{ display:inline-flex; align-items:center; gap:8px; font-size:54px; font-weight:700;
+  line-height:1.05; letter-spacing:-.02em; color:var(--text); }
+.psv-h-pct .ti{ font-size:34px; color:var(--psv-verde-tx); }
+.psv-h-txt{ font-size:15px; color:var(--psv-sub); }
+.psv-h-txt b, .psv-s-kg b, .psv-r-kg b{ font-weight:700; color:var(--text); }
+.psv-h-falta{ margin-top:9px; font-size:13px; color:var(--psv-sub); }
+.psv-h-dir{ flex:2 1 360px; min-width:0; display:grid; align-items:end;
+  grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px; }
+.psv-k-r{ font-size:12px; color:var(--psv-sub); }
+.psv-k-v{ margin-top:3px; font-size:24px; font-weight:700; line-height:1.15; color:var(--text);
+  white-space:nowrap; }
+
+/* ── 2 · as semanas, em ordem de calendário ──────────────────────────────────────────────── */
+.psv-sems{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; }
+.psv-sem{ padding:16px 18px; min-width:0; }
+.psv-s-pct{ display:flex; align-items:center; gap:6px; margin-top:4px; font-size:28px;
+  font-weight:700; line-height:1.15; color:var(--text); }
+.psv-s-pct .ti{ font-size:22px; color:var(--psv-verde-tx); }
+.psv-s-kg{ margin-top:10px; font-size:13px; color:var(--psv-sub); }
+/* a diferença da semana: vermelho = falta · verde = passou (a palavra vem sempre junto) */
+.psv-s-dif{ margin-top:2px; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.psv-s-dif.falta{ color:var(--psv-verm-tx); }
+.psv-s-dif.ok{ color:var(--psv-verde-tx); }
+.psv-s-bat{ margin-top:6px; font-size:12.5px; color:var(--psv-sub); }
+
+/* ── 3 · por representante: barra numa escala comum, com o risco da meta ─────────────────── */
+.psv-rank{ padding:18px 26px 12px; }
+.psv-r-cab{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:12px; margin-bottom:8px; }
+.psv .psv-tit{ margin:0; font-size:15px; font-weight:700; color:var(--text); }
+.psv-leg{ display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--psv-sub); }
+.psv-leg i{ display:inline-block; width:2px; height:14px; background:var(--text); }
+.psv-r{ display:grid; align-items:center; column-gap:16px; padding:10px 0;
+  grid-template-columns:120px minmax(0, 1fr) 170px 52px 18px;
+  border-top:1px solid var(--psv-fio); }
+.psv-r-nome{ font-size:14px; font-weight:600; color:var(--text);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.psv-r-bar{ display:block; position:relative; height:10px; border-radius:5px;
+  background:var(--psv-trk-n); }
+.psv-r-bar i{ position:absolute; left:0; top:0; height:100%; border-radius:5px 4px 4px 5px;
+  background:var(--psv-azul); }
+.psv-r.ok .psv-r-bar i{ background:var(--psv-verde); }
+/* o risco da meta: mais alto que a barra e com um anel da cor da folha, para continuar
+   legível quando a barra passa por baixo dele */
+.psv-r-bar b{ position:absolute; top:-5px; width:2px; height:20px; margin-left:-1px;
+  background:var(--text); box-shadow:0 0 0 1.5px var(--psv-sup); }
+.psv-r-kg{ text-align:right; font-size:13px; color:var(--psv-sub); white-space:nowrap;
+  font-variant-numeric:tabular-nums; }
+.psv-r-pct{ text-align:right; font-size:14px; font-weight:700; color:var(--text);
+  font-variant-numeric:tabular-nums; }
+.psv-r-chk{ display:flex; align-items:center; justify-content:center; height:18px;
+  font-size:18px; line-height:1; color:var(--psv-verde-tx); }
+
+/* corpo estreito (menu aberto em tela pequena, celular) */
+@container (max-width:760px){
+  .psv-sems{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width:640px){
+  .psv-heroi{ padding:18px 18px; }
+  .psv-h-pct{ font-size:48px; }
+  .psv-h-dir{ flex-basis:100%; gap:12px; }
+  .psv-k-v{ font-size:20px; }
+  .psv-rank{ padding:16px 18px 10px; }
+  .psv-r{ grid-template-columns:minmax(0, 1fr) auto 18px; row-gap:7px; }
+  .psv-r-nome{ grid-column:1; grid-row:1; }
+  .psv-r-pct{ grid-column:2; grid-row:1; }
+  .psv-r-chk{ grid-column:3; grid-row:1; }
+  .psv-r-bar{ grid-column:1 / -1; grid-row:2; }
+  .psv-r-kg{ grid-column:1 / -1; grid-row:3; text-align:left; }
+}

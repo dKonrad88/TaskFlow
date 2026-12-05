@@ -422,6 +422,34 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-05 (b) — PC da Empresa — **Positivação**: a diferença nos cartões das semanas
+Pedido dele (print dos 4 cartões): "Aqui poderia trazer junto, em vermelho, nos cards, a
+diferença, ou seja, kg faltantes, e caso passou, o excedente fique verde".
+- **Feito:**
+  - ⭐ **Par novo `hub-assets/hub-positivacao3.js` + `hub-positivacao3.css`** (cópia do 2 + a
+    mudança). O 2 fica no repo. Próxima mudança = **4**.
+  - Cada cartão de semana ganhou uma linha logo abaixo de "vendido de meta":
+    **"Falta: 1.216 kg"** em vermelho ou **"Passou: N kg"** em verde (negrito, 13px).
+    Hoje as quatro semanas estão em vermelho (1.216 · 753 · 245 · 471 kg).
+  - `index.html`: só as duas tags e o nome do arquivo em dois comentários.
+- ⚠️ **Decisões minhas, que ele não ditou:**
+  - **A diferença escrita é a dos números inteiros que estão no cartão**, para a conta fechar
+    à vista: "784 kg de 2.000 kg" → falta 1.216. O exato é 1.215,21 (arredondaria para 1.215
+    e pareceria erro de soma em 2 dos 4 cartões). O valor exato segue na dica do mouse.
+    `difKg()` no asset; o "Falta para a meta" do mês passou a usar a mesma conta.
+  - A palavra vem sempre junto da cor ("Falta:" / "Passou:"): quem não distingue vermelho de
+    verde lê do mesmo jeito.
+  - Casos de borda: diferença menor que 1 kg → "menos de 1 kg"; igual à meta → "Bateu a meta".
+  - Só os cartões das semanas mudaram. O bloco do mês e o ranking seguem sem cor na letra —
+    ele apontou os cartões.
+- 🎨 **Medido nos 23 temas, contra a folha:** vermelho ≥ 5,9 · verde ≥ 6,3 (pior nos dois:
+  Biscoito). Vermelho é `--psv-verm-tx` (`#b42318` nos claros, `#ff9c92` nos escuros).
+- ✅ Conferido no navegador (localhost): os 4 cartões com a linha vermelha e a conta fechando
+  · os casos "passou", "menos de 1 kg", "bateu a meta" e "sem meta" testados pela função
+  (`PSV._dif`), porque no dado real nenhuma semana passou · nenhum erro de script.
+- **Não conferido:** o verde num cartão de verdade (não há semana que passou); o tema escuro
+  só por medida de contraste, sem olhar; o site publicado no navegador (só `curl`).
+
 ### 2026-12-05 (a) — PC da Empresa — **Comercial › Positivação**: sai a Grade, entra o PLACAR
 Resposta dele à dúvida que ficou no item (i) de 04/12: "Me enganei, era o formato PLACAR e não
 grade que eu queria". Era o **modelo 01** do quadro (`claude.ai/artifact/CGuqcdANRfZ3PEJLVfW3nh`).
