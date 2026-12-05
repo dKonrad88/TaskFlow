@@ -422,6 +422,63 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 🎭 2026-12-05 (f) — PC da Empresa — **Positivação**: SIMULAÇÃO de seis ideias de melhoria (botão "Simular")
+Ele mandou um print da tela e perguntou o que eu entendia e o que sugeria, "usando como ideia
+outras análises mundo afora". Respondi com seis sugestões (abaixo). Em seguida: "Faz uma
+simulação com essas novas ideias suas, para ver uma a uma como ficaria".
+- ⭐ **Como abrir:** Comercial › Positivação › botão **"Simular"** no cabeçalho (à esquerda das
+  etiquetas). Embaixo aparece um aviso flutuante com as seis ideias — mostra **uma por vez** —
+  e o "Sair". Setas ← → no aviso também trocam. Não há link especial (lição de 04/12 (d)).
+- **As seis ideias** (a tela do dia a dia NÃO mudou; isto é só para ele escolher):
+  1. **Ritmo** — a tela como estaria em 15/11: risco de "deveria estar em 3.550 kg" na barra
+     do mês, "No ritmo fecha em 49%", "Para bater: 1.418 caixas por semana"; semanas 3 e 4 sem
+     número; na lista, barra clara = projeção. *Inventa só a data de hoje.*
+  2. **Semanas** — quatro quadradinhos por representante (cheio com ✓ = bateu a semana).
+     Mostra, por exemplo, que o Adelmo bateu 3 de 4 e fechou em 75%. *Dado real.*
+  3. **Clientes** — "22 de 58 clientes · 38%" embaixo do nome e "199 de 685" no cartão do mês.
+     *Números de clientes INVENTADOS.*
+  4. **Ordenar** — engrenagem no cabeçalho com "Ordenar por: % da meta · Kg que falta · Kg
+     vendido"; abre pelo que falta. A ordem em uso aparece na legenda da lista. *Dado real.*
+  5. **Faixas** — tira entre os cartões e a lista: 2 bateram · 1 perto (70 a 99%) · 3 no meio
+     (40 a 69%) · 8 abaixo de 40%. *Dado real.*
+  6. **Mês anterior** — "▲ 17 pontos vs. outubro" embaixo do nome e "Outubro: 52% · ▲ 6
+     pontos" no cartão do mês. *Outubro INVENTADO.*
+- **Arquivos:**
+  - ⭐ par novo `hub-assets/hub-positivacao7.js` + `.css` (o 6 fica no repo; próxima mudança =
+    **8**). Em relação ao 6: o botão `.psv-bt` "Simular", `simLigar()`/`simSair()`, o `KIT`
+    (dado + funções entregues à simulação) e `cartoesLista()` separada de `cartoesHTML()`.
+    O desenho da tela normal é o mesmo do 6.
+  - ⭐ `hub-assets/hub-positivacao-sim1.js` + `hub-positivacao-sim1.css` (NOVOS): tudo da
+    simulação. Só são baixados no clique do "Simular"; o CSS entra no fim do `<body>` para
+    valer sobre o da tela. `PSV_SIM.render(main, KIT)` redesenha a tela inteira; `PSV_SIM.ideia(n)`
+    troca de ideia pelo console.
+  - `index.html`: as duas tags, o nome do arquivo em dois comentários e um comentário novo.
+- ⚠️ **TEMPORÁRIO e aparece para todo mundo** (a conta é uma só). Para tirar: apagar o bloco
+  🎭 e o botão no `render()` do arquivo da tela e o `.psv-bt` do CSS (os dois têm o roteiro no
+  comentário). **A ideia aprovada é construída de verdade no arquivo da tela** — o arquivo da
+  simulação não vira produção (não foi medido nos 23 temas, só olhado no claro e no escuro).
+- ⚠️ **Dado:** o que é inventado (`CLIENTES`, `OUTUBRO`, `HOJE`) está SÓ no arquivo da
+  simulação e é fictício de propósito (repo público). Nada é gravado; F5 volta à tela normal.
+  O aviso flutuante diz, em cada ideia, o que é real e o que é inventado.
+- ⚠️ **Decisões minhas, que ele não ditou:**
+  - Simulação DENTRO da tela (e não um quadro de mockups como o das 7 ideias de 04/12),
+    porque ele disse "simulação" e foi assim que funcionou na Análise sensorial.
+  - Ideia 1: "deveria estar" = soma das metas das semanas já fechadas (não metade do mês);
+    projeção = vendido ÷ semanas fechadas × 4. A projeção linear erra feio com quem vende em
+    pico (Fabiano: 9% projetado, fechou em 63%) — vale dizer isso se ele gostar da ideia.
+  - Saindo da Positivação e voltando, a simulação continua ligada (igual à da sensorial) e
+    reabre na última ideia vista.
+- ✅ Conferido no navegador (localhost): clique de verdade no "Simular", nas seis ideias, na
+  engrenagem (abre, escolhe, fecha com clique fora e com Esc) e no "Sair" · contas à mão das
+  ideias 1, 4 e 5 · janelas de 1440, 1280, 1024 e 700 nas seis ideias: nada cortado, nada
+  sobreposto, sem rolagem lateral · o aviso não tampa a última linha · tema escuro olhado nas
+  ideias 1, 2 e 5 · ligar de novo não baixa os arquivos outra vez · nada no `localStorage` ·
+  depois do "Sair" a tela é idêntica à de antes · nenhum erro de script.
+- **Não conferido:** o site publicado no navegador (só `curl`); os 23 temas; celular de verdade.
+- ⏳ **PRÓXIMO:** ele olha e diz quais ideias entram. As que usam dado real (2, 4, 5) dá para
+  construir na hora; a 1 precisa do dado chegando durante o mês; a 3 e a 6 precisam de dado
+  que hoje não existe (contagem de clientes por representante; histórico).
+
 ### 2026-12-05 (e) — PC da Empresa — **Positivação**: cartão de Novembro com cor própria
 Pedido: "Deixa o card novembro, de uma cor diferente, para destacar dos demais".
 - **Feito:**
