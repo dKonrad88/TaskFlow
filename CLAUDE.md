@@ -422,6 +422,63 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-07 (e) — PC da Empresa — Positivação › Histórico: **"Por produto | Por mês"** no lugar do seletor de produto (par 13)
+Ele viu o seletor de produto da entrada (d) no ar e não quis: *"Precisamos melhorar ali, nao
+precisa ter todos os produtos, o filtro. Poderiamos fazer o seguinte, esse que aparece todos
+fica e outro filtro que unifica todos os produtos do mes, ou seja, faz uma nova media de meta.
+Com isso teremos uma dividida por produto e outra com tudo unificado por mes. La em cima, pode
+tirar aquele filtro batata"*.
+
+**O que mudou (par `hub-positivacao13.js/.css`; o par 12 continua no repo):**
+- **SAIU o seletor de produto** ("Todos os produtos ▾") inteiro: botão, menu, `S.prod`,
+  `PSV.produto()` e as regras `.psv-pop` / `.psv-prodb`. O seletor durou um commit.
+- **ENTROU "Por produto | Por mês"** na barra das abas (aba Histórico), à esquerda do
+  "Meta do mês | Semanas". É mais um `.psv-seg`; estado `S.agr` (`'prod'` é o padrão), API
+  `PSV.agr('prod'|'mes')`.
+  - **Por produto** = a grade de antes, sem mexer: uma coluna por produto, agrupada no mês.
+  - **Por mês** = uma coluna por mês. Mês com um produto só fica igual. Mês com mais de um
+    produto vira uma coluna "2 produtos", e o número de cada representante é a **média simples
+    do % da meta de cada produto** (Wafer 117% e Recheado 102% → 110%). **Bateu = média de 100%
+    ou mais** — então dá para bater o mês sem ter batido um dos produtos (Jean: 92% e 108% →
+    100% ✓). No modo "Semanas" é a mesma conta, semana a semana. A dica do mouse na célula
+    mostra de onde a média saiu; a legenda ganha a linha "mês com mais de um produto: vale a
+    média dos produtos"; o título vira "Quem bateu a meta em cada mês". "Bateu N de M", acerto,
+    tendência e rodapé são contados nas colunas unificadas (no exemplo: 15 de 70, 21%, contra
+    23 de 84, 27%, por produto). A conta está toda em `unificar()`.
+  - **A escolha só aparece quando algum mês tem mais de um produto** (`H.multi`). Com o dado
+    real (só Batata · Novembro) ela não aparece; aparece com o "Ver exemplo" (Outubro tem Wafer
+    e Recheado).
+- **No cabeçalho saiu a etiqueta "Batata"**; ficou "Simular" e "Novembro 2026". Vale para as
+  três abas e para o "Simular".
+- 🎭 O exemplo só tinha "bateu / não bateu" por semana; para a média semanal entrou
+  `exSemPct()`, que inventa um % fixo por semana (batida = 101 a 130% · não batida = 45 a 99%).
+  Os meses e os % do mês do exemplo são os mesmos do par 12.
+- `index.html`: só as 2 tags (12 → 13) e os 2 comentários.
+
+**⚠️ Duas leituras minhas, avisadas a ele na resposta (não confirmadas):**
+1. **"nova media de meta" = média simples dos %** (cada produto pesa igual). A outra conta
+   possível é kg vendido somado ÷ kg de meta somado (produto de meta maior pesa mais). Se ele
+   pedir a outra, muda só `unificar()` — mas o exemplo não tem kg, só %, então teria de ganhar.
+2. **"aquele filtro batata, lá em cima" = a etiqueta "Batata" do cabeçalho** (parecia um filtro
+   e não filtrava nada). Se ele quis dizer só o seletor de produto, devolver é uma linha em
+   `acaoHTML()` (está escrito no comentário de lá). Com a etiqueta fora, o nome do produto só
+   aparece no Histórico (cabeçalho da coluna); no Resumo e em Representantes a tela diz só
+   "Novembro 2026".
+
+**Conferido no localhost** (1280×800, 1024×768 e 700×900; tema claro e escuro): com o dado real
+a escolha não aparece e a grade é a de antes; com o exemplo, "Por produto" dá os mesmos números
+do par 12 (23 de 84 · 27%; semanas 157 de 336 · 47%) e "Por mês" dá 5 colunas (Jul, Ago, Set,
+Out "2 produtos", Nov) com as médias conferidas à mão para os 14 representantes; "Semanas" por
+mês com tendência (124 de 280 · 44%); o foco fica no botão clicado; sair do exemplo esconde a
+escolha; a 700px os controles quebram para baixo, dentro da folha; a 1024 a grade rola por
+dentro, sem barra na página; "Simular" entra e sai; console sem erro; nada no localStorage.
+Publicação conferida só por `curl`.
+
+**Continua em aberto (as mesmas da entrada (c)):** "conseguiu" é a meta do mês ou as semanais;
+de onde vêm os dados das outras positivações; bonificação como custo; quais de Semanas / Ordenar
+/ Faixas ficam (aí o "Simular" sai); se "Faltou" vale pro mês; meta oficial do mês × soma das
+semanais.
+
 ### 2026-12-07 (d) — PC da Empresa — Positivação › Histórico: **escolher o PRODUTO** (par 12)
 Sequência direta da entrada (c). Ele abriu o Histórico publicado (com o "Ver exemplo" ligado) e
 pediu: *"Aqui, pode trazer assim como ta, porém preciso tbm poder escolher o produto. Mas tbm,
