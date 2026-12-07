@@ -422,6 +422,49 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-07 (h) — PC da Empresa — Campanha › Foco: **as caixas de volta em cada rota** (par 16) + a dúvida do "metade"
+Continuação da (g), no mesmo dia. Na (g) eu tinha deixado as caixas de cada rota só na dica do
+mouse e perguntei se podia ficar assim. Resposta dele: **"Põe as caixas"**.
+
+**O que foi feito** — par `hub-positivacao16.js/.css` (o 15 fica no repo); a simulação continua a
+`hub-positivacao-sim3`, sem mexer:
+- Cada linha de rota termina agora com `difHTML('psv-rt-dif', …)`, o mesmo pedaço que o cartão do
+  mês já usava: **"Faltou: 753 kg · 443 caixas"** (ou "Passou: …" em verde quando bate).
+- A dica do mouse (`dicaCartao`) perdeu a linha "Em caixas" — agora está escrita na tela.
+- CSS: a última coluna da linha foi de 136 para **190px** (a frase mais comprida, "Faltou: 1.216 kg ·
+  715 caixas", mede 162px). A folha das rotas virou container **`psvrotas`**; quando ela tem
+  **≤730px** de miolo, a coluna volta a 136px e as caixas descem para uma **segunda linha dentro
+  da mesma célula** (some o " · "). Motivo: com 190px a barra ficava com ~57px na tela de 1280.
+  Nas regras de corpo ≤720 (linha da rota em três andares) o kg e as caixas voltam lado a lado.
+
+**Conferido no localhost** (nada de site publicado):
+| janela | corpo | como ficou a diferença | barra |
+|---|---|---|---|
+| 1600×900 | 1272px | uma linha: "Faltou: 753 kg · 443 caixas" | 294px |
+| 1280×800 | 985px | duas linhas na célula (kg em cima, caixas embaixo), linha da rota segue com 44px | 111px |
+| 1024×768 | 729px | cartão do mês em cima, rotas embaixo; duas linhas na célula | 119px |
+| 700×900 / 600×900 | 420 / 320px | rota em três andares; kg · caixas lado a lado | largura toda |
+
+Sem rolagem lateral em nenhuma; o texto cabe na célula em todas. Contraste da diferença nos 23
+temas: pior 5,92 (Biscoito), nenhum abaixo de 4,5. Simulação: Clientes e Mês anterior mostram as
+4 rotas já com caixas; Ritmo segue com os cinco cartões. `localStorage` igual antes e depois; sem
+erro no console. Não reabri Representantes/Histórico nesta rodada além de trocar de aba (o código
+dessas partes é o mesmo do par 15).
+
+**Pergunta dele no meio do caminho** (print do bloco "Metade da equipe ficou abaixo de 32% da meta
+do mês"): *"Porque aqui voce trouxe metade? Isso fiquei na duvida? O indicador sempre será sobre a
+metade da equipe, isso?"*
+Resposta dada: sim, é sempre metade — o número é a **mediana** do % da meta do mês. Em novembro,
+os 14 em fila: 3, 15, 15, 17, 21, 24, 30 | 34, 63, 63, 68, 75, 113, 145 → o meio cai em 32%
+(7 abaixo, 7 acima). O "metade" é fixo; o que muda de mês para mês é o **32%**. Foi escolhido no
+lugar do total (58%) porque o total é puxado por dois nomes que venderam muito. Ofereci trocar o
+texto por algo mais direto (ex.: "7 de 14 ficaram abaixo de 32% da meta") — **não mexi**; fica
+esperando ele dizer.
+
+**Continua em aberto com ele:** o que entra em "Por atendimento"; se a escolha da campanha vai
+para o menu lateral; nomes das colunas da lista; o nome da aba "Gráficos"; e agora o texto do
+indicador "Metade da equipe".
+
 ### 2026-12-07 (g) — PC da Empresa — Campanha › Foco: **Resumo mais leve** (mês em cartão + rotas em linhas) e a **aba Gráficos** (par 15)
 Continuação da (f), no mesmo dia. Primeiro ele respondeu à pergunta que ficou aberta lá:
 **"Sim, está certo"** — a Rota 1 é mesmo a semana de 09 a 15/11 (a numeração da planilha).
