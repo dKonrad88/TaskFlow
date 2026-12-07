@@ -422,6 +422,77 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-07 (c) — PC da Empresa — Positivação em **ABAS** (Resumo · Representantes · Histórico), com a **Saúde** e o **Histórico** (par 11)
+Sequência da conversa em aberto da entrada (b). Ele viu 5 mockups (artefato "Positivação:
+indicador de acerto e histórico (5 ideias)") e respondeu: *"Gostei da positivação de histórico
+tanto por mes, como por produto. Da parte de saude em geral, só não entendi o que seria o
+representante típico. E para não fiar tudo aparecendo na tela, poderiamos categorizar melhor, ou
+seja, agrupar, faz abas dentro da positivação, sobre um resumo, e dai outra para ver sobre os
+representante e assim por diante"*. No meio do trabalho, olhando o mockup do histórico:
+*"Nessa tela aqui, onde é por produto, podem ser mais que um produto naquele mes"*.
+
+- **Feito:** `hub-assets/hub-positivacao11.js` + `hub-positivacao11.css` (cópia do 10 com a
+  mudança; o 10 fica no repo). No `index.html` só as duas tags (10 → 11) e os comentários.
+  - **Abas** (mesmo desenho das da Loja de fábrica): **Resumo** · **Representantes** (com a
+    contagem) · **Histórico**. Setas ← → / Home / End trocam de aba. `S.aba`, só na memória;
+    abre sempre no Resumo depois de um F5.
+  - **Resumo** = os cinco cartões + a folha nova **"Saúde da positivação"** + as faixas.
+    A Saúde tem três leituras lado a lado (`saudeHTML()`), todas calculadas de `calc()`:
+    - **Acerto de metas** — metas semanais batidas ÷ metas semanais dadas (novembro: 19 de 56
+      = 34%), com uma linha por semana e um quadrado por pessoa;
+    - **"Metade da equipe ficou abaixo de" 32% "da meta do mês"** — é a MEDIANA do % da meta.
+      No mockup chamava "Representante típico" e ele não entendeu; o rótulo virou a frase
+      inteira (com o mês em aberto diz "está abaixo de"). Embaixo, um ponto por pessoa na
+      régua de 0 a 150%, com o risco da meta e o tracejado da metade;
+    - **Dependência** — quanto do vendido veio dos dois que mais venderam (53%: Fernando 32%,
+      Vanderlei 21%, outros 12 somam 47%).
+  - **Representantes** = a lista de sempre. A **engrenagem** ("Ordenar por") saiu do cabeçalho
+    e foi para a direita da barra das abas, só nesta aba — é a única que ela mexe. (Escolha
+    minha; segue a regra de ter os controles numa engrenagem só.)
+  - **Histórico** (`historico()` / `histHTML()`) = grade representante × positivação. Uma
+    coluna por positivação; **o mês é um rótulo por cima de todos os produtos daquele mês**
+    (um mês pode ter mais de um). À direita da barra das abas, **"Meta do mês | Semanas"**
+    (`S.hist`): no primeiro a célula traz o % da meta do mês (cheia com ✓ = bateu) e conta
+    "bateu N de M positivações"; no segundo traz um quadrado por semana, conta metas semanais
+    e ganha a coluna **Tendência** (metade mais recente das positivações contra a anterior:
+    ±2 metas = subindo / caindo; senão, estável). Rodapé com quantos bateram em cada coluna.
+    Quem não participou de uma positivação fica com "—" e ela não entra no "de M" dele.
+- ⚠️ **Só existe UMA positivação de verdade** (batata, novembro). Sem mexer em nada, o
+  Histórico mostra só ela. O botão **"Ver exemplo"** (🎭 TEMPORÁRIO, na própria aba) acrescenta
+  cinco positivações **INVENTADAS** (`EX_POS` / `EX_REPS`, julho a outubro, com outubro tendo
+  dois produtos de propósito): cada coluna leva a marca "exemplo", a de novembro "dado real", e
+  entra um aviso em cima da grade. Nada disso toca `POSITIVACOES`. O botão some sozinho quando
+  `POSITIVACOES` tiver duas entradas ou mais (`EX_OK`). Repo público: os números do exemplo são
+  fictícios; os nomes são os primeiros nomes que a tela já mostra (exceção dele para esta tela).
+- **O "Simular" antigo** (Ritmo, Clientes, Mês anterior — `hub-positivacao-sim2`, não mexido)
+  continua como era: **uma página só, sem abas**, com a engrenagem no cabeçalho. `desenhar()`
+  reconhece a simulação pelo `semSimular` que ela já mandava.
+- **Conferido no localhost:** as três abas por clique e por teclado; engrenagem (abre, setas,
+  Esc, clique fora, fecha ao trocar de aba); "Meta do mês | Semanas"; "Ver exemplo" / "Sair do
+  exemplo"; simulação entra e sai; nada em `localStorage`; console sem erro; sem rolagem
+  lateral da página de 700 a 1680px (a grade do histórico rola DENTRO da folha quando não
+  cabe; com 6 positivações cabe inteira numa janela de 1280 com o menu aberto; a Saúde empilha
+  as três leituras com corpo ≤ 900px). Cores medidas nos 23 temas: texto ≥ 4,96 (Rosa) e
+  marcas ≥ 3,23 (Dracula); a célula cheia do histórico usa um par fixo (`--psv-cel` /
+  `--psv-cel-tx`): 7,0 no claro e 9,1 no escuro.
+- **Para conferir pelo console:** `PSV.aba('resumo'|'reps'|'hist')`, `PSV.hist('mes'|'sem')`,
+  `PSV.exemplo(true|false)`, `PSV._hist()`.
+- **Perguntas em aberto com ele** (não travam nada do que está no ar):
+  1. "Conseguiu" a positivação = bateu a meta do mês, ou contam as metas semanais? (Por isso
+     o histórico tem os dois modos; quando ele decidir, um deles vira o padrão ou sai.)
+  2. Vários produtos no mesmo mês: cada produto tem a SUA meta (uma coluna por produto, como
+     está) ou a meta é uma só para o conjunto?
+  3. De onde vêm as outras positivações (as mesmas telas do Power BI?) — sem elas o histórico
+     só tem novembro.
+  4. A bonificação entra no indicador como custo? (Ele tirou da tela em 05/12.)
+  5. Continuam valendo as da entrada (b): quais de Semanas / Ordenar / Faixas ficam (aí sai
+     o "Simular"), e se o "Faltou" vale também para o mês.
+- **Fora do código, no mesmo turno:** ele pediu duas vezes a conta das notas da Análise
+  sensorial (teste "Palitinho"); expliquei por escrito (`_sensNotaScore` → `_sensMediaPergunta`
+  → `_sensMediaGeral`: 1ª opção = 5, última = 1; média por pergunta; a geral é a média das
+  médias, só das perguntas tipo "nota"). Nada mudou na tela. **Ideia para oferecer:** mostrar
+  essa conta na própria tela (clicar na nota e ver os votos e a soma).
+
 ### 2026-12-07 (b) — PC da Empresa — Loja de fábrica: Pico de venda em **Mapa ou Barras**, com **comparar períodos** (par 2) · Positivação: **"Faltou"** em período encerrado (par 10)
 Três pedidos dele no mesmo turno; dois viraram código, o terceiro é conversa em aberto.
 
