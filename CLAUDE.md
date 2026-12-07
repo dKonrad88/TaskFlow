@@ -422,6 +422,78 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-07 (g) — PC da Empresa — Campanha › Foco: **Resumo mais leve** (mês em cartão + rotas em linhas) e a **aba Gráficos** (par 15)
+Continuação da (f), no mesmo dia. Primeiro ele respondeu à pergunta que ficou aberta lá:
+**"Sim, está certo"** — a Rota 1 é mesmo a semana de 09 a 15/11 (a numeração da planilha).
+Depois vieram cinco pedidos, com prints da tela no ar (par 14).
+
+**Os pedidos (palavras dele) e o que foi feito** — par `hub-positivacao15.js/.css` (o 14 fica no
+repo); a simulação continua a `hub-positivacao-sim3`, sem mexer:
+1. *"Da uma ideia de como trazer essas informações aqui, de forma mais leve, tem muita
+   informações. Traz alguns mockups"* (print dos cinco cartões do Resumo) → **5 mockups** no
+   artefato "Campanha: cartões mais leves (5 ideias)" (`claude.ai/artifact/MWLM5kyshNMfr7Ki8XxBGA`,
+   na conta dele): 1 Enxuto · 2 Mês em destaque, rotas em linhas · 3 Lista com títulos ·
+   4 Clicar para ver o detalhe · 5 Anéis. Fontes em `scratchpad\cartoes\project\` (some com o
+   scratchpad; o artefato é a cópia que vale).
+   - Ele escolheu o **2**: *"Gostei dessa ideia. Porém pode acrescentar a informação de quantos
+     kg foram vendidos, de quantos"*. Foi para a tela no mesmo par: o **MÊS** continua um cartão
+     (à esquerda, percentual maior) e as quatro **ROTAS** viraram **linhas** numa folha só, ao
+     lado: nome + datas · medidor · % · "797 kg de 1.550 kg" · "Faltou: 753 kg".
+     `cartoesHTML()` = `cartaoHTML(mês)` + `rotasHTML(rotas)`; CSS `.psv-res` / `.psv-rotas` /
+     `.psv-rt*` (bloco 1b).
+   - ⚠️ **Decisão minha:** as **caixas** de cada rota ficaram só na dica do mouse (a linha do
+     mockup que ele aprovou não tinha caixas). No cartão do mês continuam escritas. Se ele
+     quiser de volta em cada rota: é o `D.cx` em `rotasHTML()` e alargar a última coluna.
+   - Corpo estreito: abaixo de 980px o mês sobe para uma linha só dele; abaixo de 720 cada
+     rota vira três linhas (nome e % · medidor · kg e diferença).
+2. *"Pode tirar esse fora, já diz na sauda da campanha em baixo"* (print da linha "N de 14
+   bateram a meta" dos cinco cartões) → saiu do mês e das rotas; ficou na dica do mouse
+   (`dicaCartao()`), junto com as caixas e a bonificação.
+   - ⚠️ O das ROTAS está mesmo na Saúde. O do **MÊS** ("2 de 14 bateram a meta do mês") não
+     está escrito em outro lugar do Resumo — vê-se na aba Representantes e no Histórico.
+     Avisei a ele na resposta.
+3. *"Essa parte dos gráficos, traz em outra aba, ao lado de histórico"* → quarta aba,
+   **"Gráficos"** (nome meu). O Histórico voltou a ser só a grade.
+4. *"nao quero que apareca os 03 gráficos de uma vez, coloca como filtros, novamente usando o
+   mesmo formato ja existente em Histórico, com o nome dos 03 gráficos"* → na barra das abas,
+   o seletor **"Acerto de metas | Metade da equipe | Dependência"** (`S.graf`, mesmo `.psv-seg`
+   do "Meta do mês | Semanas"). Um gráfico por vez, na folha inteira (`graficoHTML()`, caixa de
+   220px). "Metade da equipe" é o nome curto de "Metade da equipe ficou abaixo de" (o título
+   do gráfico continua a frase inteira).
+5. *"E cada mes, com o % junto, traz uma simulação no exemplo inventado"* → **todo ponto leva
+   o número** (antes só o último). Embaixo de cada ponto, o mês e o produto. O **"Ver exemplo"**
+   (🎭) também está na aba Gráficos — é o mesmo botão e o mesmo `S.ex` do Histórico. Sem o
+   exemplo o gráfico tem um ponto só (novembro, 34% · 32% · 53%) e nenhuma linha.
+   - Detalhe meu: num VALE da linha o número vai embaixo do ponto (classe `.bx`), para a
+     linha não passar por cima dele.
+   - ⚠️ Com muitas campanhas num corpo estreito os números vão se encostar (uns 40px cada).
+     Quando o histórico de verdade crescer: mostrar só as últimas N.
+
+**Simulação ("Simular"):** Clientes e Mês anterior acompanham o Resumo novo (a linha a mais
+entra no cartão do mês); o **Ritmo continua com cinco cartões** — desenha os dele, com as rotas
+que ainda não começaram. Por isso `cartaoHTML()`, `cartoesLista()` e as regras `.psv-sems`
+continuam no par 15. Os cartões do Ritmo também perderam o "bateram a meta".
+
+**API de teste nova:** `PSV.graf('a'|'m'|'d')`; `PSV.aba('graf')`.
+
+**Conferido no localhost** (1280×800, 1024×768 e 700×900; claro e escuro):
+- Resumo: Novembro 58% · 3.717 de 6.402 · Faltou 2.685 kg · 1.579 caixas; linhas Rota 1 51% ·
+  797 de 1.550 · 753 | Rota 2 82% · 1.130 de 1.375 · 245 | Rota 3 68% · 1.006 de 1.477 · 471 |
+  Rota 4 39% · 784 de 2.000 · 1.216. Nenhum "bateram a meta" na tela.
+- Gráficos com exemplo: 6 pontos, todos com número — Acerto 46 · 50 · 52 · 50 · 48 · 34;
+  Metade 77 · 80 · 81 · 87 · 82 · 32; Dependência 31 · 26 · 27 · 28 · 25 · 53. Clique no
+  seletor troca o gráfico e o foco fica no botão.
+- Histórico sem gráfico (23 de 84 · 27% com exemplo; 2 de 14 · 14% sem).
+- Contraste nos 23 temas, sem falha: pior caso 4,76 (a diferença do mês, Dracula), linha do
+  gráfico 4,98 (Dracula), medidor da rota contra o trilho 3,52 (Dracula).
+- Simulação: as três ideias abrem; localStorage igual; console sem erro; sem rolagem lateral.
+- Com o menu lateral aberto em 1280 (corpo de 985px) os controles da aba Gráficos descem para
+  a linha de baixo, encostados à direita (`.psv-ctl` ganhou `margin-left:auto`).
+
+**Em aberto com ele:** o que é "Por atendimento" (dado e tela); se a escolha da campanha deve
+ir para o menu lateral; os nomes das colunas da lista; se quer as caixas escritas em cada
+rota; o nome da aba "Gráficos".
+
 ### 2026-12-07 (f) — PC da Empresa — **Positivação virou CAMPANHA › Foco**: rotas, sem faixas, sem "Por mês", filtro de item, título das colunas e gráficos da saúde (par 14)
 Oito pedidos seguidos, cada um com um print da tela no ar (par 13). Entraram todos num par só.
 ⭐ **A tela mudou de nome:** no menu e no título é **Campanha**; "Positivação" só continua no
@@ -442,8 +514,9 @@ guardado em `tf_route` — trocar o id mandaria quem estava na tela para Pedidos
      depois. **Se a numeração for outra, muda só essa linha** (`[1,2,3,4]` = calendário).
    - `encerrouMes()` passou a exigir TODAS as semanas encerradas (olhava só a última, que em
      ordem de rota é a primeira do calendário).
-   - ❓ **A confirmar com ele:** se era isso mesmo (a rota da planilha) ou só o nome novo na
-     ordem do calendário. Não perguntei antes porque a origem estava no registro de 04/12.
+   - ✅ **CONFIRMADO por ele em 07/12** ("Sim, está certo", respondendo à pergunta "A Rota 1 é
+     mesmo a semana de 09 a 15/11, como na sua planilha?"): a rota é a da planilha, não a ordem
+     do calendário. `rota:[4, 1, 2, 3]` fica.
 2. *"Pode tirar aquela, por faixa de meta, nao vai ter mais."* → saiu a tira **"Por faixa da
    meta"** (Resumo e simulação) e o CSS dela. Ficou só a cor `--psv-fx3` (a Dependência usa).
 3. *"Aqui no histórico, tire fora o Por mes, nao vai ter mais, vai ficar somente por produto."*
