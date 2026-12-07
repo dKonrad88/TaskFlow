@@ -422,6 +422,105 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-07 (f) — PC da Empresa — **Positivação virou CAMPANHA › Foco**: rotas, sem faixas, sem "Por mês", filtro de item, título das colunas e gráficos da saúde (par 14)
+Oito pedidos seguidos, cada um com um print da tela no ar (par 13). Entraram todos num par só.
+⭐ **A tela mudou de nome:** no menu e no título é **Campanha**; "Positivação" só continua no
+nome dos arquivos, no `PSV` e no id da aba (`comercialView==='positivacao'`, que é o que está
+guardado em `tf_route` — trocar o id mandaria quem estava na tela para Pedidos).
+
+**Os pedidos (palavras dele) e o que foi feito** — par `hub-positivacao14.js/.css` + simulação
+`hub-positivacao-sim3.js/.css`; os pares 13 e sim2 ficam no repo:
+1. *"Ali na semana, coloca Rota 1, Rota 2, até Rota 4."* → cada semana se chama pela **ROTA**.
+   ⚠️⚠️ **O número NÃO é a posição no calendário.** É o "Semana 1..4" da planilha dele (o número
+   do ciclo de rota), que eu tinha trocado por datas em 04/12: **Rota 1 = 09 a 15/11 · Rota 2 =
+   16 a 22/11 · Rota 3 = 23 a 29/11 · Rota 4 = 02 a 08/11**. Por isso os cartões MUDARAM DE
+   ORDEM (51% · 82% · 68% · 39%, antes 39% · 51% · 82% · 68%) e, junto, os quadrados da lista,
+   as linhas da saúde e os quadrados do histórico. A data continua em cada cartão, miúda, à
+   direita do nome, e nas dicas do mouse.
+   - No dado: `rota:[4, 1, 2, 3]` em `POSITIVACOES` (as semanas continuam escritas em ordem de
+     calendário, como foram lidas dos prints) + `porRota()`, que põe tudo em ordem de rota logo
+     depois. **Se a numeração for outra, muda só essa linha** (`[1,2,3,4]` = calendário).
+   - `encerrouMes()` passou a exigir TODAS as semanas encerradas (olhava só a última, que em
+     ordem de rota é a primeira do calendário).
+   - ❓ **A confirmar com ele:** se era isso mesmo (a rota da planilha) ou só o nome novo na
+     ordem do calendário. Não perguntei antes porque a origem estava no registro de 04/12.
+2. *"Pode tirar aquela, por faixa de meta, nao vai ter mais."* → saiu a tira **"Por faixa da
+   meta"** (Resumo e simulação) e o CSS dela. Ficou só a cor `--psv-fx3` (a Dependência usa).
+3. *"Aqui no histórico, tire fora o Por mes, nao vai ter mais, vai ficar somente por produto."*
+   → saiu "Por produto | Por mês" e a média dos produtos (`unificar()`), que eram do par 13.
+   A pergunta que ficou aberta na entrada (e) — média simples × kg somado — **deixou de existir**.
+4. *"nas areas, o nome nao vai ser positivação, e sim, campanha, e dentro de campanha, teremos
+   (Por atendimento, e Foco). Essa que estamos olhando é a foco."* → `COM_MENU` diz "Campanha";
+   o título da tela é "Campanha" e, ao lado dele, a escolha **"Por atendimento | Foco"**
+   (`S.camp`, padrão Foco). **"Por atendimento" abre só o título** (não existe ainda; sem selo
+   de "em construção", regra da casa).
+   - ⚠️ **Decisão minha:** a escolha ficou DENTRO da tela porque o menu lateral só tem dois
+     níveis (área › item, `_areaItem`). Se ele queria os dois nomes no menu, é mexer no
+     `index.html`. A escolha mora dentro do `<h2>` do `hubHead()` (único jeito de ficar na linha
+     do título sem mexer no index).
+   - As palavras da tela acompanharam: "Saúde da campanha", "Quem bateu a meta em cada
+     campanha", "Partes da campanha".
+   - ❓ **O que é "Por atendimento"** (que dado, que tela) ele ainda não disse.
+5. *"Nome de Resumo, pode mudar para Resumo (mês atual)."* → feito (`ABAS`).
+6. *"em representantes, coloca tbm, o filtro, com o nome do item, para alterar entre todos, e os
+   itens que tem. Use a ideia do filtro tipo tem em histórico."* → na barra das abas, antes da
+   engrenagem: **"Todos | Batata"** (`S.item`, um `.psv-seg`). Os itens saem dos produtos do
+   mês mais recente (`doMes()`); "Todos" soma os kg de cada pessoa em cada rota (`juntar()`).
+   - ⚠️ Hoje o mês só tem a Batata: **"Todos" e "Batata" mostram a mesma lista.** O filtro
+     aparece mesmo assim (ele pediu e precisa ver que existe).
+   - ⚠️ **Decisões minhas, sem efeito hoje:** somar os kg em "Todos"; as caixas somem em
+     "Todos" se os itens tiverem kg por caixa diferentes; o Resumo sempre mostra "Todos".
+7. *"Em histórico, poderiamos trazer um gráfico desses 03 indicadores tbm. Ou seja, Acerto de
+   metas, poderia vir com um gráfico, mes a mes como estamos indo."* → bloco **"Saúde, mês a
+   mês"** em cima da grade do Histórico (`evolucaoHTML()`): três gráficos de linha pequenos,
+   lado a lado, na ordem e com os nomes da saúde do Resumo. Um ponto por coluna do histórico
+   (mês + produto; mês com dois produtos = dois pontos sobre o mesmo mês). Só o último ponto
+   leva o número; os outros, na dica do mouse. Ponto cheio = dado real · vazado = exemplo.
+   - ⚠️ **Só aparece com duas campanhas ou mais** — hoje, com o **"Ver exemplo"** ligado.
+   - Os números do Resumo e dos gráficos saem da mesma função (`saudeNums()`).
+   - No exemplo, a Dependência usa um peso inventado por pessoa (`EX_PESO`), só para ter kg.
+   - Foi direto para a tela, sem mockup antes (ele pediu "poderíamos trazer"; a regra
+     blueprint → mockup → build eu apliquei só a telas novas).
+8. *"Coloque um titulo para as colunas."* (lista de representantes) → **Representante · Rotas ·
+   Vendido × meta · Em kg · Diferença · % da meta** (`colsHTML()`; some quando cada pessoa vira
+   três linhas, abaixo de 980px de corpo). Os nomes são escolha minha.
+   - A legenda "semana batida" virou "bateu a meta da rota".
+
+**Simulação (`sim3`):** o Ritmo precisa do tempo correndo, então usa `K.Pcal` (o mês em ordem
+de calendário): lá os cartões aparecem Rota 4, Rota 1, Rota 2, Rota 3, e os números são os de
+antes (25% até 15/11). Clientes e Mês anterior seguem a tela (ordem de rota). A simulação não
+tem a escolha da campanha nem as abas.
+
+**API para teste:** `PSV.campanha('atend'|'foco')`, `PSV.item('Batata'|'todos')`,
+`PSV._juntar([...])`; saiu `PSV.agr`. `PSV._calc()` agora devolve o mês (todos os itens).
+
+**Conferido (localhost, 1280×800; depois 1024×768 e 700×900; claro e escuro):**
+- Cartões: Rota 1 797 de 1.550 (51%, 5 bateram) · Rota 2 1.130 de 1.375 (82%, 7) · Rota 3
+  1.006 de 1.477 (68%, 5) · Rota 4 784 de 2.000 (39%, 2) — os mesmos números de cada semana
+  antes da troca; mês 3.717 de 6.402 (58%), saúde 34% · 32% · 53%, tudo igual ao par 13.
+- Lista: 14 linhas, "Rotas" exatamente em cima dos quadrados; dica "Rota 1 · 09 a 15/11 · …".
+- Item: "Batata" marca, a lista é a mesma, o foco fica no botão. `PSV._juntar` com dois
+  produtos inventados somou certo (22/11 de meta, 29/8 de vendido, caixas desligadas).
+- Histórico sem exemplo: sem gráfico, só Batata. Com exemplo: 6 pontos por gráfico (5 vazados),
+  último = 34% · 32% · 53% (os do Resumo); grade 23 de 84 · 27% e, por semanas, 157 de 336 ·
+  47%, como antes.
+- "Por atendimento": só o título e a escolha; voltar para Foco devolve a aba e o exemplo.
+- Simulação: baixa o sim3; as três ideias abrem; "Sair" volta às abas.
+- Contraste nos 23 temas (medido pintando num canvas): letra miúda na folha 6,04 (Rosa) ·
+  letra no botão escolhido da campanha 5,81 (Rosa) · linha do gráfico na folha 4,98 (Dracula).
+- Nada gravado no `localStorage` (mesmas chaves e tamanhos antes e depois); nenhum erro no
+  console; sem rolagem lateral da página nas três larguras.
+- A 700px a escolha da campanha desce para baixo do título, e as três abas não cabem numa
+  linha (o nome "Resumo (mês atual)" é mais comprido): "Histórico" desce. Fica legível.
+- ⚠️ Com o véu de teste claro num tema escuro o título some — é do teste (véu), não da tela:
+  sem o véu o título aparece.
+- **Não conferido:** o site publicado no navegador (só `curl`).
+
+**Em aberto, para ele:** a numeração das rotas (item 1) · o que é "Por atendimento" · se a
+escolha da campanha deveria estar no menu lateral · os nomes das colunas · e as perguntas
+antigas que continuam valendo (de onde vêm as outras campanhas; se a bonificação entra como
+custo; o que fica para o "Simular" sair).
+
 ### 2026-12-07 (e) — PC da Empresa — Positivação › Histórico: **"Por produto | Por mês"** no lugar do seletor de produto (par 13)
 Ele viu o seletor de produto da entrada (d) no ar e não quis: *"Precisamos melhorar ali, nao
 precisa ter todos os produtos, o filtro. Poderiamos fazer o seguinte, esse que aparece todos

@@ -15826,16 +15826,18 @@ const _comFechadas={};           // linhas recolhidas — estado de tela, não p
 // Marcas Próprias (nov/2026): porte da tela do SisPro — código em hub-assets/hub-marcas7.js (MP.render).
 // Cobertura (nov/2026): planilha de semanas por produto — código em hub-assets/hub-cobertura2.js (CBP.render).
 // Não confundir com PCP › Cobertura (dias de estoque), que segue no PCP.
-// Positivação (05/12/2026): tela própria em hub-assets/hub-positivacao13.js (PSV.render) — o PLACAR
-// (5 cartões numa linha: o mês, azulado, e as 4 semanas + a tira das faixas, com título e total de
-// representantes desde o par 9 (07/12) + ranking por representante, com as
-// semanas de cada um e a engrenagem de "ordenar por"), escolhido pelo Diego entre 7 mockups.
-// Desde o par 11 (07/12) a tela é em ABAS: Resumo (cartões + saúde + faixas) · Representantes
-// (o ranking) · Histórico (representante × positivação; desde o par 13, "Por produto | Por mês").
+// CAMPANHA (era "Positivação" até 07/12/2026): tela própria em hub-assets/hub-positivacao14.js (PSV.render).
+// O menu e o título dizem "Campanha"; dentro da tela, ao lado do título, a pessoa escolhe "Por atendimento"
+// (ainda vazia) ou "Foco" (a tela de sempre). ⚠️ O id da aba continua 'positivacao' (e o arquivo, e o `PSV`):
+// é o que está guardado em `tf_route` nos aparelhos — trocar o id mandaria quem estava nela para Pedidos.
+// Foco = o PLACAR (5 cartões numa linha: o mês, azulado, e as 4 ROTAS), escolhido pelo Diego entre 7 mockups,
+// em ABAS desde o par 11: Resumo (mês atual) (cartões + saúde) · Representantes (o ranking, com o filtro de
+// item, a engrenagem de "ordenar por" e o título das colunas) · Histórico (os gráficos da saúde +
+// representante × campanha, uma coluna por produto).
 // O hub-positivacao1 era a Grade, publicada por engano de leitura em 04/12 e trocada no dia seguinte.
-// 🎭 O botão "Simular" da tela (TEMPORÁRIO) baixa hub-positivacao-sim2.js/.css: as ideias que ainda dependem de dado
+// 🎭 O botão "Simular" da tela (TEMPORÁRIO) baixa hub-positivacao-sim3.js/.css: as ideias que ainda dependem de dado
 // (ritmo, clientes, mês anterior). As outras três da simulação de 05/12 já entraram na tela (par 8).
-// Positivação = um ou mais produtos em que o Comercial põe foco de venda (melhores condições de
+// Campanha de foco = um ou mais produtos em que o Comercial põe foco de venda (melhores condições de
 // preço, valor, volume). Mês de teste: novembro/2026.
 // ⚠️ EXCEÇÃO à regra do dado real, dada por ele para ESTA tela: pode usar o nome real das pessoas
 // (só o primeiro nome, SEM sobrenome) e os valores reais. Não vale para as outras telas.
@@ -15843,7 +15845,7 @@ const _comFechadas={};           // linhas recolhidas — estado de tela, não p
 // empresa: 6 cartões do período + 3 abas (Produtos, tabela de colunas agrupadas por categoria · Categorias e
 // pagamento · Pico de venda, o mapa de dia × hora). Montada com as 4 peças que o Diego escolheu entre 5 mockups.
 // ⚠️ DADO 100% INVENTADO (todo produto leva "demo" no nome): ele NÃO liberou dado real para esta tela.
-const COM_MENU=[['pedidos','ti-shopping-cart','Pedidos'],['marcas','ti-tags','Marcas Próprias'],['cobertura','ti-table','Entrega diária'],['positivacao','ti-target-arrow','Positivação'],['loja','ti-building-store','Loja de fábrica']];
+const COM_MENU=[['pedidos','ti-shopping-cart','Pedidos'],['marcas','ti-tags','Marcas Próprias'],['cobertura','ti-table','Entrega diária'],['positivacao','ti-target-arrow','Campanha'],['loja','ti-building-store','Loja de fábrica']];
 const COM_PERIODOS=[['aberto','Em aberto'],['ontem','Ontem'],['hoje','Hoje'],['semana','Semana'],['semanaAnt','Semana ant.'],['mes','Mês'],['mesAnt','Mês ant.'],['ano','Ano']];
 // Totais do rodapé do Power BI. Clientes e pedidos NÃO são a soma das linhas (o mesmo pedido leva
 // produtos de várias linhas) — por isso vêm do total, nunca somados. As CAIXAS por produto vêm
@@ -15988,10 +15990,10 @@ function renderComercial(){
     else main.innerHTML=_cpTela('Entrega diária','', '<p style="color:var(--text3)">Não foi possível carregar a Entrega diária.</p>');
     return;
   }
-  // Positivação: tela própria (hub-assets/hub-positivacao13.js) — placar do mês, semanas e ranking.
+  // Campanha (era Positivação): tela própria (hub-assets/hub-positivacao14.js) — placar do mês, rotas e ranking.
   if(comercialView==='positivacao'){
     if(window.PSV && typeof PSV.render==='function') PSV.render(main);
-    else main.innerHTML=_cpTela('Positivação','', '<p style="color:var(--text3)">Não foi possível carregar a Positivação.</p>');
+    else main.innerHTML=_cpTela('Campanha','', '<p style="color:var(--text3)">Não foi possível carregar a Campanha.</p>');
     return;
   }
   // Loja de fábrica: tela própria (hub-assets/hub-loja2.js) — cartões do período, produtos, categorias e pico de venda.
@@ -48279,8 +48281,8 @@ function importarDadosJSON(){
 <script src="hub-assets/hub-organograma1.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-sensorial6.css">
 <script src="hub-assets/hub-sensorial6.js"></script>
-<link rel="stylesheet" href="hub-assets/hub-positivacao13.css">
-<script src="hub-assets/hub-positivacao13.js"></script>
+<link rel="stylesheet" href="hub-assets/hub-positivacao14.css">
+<script src="hub-assets/hub-positivacao14.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-loja2.css">
 <script src="hub-assets/hub-loja2.js"></script>
 </body></html>
