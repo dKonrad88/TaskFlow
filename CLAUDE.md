@@ -422,6 +422,75 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-07 (i) — PC da Empresa — **Revisão** de Campanha e Loja de fábrica + **"Atendimento"** (par 17)
+Continuação da (h), no mesmo dia. Dois pedidos dele:
+1. *"Revise toda a aba campanha e loja de fábrica, atras de erros, ajustes, melhorias, sugestões e
+   códigos mortos."*
+2. (print do Resumo) *"Pode por aqui tbm, criar nova campanha, ou seja, tipo Janeiro teremos 02
+   novos produtos, com isso, alguém precisa criar essa campanha foco, falando quais produtos
+   estarao na campanha. E ali em cima, o nome não é Por atendimento e sim Atendimento"*
+
+**Como a revisão foi feita:** as duas telas rodando no localhost (cinco larguras, 600 a 1600; os 23
+temas; teclado; console; `localStorage`) + duas leituras independentes do código, arquivo inteiro
+(uma por tela). Cada achado que virou conserto foi reproduzido antes no navegador.
+
+**Publicado — par `hub-positivacao17.js/.css`** (o 16 fica no repo; simulação segue a `sim3`):
+- **"Por atendimento" → "Atendimento"** (só o rótulo em `CAMP`; o id continua `'atend'`).
+- **Relógio de 60 s do app** (index.html ~3362: `setInterval` chama `render()` quando
+  `currentTab==='hoje'`, e o `currentTab` continua `'hoje'` dentro do Comercial): refazia a tela
+  inteira a cada minuto — o menu da engrenagem fechava sozinho e o foco do teclado caía fora.
+  Agora `PSV.render` é o `renderDeFora()`: se a tela já está montada no mesmo `main` e o dia não
+  virou, não redesenha. ⚠️ **O mesmo defeito existe na Loja de fábrica** (lá a busca perde o foco
+  no meio da digitação) e, pela causa, em qualquer tela de área — o conserto de raiz seria no
+  relógio do `index.html`, que eu não mexi.
+- **Tela estreita:** o seletor dos três gráficos (361px) passava da largura do corpo e a página
+  ganhava rolagem lateral. `.psv-seg` agora quebra de linha e `.psv-ctl` não passa de 100%. O
+  seletor "Atendimento | Foco" ficou de fora dessa regra (`nowrap`) — senão empilhava.
+- **Simulação atrasada:** se o arquivo da simulação terminava de baixar depois que a pessoa já
+  tinha ido para outra tela, ele desenhava por cima da outra tela. `montada()` barra isso (e
+  barra a API de teste do `PSV` quando a Campanha não está no ar).
+- **Dica dos quadradinhos de rota:** kg com duas casas (antes "34 de 34 kg · não bateu").
+
+**Achados que NÃO foram mexidos — Campanha** (ficam para decisão dele ou para o par 18):
+- *Mês em andamento:* só o verbo segue o relógio ("Falta/Faltou"); as contas não. Rota que ainda
+  não terminou conta como meta perdida em "Acerto de metas", no Histórico e na tendência. Hoje
+  não aparece (novembro fechado); **vai aparecer na primeira campanha carregada no meio do mês**.
+- *Meta zero* (representante sem meta numa rota) é tratada como meta perdida.
+- *Dois produtos com rotas diferentes:* `juntar()` descarta, sem aviso, a rota que o primeiro
+  produto não tem.
+- *Só na dica do mouse* (celular e teclado não alcançam): kg de cada representante por rota,
+  bonificação, "N de 14 bateram a meta do mês", qual ponto é quem no gráfico da metade.
+- *Aba "Atendimento"* abre em branco (regra da casa: sem selo de "em construção").
+- *Nomes:* Histórico e Saúde ainda dizem "semanas / metas semanais"; Resumo e Representantes
+  dizem "Rotas" desde o par 14.
+- *Gráfico sem dado* (ex.: Dependência com menos de 3 representantes): folha só com o título.
+- *Eixo do gráfico em tela estreita:* nome de produto cortado com reticências ("Rech…").
+- *Código morto pequeno:* campo `n` em `saudeDe()`, `H=H||historico()` (2×), `PSV.simulando`,
+  o ramo sem `_cpTela`; CSS repetido (`.psv-rt-kg/.psv-rt-dif` e dois blocos `psvcorpo 980`).
+- *Comentários velhos:* "a etiqueta do mês vira seletor" (não vira), receita de retirada do
+  exemplo e da simulação incompletas, `sim3` cita o par 14.
+
+**Achados que NÃO foram mexidos — Loja de fábrica** (par `hub-loja2`, nada publicado):
+- O relógio de 60 s (acima) — conferido: a busca perde o foco e o menu de comparar fecha.
+- Clicar na busca com a engrenagem aberta joga o clique fora (a tela é refeita no clique).
+- *Amostra:* "Itens diferentes 5,4" não fecha com a tabela (soma dos cupons por produto ÷ cupons
+  = 1051 ÷ 234 = 4,5); "R$ 1.846.212,40 no ano" não combina com R$ 12.480,90 na semana.
+- *Comparar meses* usa totais com dias diferentes: Novembro (25 dias) × Outubro (27) dá −5,2% no
+  total e +2,3% por dia; a segunda-feira "sobe 28%" só porque novembro tem 5 segundas e outubro 4.
+- Ao comparar meses nas Barras, a base vira o mês, mas a etiqueta e os cartões continuam dizendo
+  "Semana 23 a 28/11".
+- "07H" no Mapa e "07h" nas Barras; legenda "em 1 dias"; menu de comparar pode abrir cortado à
+  esquerda em tela estreita (não conferido no navegador).
+- Só na dica do mouse: R$, unidades e ticket por dia; ticket por forma de pagamento.
+- *Código morto pequeno:* `noPer` (ramo "no mês" inalcançável), `.ljf-esc .q0`, regra repetida do
+  `tfoot`, classes sem regra (`ljf-p-n`, `ljf-prod`, `ljf-pags`, `ljf-hb`).
+- *Comentários velhos:* bloco do index.html (~15844) descreve a versão 1; "a engrenagem é o único
+  lugar de controle" (CSS).
+- ✅ Conferido e certo nas duas telas: somas e percentuais, escape de texto, nenhum dado real na
+  Loja, nada no `localStorage`, contraste nos 23 temas, teclado nas abas e menus.
+
+**Nova campanha:** ainda NÃO construída nesta entrada — ver a próxima.
+
 ### 2026-12-07 (h) — PC da Empresa — Campanha › Foco: **as caixas de volta em cada rota** (par 16) + a dúvida do "metade"
 Continuação da (g), no mesmo dia. Na (g) eu tinha deixado as caixas de cada rota só na dica do
 mouse e perguntei se podia ficar assim. Resposta dele: **"Põe as caixas"**.

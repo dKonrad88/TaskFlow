@@ -1,0 +1,1191 @@
+/* ══ COMERCIAL › CAMPANHA › FOCO (hub-positivacao17) — formato PLACAR, em ABAS ══
+   (até o par 13 a tela se chamava "Positivação"; o arquivo e o `PSV` guardam o nome antigo)
+   (3 = o 2 + a DIFERENÇA nos cartões das semanas: "Falta" em vermelho, "Passou" em verde.
+    4 = o 3 + a mesma diferença na LISTA por representante, e as CAIXAS junto do kg nos dois
+    lugares. Ver dif() e difHTML().
+    5 = o 4 com o MÊS virando um cartão igual aos das semanas: 5 cartões numa linha só. Saíram
+    da tela "Bonificação" e "Metas semanais batidas".
+    6 = o 5 com o cartão do MÊS de cor própria (azulado), para destacar dos das semanas.
+    7 = o 6 + o botão "Simular" (🎭 TEMPORÁRIO), com seis ideias de melhoria, uma a uma.
+    8 = TRÊS das seis ideias entraram na tela DE VERDADE, para o Diego usar e decidir quais
+        ficam ("Pode fazer, e vemos quais desses vou ficar", 05/12/2026):
+          · SEMANAS — quatro marcas ao lado de cada nome (bateu / não bateu cada semana);
+          · ORDENAR — engrenagem no cabeçalho com "Ordenar por";
+          · FAIXAS — a tira entre os cartões e a lista.
+        São as três que usam só dado real. As outras três (Ritmo, Clientes, Mês anterior)
+        dependem de dado que não existe e continuam SÓ no "Simular" — ver o bloco 🎭.
+        Cada uma é um pedaço à parte (semanasHTML, a engrenagem, faixasHTML): tirar uma não
+        mexe nas outras. Pedidos do Diego em 05/12/2026.
+    9 = o 8 + a tira das FAIXAS com TÍTULO ("Por faixa da meta") e o TOTAL de representantes
+        à direita. Pedido do Diego em 07/12/2026: "Coloque um titulo e tbm traga a informação
+        do total de representantes". O texto do título é escolha minha — faz par com o "Por
+        representante" da lista de baixo.
+   10 = o 9 + o TEMPO DO VERBO: período que já encerrou diz "Faltou", não "Falta". Pedido do
+        Diego em 07/12/2026: "Quando é uma semana que ja passou, não é falta, e sim faltou, no
+        passado". Ver encerrou() e encerrouMes(). O CSS é o mesmo do 9, só com o número novo.
+   11 = a tela em ABAS, mais a SAÚDE e o HISTÓRICO. Pedidos do Diego em 07/12/2026: "para não
+        ficar tudo aparecendo na tela, poderiamos categorizar melhor, ou seja, agrupar, faz abas
+        dentro da positivação, sobre um resumo, e dai outra para ver sobre os representante e
+        assim por diante"; antes, "queria trazer alguma informação, de saúde ou eficiencia" e
+        "um histórico de % de eficiencia por representante, ou seja, de todas as positivações,
+        quantas ele conseguiu". Ele viu 5 mockups e ficou com a tira de saúde e o histórico.
+          · RESUMO ......... os cinco cartões + a SAÚDE (saudeHTML) + as faixas;
+          · REPRESENTANTES . a lista de sempre; a engrenagem ("Ordenar por") veio para a barra
+                             das abas, porque só serve a esta aba;
+          · HISTÓRICO ...... representante × positivação (histHTML), contando pela meta do mês
+                             ou pelas metas semanais (a pessoa escolhe na hora). Um mês pode ter
+                             MAIS DE UM produto ("podem ser mais que um produto naquele mes"):
+                             cada produto é uma coluna, agrupada embaixo do mês.
+        ⚠️ Só existe UMA positivação de verdade (batata, novembro). O histórico mostra só ela;
+           o botão "Ver exemplo" (🎭 TEMPORÁRIO) acrescenta meses INVENTADOS — ver EX_POS.
+        A simulação antiga (botão "Simular") continua como era, numa página só, sem abas.
+   12 = o 11 + ESCOLHER O PRODUTO no Histórico. Pedido do Diego em 07/12/2026, com um print da
+        grade: "pode trazer assim como ta, porém preciso tbm poder escolher o produto. Mas tbm,
+        quero poder ver o resultado dele, contemplando os dois itens, ou seja, talvez na batata
+        ele foi bem e na outra nao". À direita da barra das abas entrou um botão com menu:
+        "Todos os produtos" (o padrão — é a grade de antes, com os produtos do mês lado a lado
+        e o "Bateu N de M" contando todos) ou um produto só (ficam só as colunas dele, e a
+        contagem, o acerto e a tendência passam a ser só daquele produto). `S.prod`, só na
+        memória. O botão só aparece quando o histórico tem dois produtos ou mais — hoje, só
+        com o exemplo ligado. O exemplo mudou para ter produto REPETIDO em meses diferentes
+        (senão escolher um produto daria sempre uma coluna só).
+   13 = SAIU o seletor de produto do 12 e ENTROU "Por produto | Por mês" no Histórico. Pedido
+        do Diego em 07/12/2026, com um print da grade: "nao precisa ter todos os produtos, o
+        filtro. Poderiamos fazer o seguinte, esse que aparece todos fica e outro filtro que
+        unifica todos os produtos do mes, ou seja, faz uma nova media de meta. Com isso teremos
+        uma dividida por produto e outra com tudo unificado por mes. La em cima, pode tirar
+        aquele filtro batata".
+          · POR PRODUTO (o padrão) — a grade de sempre: uma coluna por produto, agrupada no mês;
+          · POR MÊS — uma coluna por mês. Mês com mais de um produto vale a MÉDIA SIMPLES do
+            % da meta de cada produto (117% e 102% → 110%), e bateu = média de 100% ou mais.
+            Nas semanas é a mesma conta, semana a semana. Ver unificar(). ⚠️ "Média simples" é
+            leitura minha do "nova media de meta": cada produto pesa igual, não importa o kg.
+            Se ele quiser a outra conta (kg vendido somado ÷ kg de meta somado), muda só lá.
+          · a escolha só aparece quando algum mês tem mais de um produto — hoje, só com o
+            exemplo ligado. `S.agr`, só na memória.
+          · no CABEÇALHO saiu a etiqueta do PRODUTO ("Batata"): parecia um filtro e não
+            filtrava nada. Ficou só a do mês. ⚠️ Entendi "aquele filtro batata, lá em cima"
+            como essa etiqueta; se era só o seletor do 12, é devolver uma linha em acaoHTML().
+   14 = OITO pedidos do Diego em 07/12/2026, um atrás do outro, com prints da tela:
+          a · ROTAS — "Ali na semana, coloca Rota 1, Rota 2, até Rota 4". Cada semana passa a
+              se chamar pela ROTA, e os cartões, os quadrados e as linhas da saúde ficam na
+              ordem das rotas. ⚠️ O número NÃO é a posição no calendário: é o da planilha dele
+              (lá era "Semana 1..4"), em que 09 a 15/11 é a 1 e 02 a 08/11 é a 4. Ver `rota`
+              em POSITIVACOES e porRota(). A data continua no cartão, miúda, e na dica.
+          b · SAIU "Por faixa da meta" ("nao vai ter mais") — da aba Resumo e da simulação.
+          c · SAIU "Por mês" do Histórico ("vai ficar somente por produto"): foi embora o
+              seletor "Por produto | Por mês" do 13 e a média dos produtos (unificar()).
+          d · CAMPANHA — "o nome nao vai ser positivação, e sim, campanha, e dentro de
+              campanha, teremos (Por atendimento, e Foco). Essa que estamos olhando é a
+              foco". O menu e o título dizem "Campanha"; ao lado do título entrou a escolha
+              "Por atendimento | Foco" (`S.camp`). "Por atendimento" ainda não tem nada: abre
+              só o título. ⚠️ Pus a escolha DENTRO da tela (o menu lateral só tem dois
+              níveis); se ele queria os dois nomes no menu, muda no index.html.
+              As palavras da tela acompanharam: "Saúde da campanha", "em cada campanha".
+          e · a aba "Resumo" virou "Resumo (mês atual)".
+          f · ITEM na aba Representantes — "coloca tbm, o filtro, com o nome do item, para
+              alterar entre todos, e os itens que tem". Na barra das abas, antes da
+              engrenagem: "Todos | Batata" (`S.item`). "Todos" soma os kg dos itens do mês
+              (juntar()). Hoje o mês só tem a Batata, então os dois mostram a mesma lista.
+          g · GRÁFICOS no Histórico — "poderiamos trazer um gráfico desses 03 indicadores
+              tbm. Ou seja, Acerto de metas, poderia vir com um gráfico, mes a mes". Os três
+              números da saúde, um ponto por campanha (evolucaoHTML()). Só aparece com duas
+              campanhas ou mais — hoje, com o exemplo ligado.
+          h · TÍTULO DAS COLUNAS na lista de representantes ("Coloque um titulo para as
+              colunas"): Representante · Rotas · Vendido × meta · Em kg · Diferença · % da
+              meta (colsHTML()).
+   15 = CINCO pedidos do Diego em 07/12/2026 (ele confirmou antes a numeração das rotas do 14:
+        "Sim, está certo"):
+          a · RESUMO MAIS LEVE — "Da uma ideia de como trazer essas informações aqui, de forma
+              mais leve, tem muita informações. Traz alguns mockups". Viu 5 mockups e ficou
+              com o 2: "Gostei dessa ideia. Porém pode acrescentar a informação de quantos kg
+              foram vendidos, de quantos". O MÊS continua um cartão (maior, à esquerda) e as
+              quatro ROTAS viraram LINHAS numa folha só, ao lado: nome + datas · medidor · % ·
+              "797 kg de 1.550 kg" · "Faltou: 753 kg". Ver rotasHTML() e cartoesHTML().
+              As CAIXAS de cada rota ficaram só na dica do mouse (no mockup que ele aprovou
+              a linha não tinha caixas); no cartão do mês continuam escritas.
+          b · SAIU "N de 14 bateram a meta" dos cartões — "Pode tirar esse fora, já diz na
+              sauda da campanha em baixo". Saiu do mês e das rotas; ficou na dica do mouse.
+              ⚠️ O das ROTAS está mesmo na Saúde (um quadrado por pessoa em cada rota). O do
+              MÊS ("2 de 14 bateram a meta do mês") não está escrito em outro lugar do Resumo:
+              vê-se na aba Representantes (as linhas verdes) e no Histórico.
+          c · ABA "GRÁFICOS" — "Essa parte dos gráficos, traz em outra aba, ao lado de
+              histórico". Os gráficos da saúde (item g do 14) saíram de cima da grade do
+              Histórico e ganharam a quarta aba. O nome da aba é escolha minha.
+          d · UM GRÁFICO POR VEZ — "nao quero que apareca os 03 gráficos de uma vez, coloca
+              como filtros, novamente usando o mesmo formato ja existente em Histórico, com o
+              nome dos 03 gráficos". Na barra das abas: "Acerto de metas | Metade da equipe |
+              Dependência" (`S.graf`), o mesmo seletor do "Meta do mês | Semanas". O gráfico
+              ocupa a folha inteira. Ver graficoHTML().
+          e · O % EM CADA MÊS — "E cada mes, com o % junto, traz uma simulação no exemplo
+              inventado". Todo ponto leva o número escrito (antes, só o último), e embaixo de
+              cada um vão o mês e o produto. O "Ver exemplo" (🎭) também fica nesta aba: sem
+              ele o gráfico tem um ponto só, o de novembro.
+        A simulação ("Simular") acompanha o Resumo novo nas ideias Clientes e Mês anterior;
+        o Ritmo continua com cinco cartões (desenha os dele — por isso `.psv-sems` e
+        cartaoHTML() continuam aqui).
+   16 = as CAIXAS de volta em cada rota. No 15 eu tinha deixado só na dica do mouse e
+        perguntei; o Diego respondeu "Põe as caixas" (07/12/2026). Cada linha de rota termina
+        em "Faltou: 753 kg · 443 caixas", como o cartão do mês (rotasHTML() passou a usar o
+        difHTML()). Quando a folha das rotas é estreita, as caixas descem para baixo do kg,
+        na mesma célula (ver o CSS). A dica do mouse perdeu a linha "Em caixas".
+   17 = o tipo de campanha "Por atendimento" passou a se chamar só "ATENDIMENTO" — pedido do
+        Diego (07/12/2026): "o nome não é Por atendimento e sim Atendimento". Só o rótulo
+        mudou (CAMP); o id continua 'atend'. No CSS, conserto de tela estreita: o seletor dos
+        três gráficos passava da largura do corpo (achado na revisão das telas). E a tela
+        deixou de ser refeita pelo relógio de 60 s do app: `PSV.render` agora é o
+        renderDeFora(), que não redesenha o que já está montado (ver lá embaixo). Mais
+        dois consertos da revisão: a simulação que termina de baixar depois que a pessoa
+        saiu da tela não desenha mais por cima da outra área (montada()), e a dica dos
+        quadradinhos de rota mostra os kg com duas casas ("33,60 de 34,40", não "34 de 34").)
+   Campanha de foco (era "positivação") = um ou mais produtos em que o Comercial põe foco de
+   venda. A tela responde, em quatro abas: RESUMO — o mês e cada rota (quanto foi vendido da
+   meta e quanto falta) e a saúde —, REPRESENTANTES — quem vendeu quanto —, HISTÓRICO — como
+   cada um vem se saindo de uma campanha para a outra — e GRÁFICOS — a saúde da equipe,
+   campanha a campanha.
+
+   HISTÓRICO DO FORMATO: o Diego escolheu entre 7 mockups (04/12/2026) escrevendo "modelo 01,
+   que é o grade". No quadro o 01 é o PLACAR e o Grade é o 02; fui pelo nome e publiquei a Grade
+   (hub-positivacao1, que fica no repo). Em 05/12 ele corrigiu: "era o formato PLACAR e não
+   grade". Este arquivo é o Placar. A Grade saiu do ar — não há botão para alternar.
+
+   NOMES DA TELA (trocados de propósito — os da planilha e do Power BI confundiam):
+     Meta (era "Total") · Vendido (era "Execução"/"Atingido") · Falta (era "Diferença") ·
+     Bonificação. Até o par 13 as semanas apareciam pela DATA, em ordem de calendário; desde
+     o 14 aparecem pela ROTA ("Rota 1..4"), que é o "Semana 1..4" da planilha — o número do
+     ciclo de rota, que não segue o calendário (a Rota 4 é a primeira semana de novembro).
+
+   ⚠️ DADO REAL — EXCEÇÃO dada pelo Diego só para ESTA tela (04/12/2026): pode usar o nome real
+      das pessoas, SÓ o primeiro nome (sem sobrenome), e os valores reais. Não vale para as
+      outras telas, e não inclui cliente, razão social, código do representante nem cidade.
+      Os números vieram das telas do Power BI que ele mandou (meta e atingido por representante
+      e por semana). A planilha do PCP dá um total de "Execução" 238,50 kg maior que a soma dos
+      representantes — ver o log no CLAUDE.md; aqui tudo soma a partir dos representantes.
+
+   Entrada: renderComercial() chama PSV.render(main) quando comercialView==='positivacao'.
+   CSS: hub-positivacao17.css (prefixo .psv-). Sem localStorage: a campanha e a aba abertas, o
+   item e a ordem da lista, o modo do histórico e o gráfico escolhido vivem só na memória (`S`)
+   e voltam ao padrão (Foco, Resumo, "Todos", "% da meta", "Meta do mês", "Acerto de metas",
+   sem exemplo) ao recarregar a página. */
+(function(){
+  'use strict';
+
+  /* Uma entrada por positivação. Hoje só existe a da batata em novembro/2026; com mais de uma,
+     a etiqueta do mês, no cabeçalho, vira seletor (ver acaoHTML()).
+     kgPorCaixa: conversão usada nas caixas da diferença (na planilha, 6.401,89 kg = 3.766 cx).
+     reps: [primeiro nome, meta em kg por semana, vendido em kg por semana, bonificação em R$
+     por semana] — as semanas na MESMA ordem de `semanas`. A bonificação é a que veio no dado:
+     a regra de quanto se paga não é calculada aqui.
+     ⭐ `semanas` e `reps` ficam escritos em ordem de CALENDÁRIO, como foram lidos dos prints.
+        `rota` diz o número da ROTA de cada semana, na mesma ordem: 02 a 08/11 é a Rota 4,
+        09 a 15/11 a Rota 1, e assim por diante — é o "Semana 1..4" da planilha dele. Logo
+        abaixo, porRota() põe tudo em ordem de rota, e é assim que a tela inteira trabalha.
+        ⚠️ Se a numeração for outra, muda SÓ esta linha (`rota:[1,2,3,4]` = ordem de calendário). */
+  var POSITIVACOES=[{
+    produto:'Batata', mes:'Novembro 2026', kgPorCaixa:1.7,
+    semanas:['02 a 08/11','09 a 15/11','16 a 22/11','23 a 29/11'],
+    rota:[4, 1, 2, 3],
+    reps:[
+      ['Fernando', [201.76, 301.37, 135.61, 187.15], [378.38, 329.28, 225.00, 260.98], [1000, 1000, 1000, 1000]],
+      ['Jean',     [121.95, 173.81,  65.65,  46.59], [ 54.53,  28.05,  85.58, 108.95], [0, 0, 1000, 1000]],
+      ['Matheus',  [244.09,  66.02,  47.60, 118.29], [ 37.13,  14.00,   5.53,  13.85], [0, 0, 0, 0]],
+      ['José',     [ 34.00,  34.00, 111.45, 160.55], [  9.65,   5.95,  34.83,  20.50], [0, 0, 0, 0]],
+      ['Vanderlei',[145.42, 174.05, 205.29, 155.24], [113.15, 199.23, 209.15, 245.90], [0, 1000, 1000, 1000]],
+      ['Adelmo',   [194.57,  57.90,  81.81, 107.72], [ 55.93,  66.43,  88.75, 119.08], [0, 1000, 1000, 1000]],
+      ['Geferson', [160.67,  64.75,  92.90,  89.68], [ 13.75,  12.85,  12.28,  20.48], [0, 0, 0, 0]],
+      ['Everson',  [187.00,  34.00,  34.00,  85.00], [ 11.95,  34.38,  23.20,  33.35], [0, 500, 0, 0]],
+      ['Gilmar',   [224.93,  44.27,  42.31,  96.49], [  6.68,  48.03,  11.53,   4.35], [0, 1000, 0, 0]],
+      ['Fabiano',  [ 80.70,  60.87, 199.27,  67.16], [ 15.60,   2.55, 238.95,   0.00], [0, 0, 1000, 0]],
+      ['Joel',     [ 40.80, 204.00, 122.40,  40.80], [  2.70,   5.08,   6.30,   0.00], [0, 0, 0, 0]],
+      ['Jardel',   [192.62,  70.85, 101.17,  77.35], [ 34.73,  40.25,  39.73,  34.95], [0, 0, 0, 0]],
+      ['Patrick',  [130.36, 141.98,  94.86,  40.80], [  8.50,   3.95, 103.76, 140.23], [0, 0, 1000, 1000]],
+      ['Valdeni',  [ 40.80, 122.40,  40.80, 204.00], [ 41.78,   6.80,  45.05,   3.80], [1000, 0, 1000, 0]]
+    ]
+  }];
+  /* ROTAS (par 14). Cada semana tem dois nomes: a ROTA ("Rota 1", o que a tela mostra) e as
+     DATAS ("09 a 15/11", que ficam miúdas no cartão, na dica do mouse e decidem o "Faltou").
+       · rotulos(P) → o nome da rota de cada semana, na ordem em que o dado está escrito;
+       · porRota(P) → a mesma positivação com semanas, rotas e números em ORDEM DE ROTA.
+     `CAL` guarda a versão em ordem de calendário, com os nomes das rotas: só a simulação do
+     Ritmo usa (ela precisa do tempo correndo). Daqui para baixo, POSITIVACOES é por rota. */
+  function rotulos(P){
+    return P.semanas.map(function(s, i){ return 'Rota '+((P.rota && P.rota[i]) || (i+1)); });
+  }
+  function porRota(P){
+    var ord=P.semanas.map(function(s, i){ return i; });
+    if(P.rota) ord.sort(function(a, b){ return (P.rota[a]-P.rota[b]) || (a-b); });
+    var pega=function(a){ return ord.map(function(i){ return a[i]; }); };
+    return { produto:P.produto, mes:P.mes, kgPorCaixa:P.kgPorCaixa,
+      semanas:pega(P.semanas), rotas:pega(rotulos(P)),
+      reps:P.reps.map(function(d){ return [d[0], pega(d[1]), pega(d[2]), pega(d[3])]; }) };
+  }
+  var CAL=POSITIVACOES.map(function(P){
+    return { produto:P.produto, mes:P.mes, kgPorCaixa:P.kgPorCaixa, semanas:P.semanas,
+      rotas:rotulos(P), reps:P.reps };
+  });
+  POSITIVACOES=POSITIVACOES.map(porRota);
+
+  /* 🎭 EXEMPLO DO HISTÓRICO (TEMPORÁRIO) — positivações INVENTADAS, só para o Diego ver o
+     desenho do histórico com mais de uma coluna enquanto só existe a de novembro. Entram na
+     tela SÓ com o botão "Ver exemplo" (aba Histórico), sempre com a marca "exemplo" no
+     cabeçalho da coluna e um aviso em cima da grade. NUNCA se misturam com POSITIVACOES.
+     ⚠️ REPO PÚBLICO: os números abaixo são FICTÍCIOS de propósito; os nomes são os primeiros
+        nomes que a tela já mostra (exceção do Diego para a Positivação). Os produtos são nomes
+        genéricos de categoria, não itens do cadastro.
+     Outubro tem DOIS produtos de propósito: é o caso que o Diego avisou que acontece.
+     EX_POS: [mês, produto] · EX_REPS: por pessoa, na ordem de EX_POS, [% da meta do mês,
+     semanas batidas ('1' = bateu)].
+     PARA TIRAR quando houver histórico de verdade: apagar este bloco, `S.ex`, o botão em
+     ctlHistHTML() e o que historico() faz com exemploLigado(). O botão já some sozinho quando
+     POSITIVACOES tiver duas ou mais entradas (ver EX_OK). */
+  /* (par 12) os produtos se REPETEM de propósito — Wafer em julho e outubro, Recheado em
+     setembro e outubro, e uma Batata inventada em agosto ao lado da de verdade, de novembro.
+     (par 14) EX_PESO: a meta do mês de cada pessoa, em kg, INVENTADA e igual em todos os meses
+     do exemplo. Só serve para o gráfico da Dependência ter o que somar (kg vendido = peso ×
+     % do mês); não aparece escrita em lugar nenhum. */
+  var EX_POS=[ ['Julho 2026','Wafer'], ['Agosto 2026','Batata'], ['Setembro 2026','Recheado'],
+               ['Outubro 2026','Wafer'], ['Outubro 2026','Recheado'] ];
+  var EX_REPS={
+    Fernando: [[112,'1101'],[ 96,'1011'],[128,'1111'],[104,'0111'],[ 88,'1100']],
+    Jean:     [[ 74,'0110'],[103,'1101'],[ 61,'0010'],[ 92,'1011'],[108,'0111']],
+    Matheus:  [[ 45,'0100'],[ 82,'1010'],[101,'1101'],[ 38,'0000'],[ 57,'0010']],
+    'José':   [[ 66,'0101'],[ 49,'0010'],[ 71,'1001'],[105,'1110'],[ 33,'0000']],
+    Vanderlei:[[121,'1111'],[109,'1011'],[ 84,'0110'],[117,'1101'],[102,'0111']],
+    Adelmo:   [[ 93,'1010'],[107,'1110'],[ 78,'0101'],[ 69,'0010'],[111,'1011']],
+    Geferson: [[ 52,'0010'],[ 61,'0100'],[100,'0111'],[ 44,'0000'],[ 73,'1001']],
+    Everson:  [[ 86,'0110'],[ 41,'0000'],[ 63,'0100'],[ 97,'1011'],[ 58,'0010']],
+    Gilmar:   [[102,'1101'],[ 77,'0110'],[ 55,'0001'],[ 81,'1010'],[ 46,'0000']],
+    Fabiano:  [[ 59,'0010'],[ 91,'1100'],[106,'1011'],[ 72,'0101'],[ 99,'1110']],
+    Joel:     [[ 35,'0000'],[ 68,'0100'],[ 47,'0010'],[101,'0111'],[ 54,'0001']],
+    Jardel:   [[ 79,'1001'],[ 56,'0010'],[ 88,'0110'],[ 63,'0100'],[104,'1101']],
+    Patrick:  [[ 97,'1010'],[114,'1111'],[ 69,'0100'],[108,'1011'],[ 76,'0110']],
+    Valdeni:  [[ 64,'0100'],[ 72,'1001'],[ 93,'0111'],[ 51,'0010'],[100,'1011']]
+  };
+  var EX_PESO={ Fernando:700, Jean:450, Matheus:500, 'José':350, Vanderlei:650, Adelmo:450,
+    Geferson:400, Everson:350, Gilmar:400, Fabiano:450, Joel:400, Jardel:450, Patrick:400,
+    Valdeni:400 };
+  var EX_OK=POSITIVACOES.length<2;
+
+  /* estado só de memória: a campanha ('foco' · 'atend' = atendimento), a aba aberta, o item
+     da lista ('todos' ou o nome do produto), a ordem da lista, a engrenagem aberta ou fechada,
+     o modo do histórico ('mes' = meta do mês · 'sem' = metas semanais) e o exemplo ligado */
+  var S={ camp:'foco', aba:'resumo', item:'todos', ordem:'pct', eng:false, hist:'mes', graf:'a', ex:false };
+  /* CAMPANHA: dois tipos. "Foco" é esta tela; "Atendimento" (até o par 16, "Por atendimento")
+     ainda não existe (abre só o título, sem selo de "em construção" — regra da casa). */
+  var CAMP=[ ['atend','Atendimento'], ['foco','Foco'] ];
+  var ABAS=[ ['resumo','Resumo (mês atual)'], ['reps','Representantes'], ['hist','Histórico'], ['graf','Gráficos'] ];
+  var HIST=[ ['mes','Meta do mês'], ['sem','Semanas'] ];
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function soma(a){ var s=0; for(var i=0;i<a.length;i++) s+=(+a[i]||0); return s; }
+  function n0(v){ return Math.round(v).toLocaleString('pt-BR'); }
+  function n2(v){ return (+v||0).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+  function kg(v){ return n0(v)+' kg'; }
+  function bateu(v,m){ return m>0 && v>=m; }
+  /* Percentual inteiro. Quem NÃO bateu nunca aparece como 100% (99,6% arredondaria para 100
+     sem o ✓ ao lado, e a linha se contradiria). */
+  function pct(v,m){
+    if(!(m>0)) return '—';
+    var p=Math.round(v/m*100);
+    if(p>=100 && !bateu(v,m)) p=99;
+    return p+'%';
+  }
+  function pctNum(v,m){ var p=parseInt(pct(v,m), 10); return isNaN(p) ? 0 : p; }
+  function larg(v,m){ return (m>0 ? Math.max(0, Math.min(v/m*100, 100)) : 0).toFixed(1)+'%'; }
+  /* texto de dica do mouse, pronto para o atributo title (quebra de linha = &#10;) */
+  function attr(t){ return esc(t).replace(/\n/g,'&#10;'); }
+  /* TEMPO DO VERBO: período que já ENCERROU fala no passado — "Faltou", e não "Falta" (a meta
+     daquela semana não pode mais ser alcançada). "Passou" serve aos dois tempos.
+     Uma semana encerra quando acaba o último dia das datas dela ("02 a 08/11" → fim de 08/11).
+     O MÊS (cartão do mês e lista por representante) encerra quando TODAS as semanas encerraram
+     (até o par 13 bastava olhar a última; em ordem de rota a última da lista pode ser a
+     primeira do calendário).
+     O ano vem de `mes`; semana que vira o ano (dezembro terminando em janeiro) é ajustada.
+     Rótulo que não dá para ler = período em aberto ("Falta"), que era o texto de antes.
+     O relógio é o do navegador (Date.now()): com a positivação do mês corrente no ar, cada
+     semana troca de "Falta" para "Faltou" sozinha na virada do dia. */
+  var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  function fimDaSemana(P, i){
+    var d=/(\d{1,2})\/(\d{1,2})\s*$/.exec(P.semanas[i]||''), a=/(\d{4})/.exec(P.mes||'');
+    if(!d || !a) return null;
+    var ano=+a[1], mesFim=+d[2]-1, mesPos=MESES.indexOf(String(P.mes).split(' ')[0].toLowerCase());
+    if(mesPos>=0){ if(mesPos-mesFim>6) ano++; else if(mesFim-mesPos>6) ano--; }
+    return new Date(ano, mesFim, +d[1], 23, 59, 59, 999);
+  }
+  function encerrou(P, i){ var f=fimDaSemana(P, i); return !!f && Date.now()>f.getTime(); }
+  function encerrouMes(P){
+    return P.semanas.length>0 && P.semanas.every(function(s, i){ return encerrou(P, i); });
+  }
+  function falta(fim){ return fim ? 'Faltou' : 'Falta'; }
+  /* dica do mouse: os kg exatos e quanto falta (ou faltou) ou passou (+ linhas extras).
+     `fim` = o período já encerrou. */
+  function dica(titulo, v, m, extra, fim){
+    var dif=v-m;
+    return attr(titulo+'\nVendido: '+n2(v)+' kg\nMeta: '+n2(m)+' kg'
+      +(dif>0 ? '\nPassou: '+n2(dif)+' kg' : (dif<0 ? '\n'+falta(fim)+': '+n2(-dif)+' kg' : ''))
+      +(extra ? '\n'+extra.join('\n') : ''));
+  }
+  var CHECK=function(rotulo){ return '<i class="ti ti-check" role="img" aria-label="'+rotulo+'"></i>'; };
+  /* A diferença que aparece ESCRITA na tela é a dos números inteiros que estão ao lado dela, para
+     a conta fechar à vista: "784 kg de 2.000 kg" → falta 1.216 (o exato, 1.215,21, arredondaria
+     para 1.215 e pareceria erro de soma). O valor exato continua na dica do mouse. */
+  function difKg(v,m){ return Math.abs(Math.round(m)-Math.round(v)); }
+  /* A diferença (cartões das semanas e lista por representante): vermelho quando falta, verde
+     quando passou. A palavra vem sempre junto — a cor sozinha não diz nada a quem não distingue
+     vermelho de verde. Devolve {cls, kg, cx}: `kg` = "Falta: 1.216 kg" e `cx` = "715 caixas".
+     As caixas saem da diferença EXATA em kg ÷ kgPorCaixa, arredondadas para caixa inteira; com
+     menos de meia caixa (ou menos de 1 kg) o `cx` vem vazio.
+     `fim` = o período já encerrou → "Faltou" (a classe continua `falta`: é só a cor). */
+  function dif(v, m, kgCx, fim){
+    if(!(m>0)) return { cls:'', kg:'', cx:'' };
+    if(v===m) return { cls:'ok', kg:'Bateu a meta', cx:'' };
+    var ok=bateu(v,m), d=difKg(v,m);
+    var n=(d>0 && kgCx>0) ? Math.round(Math.abs(v-m)/kgCx) : 0;
+    return { cls: ok?'ok':'falta',
+      kg:(ok?'Passou':falta(fim))+': '+(d>0 ? n0(d)+' kg' : 'menos de 1 kg'),
+      cx: n>=1 ? n0(n)+(n===1?' caixa':' caixas') : '' };
+  }
+  /* `base` = psv-s-dif (cartão) ou psv-r-dif (lista). O separador fica num <span> próprio para
+     o CSS poder escondê-lo quando as caixas descem para a linha de baixo (cartão estreito). */
+  function difHTML(base, v, m, kgCx, fim){
+    var D=dif(v, m, kgCx, fim);
+    return '<div class="'+base+(D.cls?' '+D.cls:'')+'">'
+      +(D.kg ? '<span class="psv-d-kg">'+D.kg+'</span>' : '')
+      +(D.cx ? '<span class="psv-d-sep"> · </span><span class="psv-d-cx">'+D.cx+'</span>' : '')
+      +'</div>';
+  }
+
+  /* Tudo o que a tela mostra sai daqui: nada é digitado duas vezes. */
+  function calc(P){
+    var reps=P.reps.map(function(d){
+      var meta=soma(d[1]), vend=soma(d[2]);
+      return { nome:d[0], m:d[1], v:d[2], meta:meta, vend:vend, bon:soma(d[3]),
+        frac: meta>0 ? vend/meta : 0,
+        batidas: d[1].filter(function(m,i){ return bateu(d[2][i], m); }).length };
+    });
+    // `rot` = o nome que a tela mostra ("Rota 1") · `datas` = "09 a 15/11"
+    var sem=P.semanas.map(function(datas,i){
+      return { rot:(P.rotas && P.rotas[i]) || datas, datas:datas,
+        meta:soma(reps.map(function(r){ return r.m[i]; })),
+        vend:soma(reps.map(function(r){ return r.v[i]; })),
+        bon:soma(P.reps.map(function(d){ return d[3][i]; })),
+        bateram:reps.filter(function(r){ return bateu(r.v[i], r.m[i]); }).length };
+    });
+    return { reps:reps, sem:sem,
+      meta:soma(sem.map(function(s){ return s.meta; })),
+      vend:soma(sem.map(function(s){ return s.vend; })),
+      bon:soma(reps.map(function(r){ return r.bon; })),
+      noMes:reps.filter(function(r){ return bateu(r.vend, r.meta); }).length };
+  }
+
+  /* 1 · o RESUMO do mês (par 15): o MÊS é um cartão (cartaoHTML) e cada ROTA é uma linha
+     (rotasHTML) — ver cartoesHTML().
+     O CARTÃO: o nome, percentual, medidor, "vendido de meta" e a diferença (kg e caixas).
+     Leva a classe `mes` (a cor própria). Sem a classe é o cartão de uma rota — a tela não
+     desenha mais, mas o Ritmo da simulação sim (cinco cartões, com as rotas que ainda não
+     começaram).
+     Fora da tela, só na dica do mouse: a bonificação (o Diego tirou em 05/12) e "N de 14
+     bateram a meta" (tirou no par 15: "já diz na sauda da campanha em baixo").
+     `linha` (opcional) = HTML de uma linha a mais no fim do cartão — só a simulação usa. */
+  function dicaCartao(o){
+    return dica(o.titulo, o.v, o.m,
+      ['Bateram a meta: '+o.bateram+' de '+o.total, 'Bonificação: R$ '+n0(o.bon)], o.fim);
+  }
+  function cartaoHTML(o, linha){
+    var ok=bateu(o.v, o.m);
+    return '<article class="psv-folha psv-sem'+(o.mes?' mes':'')+'" title="'+dicaCartao(o)+'">'
+      +'<div class="psv-rot">'+esc(o.rot)+(o.datas ? '<span class="psv-rot-d">'+esc(o.datas)+'</span>' : '')+'</div>'
+      +'<div class="psv-s-pct">'+pct(o.v, o.m)+(ok?CHECK(o.mes?'Bateu a meta do mês':'Bateu a meta da rota'):'')+'</div>'
+      +'<span class="psv-m'+(ok?' ok':'')+'" aria-hidden="true"><i style="width:'+larg(o.v, o.m)+'"></i></span>'
+      +'<div class="psv-s-kg"><b>'+kg(o.v)+'</b> de '+kg(o.m)+'</div>'
+      +difHTML('psv-s-dif', o.v, o.m, o.kgCx, o.fim)
+      +(linha||'')
+      +'</article>';
+  }
+  /* as ROTAS, uma por linha, numa folha só ao lado do cartão do mês: nome + datas · medidor ·
+     % · "vendido de meta" · a diferença em kg e caixas. É o mockup 2 dos "cartões mais
+     leves", que o Diego escolheu pedindo para acrescentar "quantos kg foram vendidos, de
+     quantos"; as caixas entraram no par 16 ("Põe as caixas").
+     "Bateram a meta" e a bonificação ficam só na dica do mouse (dicaCartao).
+     Bater a meta: medidor verde E o ✓ ao lado do %. */
+  function rotasHTML(L){
+    return '<div class="psv-folha psv-rotas">'+L.map(function(o){
+      var ok=bateu(o.v, o.m);
+      return '<div class="psv-rt" title="'+dicaCartao(o)+'">'
+        +'<div class="psv-rt-n"><b>'+esc(o.rot)+'</b>'
+          +((o.datas && o.datas!==o.rot) ? '<span class="psv-rot-d">'+esc(o.datas)+'</span>' : '')+'</div>'
+        +'<span class="psv-m'+(ok?' ok':'')+'" aria-hidden="true"><i style="width:'+larg(o.v, o.m)+'"></i></span>'
+        +'<div class="psv-rt-pct">'+pct(o.v, o.m)+(ok?CHECK('Bateu a meta da rota'):'')+'</div>'
+        +'<div class="psv-rt-kg"><b>'+kg(o.v)+'</b> de '+kg(o.m)+'</div>'
+        +difHTML('psv-rt-dif', o.v, o.m, o.kgCx, o.fim)
+        +'</div>';
+    }).join('')+'</div>';
+  }
+  /* os cinco cartões como dados (a simulação usa a mesma lista para desenhar variações).
+     `fim` = o período do cartão já encerrou (ver o TEMPO DO VERBO, lá em cima). */
+  function cartoesLista(P, C){
+    var n=C.reps.length, kgCx=P.kgPorCaixa;
+    return [{ rot:String(P.mes).split(' ')[0], titulo:'Todos · mês', v:C.vend, m:C.meta,
+              bateram:C.noMes, total:n, bon:C.bon, kgCx:kgCx, mes:true, fim:encerrouMes(P) }]
+      .concat(C.sem.map(function(s, i){
+        return { rot:s.rot, datas:s.datas, titulo:'Todos · '+s.rot+' · '+s.datas, v:s.vend, m:s.meta,
+                 bateram:s.bateram, total:n, bon:s.bon, kgCx:kgCx, mes:false, fim:encerrou(P, i) };
+      }));
+  }
+  function cartoesHTML(P, C, opt){
+    var L=cartoesLista(P, C);
+    return '<section class="psv-res">'+cartaoHTML(L[0], opt.mesLinha)+rotasHTML(L.slice(1))+'</section>';
+  }
+  /* (2 · as FAIXAS — "Por faixa da meta" — saíram no par 14: "Pode tirar aquela, por faixa de
+     meta, nao vai ter mais". O desenho antigo está no hub-positivacao13.js, faixasHTML().) */
+
+  /* SAÚDE DA CAMPANHA (aba Resumo): três leituras que o total do mês esconde. O Diego pediu
+     "alguma informação, de saúde ou eficiencia" que desse para analisar "e não só por estar
+     la"; preferi três números simples, lado a lado, a uma nota única misturada.
+       a · ACERTO DE METAS — das metas semanais dadas (pessoas × semanas), quantas foram
+           batidas. É o número que acompanha a bonificação. Embaixo, uma linha por semana com
+           um quadrado por pessoa (cheio = bateu).
+       b · METADE DA EQUIPE — a MEDIANA do % da meta do mês: metade ficou abaixo disso. Era
+           "Representante típico" no mockup; o Diego não entendeu o nome ("só não entendi o que
+           seria o representante típico"), então o rótulo virou a frase inteira. Serve para
+           comparar com o % do cartão do mês: se a equipe somada fez 58% e a metade ficou
+           abaixo de 32%, poucos estão carregando o resultado. Embaixo, um ponto por pessoa
+           na mesma escala da lista (0 até `escala`), com o risco da meta.
+       c · DEPENDÊNCIA — quanto do que foi vendido veio dos DOIS que mais venderam.
+     Tudo sai de calc(): nada é digitado. Com menos de 3 pessoas a dependência não aparece. */
+  function mediana(a){
+    var s=a.slice().sort(function(x, y){ return x-y; }), n=s.length;
+    if(!n) return 0;
+    return n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2;
+  }
+  function escalaDe(C){
+    var maior=Math.max.apply(null, C.reps.map(function(r){ return r.frac; }).concat([0]));
+    return Math.max(1.5, Math.ceil(maior*4)/4);
+  }
+  /* Os três números, em % inteiro, de uma lista de pessoas [{ frac, vend, hits }] (frac =
+     vendido ÷ meta do mês · hits = metas semanais batidas) com T semanas. É daqui que saem a
+     tira do Resumo E os gráficos do Histórico: a mesma conta, para os números nunca divergirem.
+     `a` acerto de metas · `m` metade da equipe (mediana) · `d` dependência (null com menos de
+     3 pessoas ou sem venda). */
+  function saudeNums(L, T){
+    var n=L.length, bat=soma(L.map(function(r){ return r.hits; })), tot=n*T;
+    var vend=soma(L.map(function(r){ return r.vend; }));
+    var top=L.slice().sort(function(x, y){ return y.vend-x.vend; });
+    return { n:n, bat:bat, tot:tot,
+      a:tot>0 ? Math.round(bat/tot*100) : 0,
+      m:Math.round(mediana(L.map(function(r){ return r.frac; }))*100),
+      d:(n>=3 && vend>0) ? Math.round((top[0].vend+top[1].vend)/vend*100) : null };
+  }
+  function saudeDe(C, T){
+    return saudeNums(C.reps.map(function(r){ return { frac:r.frac, vend:r.vend, hits:r.batidas }; }), T);
+  }
+  function saudeHTML(P, C){
+    var n=C.reps.length, T=P.semanas.length, fim=encerrouMes(P);
+    if(!n || !T) return '';
+    var N=saudeDe(C, T);
+    // a · acerto de metas
+    var bat=N.bat, tot=N.tot;
+    var a='<div class="psv-sd-c"><div class="psv-rot">Acerto de metas</div>'
+      +'<div class="psv-sd-v">'+N.a+'%</div>'
+      +'<div class="psv-sd-s"><b>'+bat+' de '+tot+'</b> metas semanais batidas</div>'
+      +'<div class="psv-wf" role="img" aria-label="'+attr('Metas batidas em cada rota, de '+n+': '
+          +C.sem.map(function(s){ return s.rot+', '+s.bateram; }).join('; '))+'">'
+      +C.sem.map(function(s){
+        var q='';
+        for(var i=0;i<n;i++) q+='<i class="psv-q'+(i<s.bateram?' ok':'')+'"></i>';
+        return '<div class="psv-wf-l" title="'+attr(s.rot+' · '+s.datas+' · '+s.bateram+' de '+n+' bateram a meta')+'">'
+          +'<span class="psv-wf-r">'+esc(s.rot)+'</span><span class="psv-wf-q'+(n>20?' mt':'')+'" style="--psv-wn:'+n+'">'+q+'</span><b>'+s.bateram+'</b></div>';
+      }).join('')+'</div></div>';
+    // b · metade da equipe (a mediana)
+    var escala=escalaDe(C), med=mediana(C.reps.map(function(r){ return r.frac; })), medP=N.m;
+    var x=function(f){ return Math.max(0, Math.min(f/escala*100, 100)).toFixed(2)+'%'; };
+    var xm=med/escala;
+    var b='<div class="psv-sd-c"><div class="psv-rot">Metade da equipe '+(fim?'ficou':'está')+' abaixo de</div>'
+      +'<div class="psv-sd-v">'+medP+'%</div>'
+      +'<div class="psv-sd-s">da meta do mês</div>'
+      +'<div class="psv-tp" role="img" aria-label="'+attr('Um ponto por representante, de 0 a '+Math.round(escala*100)+'% da meta do mês. Metade '+(fim?'ficou':'está')+' abaixo de '+medP+'%.')+'">'
+        +'<span class="psv-tp-e"></span>'
+        +'<span class="psv-tp-m" style="left:'+x(1)+'"></span><span class="psv-tp-mr" style="left:'+x(1)+'">meta</span>'
+        +'<span class="psv-tp-d" style="left:'+x(med)+'"></span><span class="psv-tp-dr" style="left:'+x(med)+'">metade</span>'
+        +C.reps.slice().sort(function(p, q){ return p.frac-q.frac; }).map(function(r){
+          return '<i class="psv-tp-p'+(bateu(r.vend, r.meta)?' ok':'')+'" style="left:'+x(r.frac)+'" title="'+attr(r.nome+' · '+pct(r.vend, r.meta)+' da meta')+'"></i>';
+        }).join('')
+        // as pontas da escala somem quando a marca da metade cairia em cima delas
+        +(xm>=0.14 ? '<span class="psv-tp-0">0%</span>' : '')
+        +(xm<=0.84 ? '<span class="psv-tp-1">'+Math.round(escala*100)+'%</span>' : '')
+      +'</div></div>';
+    // c · dependência (os dois que mais venderam)
+    var c='';
+    if(N.d!=null){
+      var top=C.reps.slice().sort(CMP.vend);
+      var pd=N.d, p1=Math.round(top[0].vend/C.vend*100), p2=pd-p1, p3=100-pd;
+      c='<div class="psv-sd-c"><div class="psv-rot">Dependência</div>'
+        +'<div class="psv-sd-v">'+pd+'%</div>'
+        +'<div class="psv-sd-s">do que foi vendido veio de <b>2 representantes</b></div>'
+        +'<div class="psv-dp" role="img" aria-label="'+attr(top[0].nome+' '+p1+'%, '+top[1].nome+' '+p2+'%, os outros '+(n-2)+' somam '+p3+'%')+'">'
+          +'<i class="d1" style="flex-grow:'+p1+'"></i><i class="d2" style="flex-grow:'+p2+'"></i><i class="d3" style="flex-grow:'+p3+'"></i></div>'
+        +'<div class="psv-dp-l"><span><i class="d1" aria-hidden="true"></i>'+esc(top[0].nome)+' <b>'+p1+'%</b></span>'
+          +'<span><i class="d2" aria-hidden="true"></i>'+esc(top[1].nome)+' <b>'+p2+'%</b></span>'
+          +'<span><i class="d3" aria-hidden="true"></i>outros '+(n-2)+' <b>'+p3+'%</b></span></div></div>';
+    }
+    return '<section class="psv-folha psv-sd"><h3 class="psv-tit">Saúde da campanha</h3>'
+      +'<div class="psv-sd-g">'+a+b+c+'</div></section>';
+  }
+
+  /* 3 · por representante. A barra usa UMA escala para todos (0 até `escala` × a meta), com o
+     risco da meta sempre no mesmo lugar: assim dá para comparar o comprimento entre as linhas.
+     A escala começa em 150% e cresce de 25 em 25 se alguém passar disso (ver escalaDe()). */
+  /* ORDENAR (engrenagem): o padrão é o maior percentual do mês primeiro. "Kg que falta" põe em
+     cima quem mais pesa no que faltou; quem passou da meta vai para o fim. Com o mês encerrado
+     o nome da opção também vai para o passado ("Kg que faltou") — ver ordemRot(). */
+  var ORDENS=[ ['pct','% da meta'], ['falta','Kg que falta'], ['vend','Kg vendido'] ];
+  function ordemRot(o, P){ return (o[0]==='falta' && encerrouMes(P)) ? 'Kg que faltou' : o[1]; }
+  var CMP={
+    pct:  function(a,b){ return (b.frac-a.frac)||(b.vend-a.vend); },
+    falta:function(a,b){ return ((b.meta-b.vend)-(a.meta-a.vend))||(a.frac-b.frac); },
+    vend: function(a,b){ return (b.vend-a.vend)||(b.frac-a.frac); }
+  };
+  /* ROTAS (eram "semanas"): as quatro rotas de uma pessoa, da Rota 1 à Rota 4 — quadrado cheio
+     com ✓ = bateu a meta da rota · vazado = não bateu. A dica do mouse de cada um diz a rota,
+     as datas e os kg. */
+  function semanasHTML(P, r){
+    return '<span class="psv-ws" role="img" aria-label="Rotas batidas: '+r.batidas+' de '+P.semanas.length+'">'
+      +r.m.map(function(m, i){
+        var ok=bateu(r.v[i], m);
+        return '<span class="psv-w'+(ok?' ok':'')+'" title="'+attr(((P.rotas && P.rotas[i]) ? P.rotas[i]+' · ' : '')+P.semanas[i]+' · '+n2(r.v[i])+' de '+n2(m)+' kg · '+(ok?'bateu':'não bateu'))+'">'
+          +(ok?'<i class="ti ti-check" aria-hidden="true"></i>':'')+'</span>';
+      }).join('')+'</span>';
+  }
+  /* a célula do nome: nome + as marcas das semanas na mesma linha; `sub` (opcional, HTML) é
+     uma linha miúda embaixo — só a simulação usa */
+  function nomeHTML(nome, marcas, sub){
+    return '<div class="psv-r-nome"><span class="psv-r-nl"><span class="psv-r-n">'+esc(nome)+'</span>'+(marcas||'')+'</span>'+(sub||'')+'</div>';
+  }
+  var LEG_META='<span class="psv-leg"><i aria-hidden="true"></i>meta do mês</span>';
+  /* `cols` (opcional) = a linha com o título das colunas, entre o cabeçalho e a lista. A
+     simulação do Ritmo chama sem ele (as colunas dela são outras). */
+  function cabListaHTML(leg, cols){
+    return '<section class="psv-folha psv-rank"><div class="psv-r-cab"><h3 class="psv-tit">Por representante</h3>'
+      +'<span class="psv-legs">'+leg+'</span></div>'+(cols||'')+'<div role="list">';
+  }
+  /* TÍTULO DAS COLUNAS da lista ("Coloque um titulo para as colunas", 07/12/2026). Usa a mesma
+     grade das linhas (`.psv-r`), então cada título cai em cima da coluna dele. "Rotas" fica
+     em cima dos quadrados (a largura dele é a dos quadrados: 16px cada + 4 de vão). Em corpo
+     estreito, quando cada pessoa vira três linhas, o título some (ver o CSS).
+     Os nomes são escolha minha: Representante · Rotas · Vendido × meta (a barra) · Em kg ·
+     Diferença · % da meta. */
+  function colsHTML(P){
+    var T=P.semanas.length;
+    return '<div class="psv-r psv-r-th" aria-hidden="true">'
+      +'<div class="psv-r-nl"><span>Representante</span>'
+        +'<span class="c" style="width:'+(T*16+Math.max(0, T-1)*4)+'px" title="'+attr((P.rotas||[]).join(' · '))+'">Rotas</span></div>'
+      +'<div>Vendido × meta</div><div class="r">Em kg</div><div class="r">Diferença</div>'
+      +'<div class="r u">% da meta</div></div>';
+  }
+  function rankHTML(P, C, opt){
+    var escala=escalaDe(C);
+    var risco=(100/escala).toFixed(3)+'%';
+    var ordem=CMP[S.ordem] ? S.ordem : 'pct';
+    var fim=encerrouMes(P);
+    // a ordem só aparece escrita quando NÃO é a padrão
+    var leg=(ordem!=='pct' ? '<span class="psv-leg">ordem: '+ordemRot(ORDENS.filter(function(o){ return o[0]===ordem; })[0], P).toLowerCase()+'</span>' : '')
+      +'<span class="psv-leg"><span class="psv-w ok" aria-hidden="true"><i class="ti ti-check"></i></span>bateu a meta da rota</span>'
+      +LEG_META;
+    var h=cabListaHTML(leg, colsHTML(P));
+    C.reps.slice().sort(CMP[ordem]).forEach(function(r){
+      var ok=bateu(r.vend, r.meta);
+      var w=Math.max(0, Math.min(r.frac/escala*100, 100)).toFixed(1)+'%';
+      var extra=['Rotas batidas: '+r.batidas+' de '+P.semanas.length,
+                 'Bonificação: '+(r.bon>0 ? 'R$ '+n0(r.bon) : 'sem')];
+      h+='<div class="psv-r'+(ok?' ok':'')+'" role="listitem" title="'+dica(r.nome+' · mês', r.vend, r.meta, extra, fim)+'">'
+        +nomeHTML(r.nome, semanasHTML(P, r), typeof opt.sub==='function' ? opt.sub(r) : '')
+        +'<span class="psv-r-bar" aria-hidden="true"><i style="width:'+w+'"></i><b style="left:'+risco+'"></b></span>'
+        +'<div class="psv-r-kg"><b>'+kg(r.vend)+'</b> de '+kg(r.meta)+'</div>'
+        +difHTML('psv-r-dif', r.vend, r.meta, P.kgPorCaixa, fim)
+        +'<div class="psv-r-pct">'+pct(r.vend, r.meta)+'</div>'
+        +'<div class="psv-r-chk">'+(ok?CHECK('Bateu a meta do mês'):'')+'</div>'
+        +'</div>';
+    });
+    return h+'</div></section>';
+  }
+
+  /* a ENGRENAGEM: guarda todo controle da lista (regra da casa). Hoje ela só tem "Ordenar por".
+     Mora na barra das abas, à direita, e só na aba Representantes — é a única que ela mexe.
+     (Na simulação, que não tem abas, ela continua no cabeçalho.) */
+  function engHTML(P){
+    return '<span class="psv-eng"><button type="button" class="psv-bt psv-engb" data-eng aria-haspopup="menu"'
+      +' aria-expanded="'+(S.eng?'true':'false')+'" aria-label="Opções da lista" title="Opções da lista">'
+      +'<i class="ti ti-settings" aria-hidden="true"></i></button>'
+      +(S.eng ? '<div class="psv-menu" role="menu" aria-label="Ordenar por"><div class="psv-menu-t" aria-hidden="true">Ordenar por</div>'
+          +ORDENS.map(function(o){
+            var on=o[0]===S.ordem;
+            return '<button type="button" role="menuitemradio" aria-checked="'+(on?'true':'false')+'" data-ordem="'+o[0]+'">'
+              +'<span>'+ordemRot(o, P)+'</span>'+(on?'<i class="ti ti-check" aria-hidden="true"></i>':'')+'</button>';
+          }).join('')+'</div>' : '')
+      +'</span>';
+  }
+  /* cabeçalho: [Simular] · a etiqueta do MÊS (não é botão — hoje só existe uma positivação, e
+     com mais de uma vira seletor). A etiqueta do PRODUTO saiu no par 13 ("La em cima, pode
+     tirar aquele filtro batata"); para devolver, é pôr de volta, antes da do mês,
+     '<span class="psv-chip">'+esc(P.produto)+'</span>'. `comEng` = a engrenagem vem junto (só
+     a simulação pede). */
+  function acaoHTML(P, opt, comEng){
+    var sim=opt.semSimular ? '' : '<button type="button" class="psv-bt" data-psv-sim title="Ver as ideias que ainda dependem de dado: ritmo, clientes e mês anterior">Simular</button>';
+    return sim+'<span class="psv-chip">'+esc(P.mes)+'</span>'
+      +(comEng && !opt.semEng ? engHTML(P) : '');
+  }
+  /* CAMPANHA: "Atendimento | Foco", ao lado do título da tela (vai DENTRO do <h2> que o
+     hubHead() desenha — é o único jeito de ficar na linha do título sem mexer no index.html). */
+  function campHTML(){
+    return '<span class="psv-seg psv-camp" role="group" aria-label="Tipo de campanha">'
+      +CAMP.map(function(x){
+        return '<button type="button" class="psv-seg-b" data-camp="'+x[0]+'" aria-pressed="'+(x[0]===S.camp?'true':'false')+'">'+x[1]+'</button>';
+      }).join('')+'</span>';
+  }
+  /* O MÊS ATUAL e os ITENS dele. Uma campanha de foco pode ter mais de um produto no mesmo mês
+     ("podem ser mais que um produto naquele mes"): cada produto é uma entrada de POSITIVACOES.
+       · doMes(lista) → as entradas do mês mais recente;
+       · juntar(L) → "Todos": uma positivação só, somando os kg (meta, vendido) e a bonificação
+         de cada pessoa em cada rota. As caixas só aparecem se todos os itens tiverem o mesmo
+         kg por caixa (senão a conta de caixas não fecha, e a tela mostra só os kg).
+     O Resumo sempre mostra "Todos"; a aba Representantes mostra o item escolhido (`S.item`).
+     ⚠️ Somar os kg é escolha minha — hoje não muda nada (o mês só tem um item). */
+  function doMes(lista){
+    var q=Math.max.apply(null, lista.map(function(P){ return quando(P.mes); }));
+    return lista.filter(function(P){ return quando(P.mes)===q; });
+  }
+  function juntar(L){
+    if(L.length===1) return L[0];
+    var base=L[0], T=base.rotas.length, idx={}, reps=[];
+    var zeros=function(){ var a=[]; for(var i=0;i<T;i++) a.push(0); return a; };
+    L.forEach(function(P){
+      P.reps.forEach(function(d){
+        var r=idx[d[0]];
+        if(!r){ r=idx[d[0]]=[d[0], zeros(), zeros(), zeros()]; reps.push(r); }
+        P.rotas.forEach(function(rot, i){
+          var k=base.rotas.indexOf(rot);
+          if(k<0) return;
+          r[1][k]+=(+d[1][i]||0); r[2][k]+=(+d[2][i]||0); r[3][k]+=(+d[3][i]||0);
+        });
+      });
+    });
+    var mesmaCx=L.every(function(P){ return P.kgPorCaixa===base.kgPorCaixa; });
+    return { produto:'Todos', mes:base.mes, kgPorCaixa:mesmaCx ? base.kgPorCaixa : 0,
+      semanas:base.semanas, rotas:base.rotas, reps:reps };
+  }
+  /* o ITEM da aba Representantes: "Todos" + um botão por produto do mês. Aparece SEMPRE, mesmo
+     com um item só (ele pediu o filtro e precisa ver que existe) — aí os dois dão a mesma lista. */
+  function itemHTML(L){
+    var ops=[['todos','Todos']].concat(L.map(function(P){ return [P.produto, P.produto]; }));
+    return '<div class="psv-seg" role="group" aria-label="Item da campanha">'
+      +ops.map(function(x, i){
+        return '<button type="button" class="psv-seg-b" data-item="'+i+'" aria-pressed="'+(x[0]===S.item?'true':'false')+'">'+esc(x[1])+'</button>';
+      }).join('')+'</div>';
+  }
+
+  /* ── HISTÓRICO: como cada representante vem se saindo de uma positivação para a outra ─────
+     Uma COLUNA por positivação (mês + produto), em ordem de calendário. Um mês pode ter mais
+     de um produto: as colunas dele ficam juntas, embaixo do mesmo rótulo de mês.
+     Duas contagens, escolhidas na hora (S.hist):
+       'mes' — a célula traz o % da meta do MÊS; cheia e com ✓ = bateu. "Bateu N de M" conta
+               em quantas positivações a pessoa bateu a meta do mês;
+       'sem' — a célula traz um quadrado por SEMANA (os mesmos da lista); "Bateu N de M" conta
+               metas semanais. Só aqui aparece a TENDÊNCIA: metas semanais batidas na metade
+               mais recente das positivações menos as da metade anterior — +2 ou mais =
+               subindo · −2 ou menos = caindo · no meio = estável. Com uma positivação só não
+               há o que comparar e a coluna não aparece.
+     Quem não participou de uma positivação fica com "—" e ela não entra no "de M" dele.
+     As colunas de verdade saem de POSITIVACOES (mesmas contas da tela: calc(), bateu(), pct()).
+     As do exemplo (🎭) só entram com `S.ex` ligado — ver EX_POS, lá em cima.
+     (O seletor "Por produto | Por mês" do par 13 saiu no 14: "tire fora o Por mes, nao vai ter
+     mais, vai ficar somente por produto". A conta da média dos produtos — unificar() — foi
+     junto; está no hub-positivacao13.js.)
+     Cada coluna leva também `sd` = os três números da SAÚDE daquela campanha (saudeNums()):
+     é o que a aba Gráficos desenha — ver graficoHTML(). */
+  function quando(mes){
+    var a=/(\d{4})/.exec(mes||''), m=MESES.indexOf(String(mes||'').split(' ')[0].toLowerCase());
+    return (a ? +a[1]*12 : 0)+(m>=0 ? m : 0);
+  }
+  function curto(mes){ return String(mes||'').split(' ')[0].slice(0, 3); }
+  function exemploLigado(){ return EX_OK && S.ex; }
+  function historico(){
+    var cols=POSITIVACOES.map(function(P){
+      var C=calc(P), por={};
+      C.reps.forEach(function(r){
+        por[r.nome]={ p:pctNum(r.vend, r.meta), ok:bateu(r.vend, r.meta),
+          sem:r.m.map(function(m, i){ return bateu(r.v[i], m); }) };
+      });
+      return { mes:P.mes, produto:P.produto, ex:false, por:por, sd:saudeDe(C, P.semanas.length),
+        nomes:C.reps.map(function(r){ return r.nome; }) };
+    });
+    if(exemploLigado()){
+      EX_POS.forEach(function(x, j){
+        var por={}, nomes=[], L=[], T=0;
+        Object.keys(EX_REPS).forEach(function(nome){
+          var d=EX_REPS[nome][j];
+          if(!d) return;
+          var sem=d[1].split('').map(function(c){ return c==='1'; });
+          por[nome]={ p:d[0], ok:d[0]>=100, sem:sem };
+          nomes.push(nome);
+          // para a saúde do exemplo: o kg vendido sai do peso inventado × o % do mês
+          L.push({ frac:d[0]/100, vend:(EX_PESO[nome]||400)*d[0]/100, hits:sem.filter(Boolean).length });
+          T=Math.max(T, sem.length);
+        });
+        cols.push({ mes:x[0], produto:x[1], ex:true, por:por, sd:saudeNums(L, T), nomes:nomes });
+      });
+    }
+    // ordem de calendário; dentro do mesmo mês vale a ordem em que foram escritas
+    cols=cols.map(function(c, i){ return { c:c, i:i }; })
+      .sort(function(a, b){ return (quando(a.c.mes)-quando(b.c.mes))||(a.i-b.i); })
+      .map(function(x){ return x.c; });
+    var vistos={}, nomes=[];
+    cols.slice().reverse().forEach(function(c){
+      c.nomes.forEach(function(nm){ if(!vistos[nm]){ vistos[nm]=1; nomes.push(nm); } });
+    });
+    var nc=cols.length, h=Math.floor(nc/2);
+    var hits=function(a){ return soma(a.map(function(x){ return x ? x.sem.filter(Boolean).length : 0; })); };
+    return { cols:cols, reps:nomes.map(function(nm){
+      var cel=cols.map(function(c){ return c.por[nm]||null; }), part=cel.filter(Boolean);
+      return { nome:nm, cel:cel, n:part.length,
+        mesOk:part.filter(function(x){ return x.ok; }).length,
+        semN:hits(part), semT:soma(part.map(function(x){ return x.sem.length; })),
+        media:part.length ? soma(part.map(function(x){ return x.p; }))/part.length : 0,
+        d:h>=1 ? hits(cel.slice(nc-h))-hits(cel.slice(nc-2*h, nc-h)) : null };
+    }) };
+  }
+  /* os meses, um rótulo por cima de todas as colunas (produtos) daquele mês — a grade e os
+     gráficos usam o mesmo agrupamento */
+  function gruposDe(cols){
+    var grupos=[];
+    cols.forEach(function(c){
+      var g=grupos[grupos.length-1];
+      if(g && g.mes===c.mes) g.n++; else grupos.push({ mes:c.mes, n:1 });
+    });
+    return grupos;
+  }
+  /* O GRÁFICO DA SAÚDE, campanha a campanha — a aba GRÁFICOS (par 15). Nasceu no par 14, em
+     cima da grade do Histórico, com os três lado a lado ("poderiamos trazer um gráfico desses
+     03 indicadores tbm ... mes a mes como estamos indo"). No 15 o Diego pediu três coisas:
+     "traz em outra aba, ao lado de histórico"; "nao quero que apareca os 03 gráficos de uma
+     vez, coloca como filtros ... com o nome dos 03 gráficos"; e "cada mes, com o % junto".
+       · UM gráfico por vez, o que estiver escolhido em `S.graf` (o seletor fica na barra das
+         abas — ctlGrafHTML()). São três porque os três são % mas medem coisas diferentes, e
+         na Dependência menos é melhor: numa linha só, juntos, não se leriam.
+       · um PONTO por coluna do histórico (mês + produto), na mesma ordem da grade; mês com
+         dois produtos tem dois pontos em cima do mesmo rótulo de mês. Embaixo de cada ponto
+         vai o produto;
+       · TODO ponto leva o número escrito (pedido dele), em cima do ponto — ou embaixo, quando
+         o ponto é um vale da linha; o valor também está na dica do mouse e no texto para
+         leitor de tela. ⚠️ Com muitas campanhas num corpo estreito os números
+         vão se encostar (cada um pede uns 40px): quando o histórico de verdade crescer, o
+         caminho é mostrar só as últimas N campanhas;
+       · a escala vai de 0 a 100% (sobe de 25 em 25 se algum valor passar disso);
+       · ponto cheio = dado de verdade · ponto vazado = mês do exemplo (🎭). A forma muda, não
+         só a cor.
+     Com uma campanha só (hoje, sem o exemplo) o gráfico tem um ponto e nenhuma linha.
+     A linha é um <svg> esticado (preserveAspectRatio="none"); os pontos e os números são HTML
+     por cima, para não esticarem junto.
+     EVOL: [chave em `sd`, título, linha de apoio, nome curto do seletor]. */
+  var EVOL=[ ['a','Acerto de metas','metas semanais batidas','Acerto de metas'],
+             ['m','Metade da equipe ficou abaixo de','da meta do mês','Metade da equipe'],
+             ['d','Dependência','do vendido veio de 2 representantes','Dependência'] ];
+  function graficoHTML(H){
+    H=H||historico();
+    var cols=H.cols, n=cols.length, ex=exemploLigado();
+    var e=EVOL.filter(function(x){ return x[0]===S.graf; })[0]||EVOL[0];
+    var leg=ex
+      ? '<span class="psv-legs"><span class="psv-leg"><span class="psv-ev-p" aria-hidden="true"></span>dado real</span>'
+        +'<span class="psv-leg"><span class="psv-ev-p ex" aria-hidden="true"></span>exemplo (inventado)</span></span>'
+      : '';
+    var cab='<div class="psv-r-cab"><div><h3 class="psv-tit">'+e[1]+'</h3><div class="psv-sd-s">'+e[2]+'</div></div>'+leg+'</div>';
+    var vals=cols.map(function(c){ return (c.sd && c.sd[e[0]]!=null) ? c.sd[e[0]] : null; });
+    var tem=vals.filter(function(v){ return v!=null; });
+    if(!tem.length) return '<section class="psv-folha psv-sd psv-ev">'+cab+'</section>';
+    var X=function(i){ return (i+0.5)/n*100; };
+    var teto=Math.max(100, Math.ceil(Math.max.apply(null, tem)/25)*25);
+    var Y=function(v){ return Math.max(0, Math.min(v/teto*100, 100)); };
+    var linha=[], pontos='', fala=[];
+    // o vizinho com valor, para trás (-1) ou para a frente (+1)
+    var viz=function(i, d){ for(var j=i+d; j>=0 && j<vals.length; j+=d){ if(vals[j]!=null) return vals[j]; } return null; };
+    vals.forEach(function(v, i){
+      if(v==null) return;
+      var c=cols[i], onde=c.mes+' · '+c.produto;
+      // o número vai EM CIMA do ponto; num VALE (a linha chega descendo e não continua
+      // descendo) vai embaixo, para a linha não passar por cima dele. Rente ao chão do
+      // gráfico fica em cima de qualquer jeito (embaixo bateria na régua dos meses).
+      var ant=viz(i, -1), prox=viz(i, 1);
+      var baixo=ant!=null && v<ant && (prox==null || v<=prox) && Y(v)>=12;
+      linha.push(X(i).toFixed(2)+','+(100-Y(v)).toFixed(2));
+      fala.push(onde+' '+v+'%');
+      pontos+='<span class="psv-ev-h'+(baixo?' bx':'')+'" style="left:'+X(i).toFixed(2)+'%;bottom:'+Y(v).toFixed(2)+'%"'
+        +' title="'+attr(onde+(ex ? (c.ex?' (exemplo)':' (dado real)') : '')+'\n'+e[1]+': '+v+'%')+'">'
+        +'<i class="psv-ev-p'+(c.ex?' ex':'')+'"></i><b>'+v+'%</b></span>';
+    });
+    // a régua de baixo: os meses (um rótulo por cima de todos os produtos do mês) e os produtos
+    var meses='<div class="psv-ev-x" aria-hidden="true">'
+      +gruposDe(cols).map(function(g){
+        return '<span style="grid-column:span '+g.n+'" title="'+attr(g.mes)+'">'+esc(curto(g.mes))+'</span>';
+      }).join('')+'</div>';
+    var prods='<div class="psv-ev-x p" aria-hidden="true">'
+      +cols.map(function(c){ return '<span title="'+attr(c.produto)+'">'+esc(c.produto)+'</span>'; }).join('')+'</div>';
+    return '<section class="psv-folha psv-sd psv-ev">'+cab
+      +'<div class="psv-ev-c" style="--psv-en:'+n+'">'
+        +'<div class="psv-ev-g" role="img" aria-label="'+attr(e[1]+', campanha a campanha: '+fala.join('; '))+'">'
+          +'<span class="psv-ev-y t">'+teto+'%</span>'
+          +'<span class="psv-ev-y m">'+String(teto/2).replace('.', ',')+'%</span>'
+          +'<span class="psv-ev-y b">0%</span>'
+          +(linha.length>1
+            ? '<svg class="psv-ev-s" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
+              +'<polyline points="'+linha.join(' ')+'" fill="none" vector-effect="non-scaling-stroke"/></svg>'
+            : '')
+          +pontos
+        +'</div>'+meses+prods
+      +'</div></section>';
+  }
+  var TEND={ sobe:['ti-arrow-up-right','subindo'], cai:['ti-arrow-down-right','caindo'], igual:['ti-arrow-right','estável'] };
+  function tendencia(d){ return d>=2 ? TEND.sobe : (d<=-2 ? TEND.cai : TEND.igual); }
+  function histHTML(H){
+    H=H||historico();
+    var sem=S.hist==='sem', nc=H.cols.length, ex=exemploLigado();
+    var comTend=sem && nc>=2;
+    var fr=function(a, b){ return b>0 ? a/b : 0; };
+    var N=function(r){ return sem ? r.semN : r.mesOk; }, T=function(r){ return sem ? r.semT : r.n; };
+    var reps=H.reps.slice().sort(function(a, b){
+      return (fr(N(b), T(b))-fr(N(a), T(a))) || (N(b)-N(a)) || (sem ? (b.d||0)-(a.d||0) : b.media-a.media);
+    });
+    var bat=soma(reps.map(N)), tot=soma(reps.map(T));
+    var maxSem=Math.max.apply(null, [4].concat(H.cols.map(function(c){
+      return Math.max.apply(null, [0].concat(Object.keys(c.por).map(function(k){ return c.por[k].sem.length; })));
+    })));
+    // largura de cada campanha: 84px para o "✓ 145%"; por semana, o que os quadrados pedem
+    // (14px cada + 3 de vão), com 72 de mínimo
+    var cw=sem ? Math.max(72, maxSem*17+4) : 84;
+    // o rótulo do mês, uma vez só, por cima das colunas (produtos) daquele mês
+    var grupos=gruposDe(H.cols);
+    var h='<div class="psv-h-l psv-h-gr" aria-hidden="true"><div></div>'
+      +grupos.map(function(g){ return '<div class="psv-h-mes" style="grid-column:span '+g.n+'" title="'+attr(g.mes)+'">'+esc(curto(g.mes))+'</div>'; }).join('')
+      +'<div style="grid-column:span '+(comTend?4:3)+'"></div></div>';
+    h+='<div class="psv-h-l psv-h-cab" role="row"><div class="psv-h-ch" role="columnheader">Representante</div>'
+      +H.cols.map(function(c){
+        return '<div class="psv-h-col" role="columnheader" aria-label="'+attr(c.mes+', '+c.produto+(ex ? (c.ex?', exemplo':', dado real') : ''))+'"'
+          +' title="'+attr(c.mes+' · '+c.produto)+'">'
+          +'<span>'+esc(c.produto)+'</span>'+(ex ? '<em>'+(c.ex?'exemplo':'dado real')+'</em>' : '')+'</div>';
+      }).join('')
+      +'<div class="psv-h-ch r" role="columnheader">Bateu</div>'
+      +'<div class="psv-h-ch" role="columnheader" style="grid-column:span 2">Acerto</div>'
+      +(comTend ? '<div class="psv-h-ch" role="columnheader" title="'+attr('Metas semanais batidas nas '+Math.floor(nc/2)+' campanhas mais recentes contra as '+Math.floor(nc/2)+' anteriores')+'">Tendência</div>' : '')
+      +'</div>';
+    reps.forEach(function(r){
+      var p=Math.round(fr(N(r), T(r))*100);
+      h+='<div class="psv-h-l" role="row"><div class="psv-h-n" role="rowheader">'+esc(r.nome)+'</div>'
+        +r.cel.map(function(x, j){
+          var c=H.cols[j], onde=r.nome+' · '+c.mes+' · '+c.produto;
+          if(!x) return '<div class="psv-hc vz" role="cell" title="'+attr(onde+': não participou')+'">—</div>';
+          if(sem){
+            var k=x.sem.filter(Boolean).length;
+            return '<div class="psv-hs" role="cell" title="'+attr(onde+': '+k+' de '+x.sem.length+' semanas batidas')+'">'
+              +'<span class="psv-ws" role="img" aria-label="'+k+' de '+x.sem.length+' semanas batidas">'
+              +x.sem.map(function(ok){ return '<span class="psv-w'+(ok?' ok':'')+'">'+(ok?'<i class="ti ti-check" aria-hidden="true"></i>':'')+'</span>'; }).join('')
+              +'</span></div>';
+          }
+          return '<div class="psv-hc'+(x.ok?' ok':'')+'" role="cell" title="'+attr(onde+': '+x.p+'% da meta do mês'+(x.ok?' (bateu)':''))+'">'
+            +(x.ok?CHECK('Bateu a meta'):'')+x.p+'%</div>';
+        }).join('')
+        +'<div class="psv-h-k" role="cell"><b>'+N(r)+'</b> de '+T(r)+'</div>'
+        +'<div class="psv-h-b" aria-hidden="true"><i style="width:'+(fr(N(r), T(r))*100).toFixed(1)+'%"></i></div>'
+        +'<div class="psv-h-p" role="cell">'+p+'%</div>'
+        +(comTend ? (function(t){ return '<div class="psv-h-t" role="cell"><i class="ti '+t[0]+'" aria-hidden="true"></i>'+t[1]+'</div>'; })(tendencia(r.d||0)) : '')
+        +'</div>';
+    });
+    h+='<div class="psv-h-l psv-h-pe" role="row"><div class="psv-h-n" role="rowheader">'+(sem?'Metas batidas':'Bateram a meta')+'</div>'
+      +H.cols.map(function(c){
+        var ks=Object.keys(c.por);
+        var a=sem ? soma(ks.map(function(k){ return c.por[k].sem.filter(Boolean).length; })) : ks.filter(function(k){ return c.por[k].ok; }).length;
+        var b=sem ? soma(ks.map(function(k){ return c.por[k].sem.length; })) : ks.length;
+        return '<div class="psv-h-k c" role="cell"><b>'+a+'</b> de '+b+'</div>';
+      }).join('')
+      +'<div class="psv-h-k" role="cell"><b>'+bat+'</b> de '+tot+'</div><div aria-hidden="true"></div>'
+      +'<div class="psv-h-p" role="cell">'+Math.round(fr(bat, tot)*100)+'%</div>'
+      +(comTend ? '<div aria-hidden="true"></div>' : '')+'</div>';
+    var leg=sem
+      ? '<span class="psv-leg"><span class="psv-w ok" aria-hidden="true"><i class="ti ti-check"></i></span>semana com a meta batida</span>'
+        +'<span class="psv-leg"><span class="psv-w" aria-hidden="true"></span>semana sem bater</span>'
+      : '<span class="psv-leg"><span class="psv-h-sw ok" aria-hidden="true"></span>bateu a meta do mês</span>'
+        +'<span class="psv-leg"><span class="psv-h-sw" aria-hidden="true"></span>não bateu · o número é o % da meta</span>';
+    var exs=H.cols.filter(function(c){ return c.ex; });
+    var nomeMes=function(c){ return String(c.mes).split(' ')[0]; };
+    var nota=(ex && exs.length)
+      ? '<p class="psv-h-nota"><b>Exemplo:</b> '+esc(exs.length>1 && nomeMes(exs[0])!==nomeMes(exs[exs.length-1])
+            ? nomeMes(exs[0])+' a '+nomeMes(exs[exs.length-1]).toLowerCase()+' são inventados'
+            : nomeMes(exs[0])+' é inventado')+', só para mostrar o desenho. O dado de verdade é o que está marcado "dado real".</p>'
+      : '';
+    // (os gráficos da saúde, que no par 14 vinham em cima da grade, têm aba própria desde o 15)
+    return '<section class="psv-folha psv-hist">'
+      +'<div class="psv-r-cab"><h3 class="psv-tit">'+(sem?'Metas semanais batidas em cada campanha':'Quem bateu a meta em cada campanha')+'</h3>'
+        +'<span class="psv-h-tot"><b>'+bat+' de '+tot+'</b> '+(sem?'metas semanais batidas':(tot===1?'meta do mês batida':'metas do mês batidas'))
+        +' · acerto da equipe <b>'+Math.round(fr(bat, tot)*100)+'%</b></span></div>'
+      +nota
+      +'<div class="psv-rolo"><div class="psv-h'+(sem?' sem':'')+(comTend?' tend':'')+'" role="table" aria-label="Histórico por representante"'
+        +' style="--psv-nc:'+nc+';--psv-cw:'+cw+'px">'+h+'</div></div>'
+      +'<div class="psv-legs psv-h-leg">'+leg+'</div></section>';
+  }
+
+  /* ── as ABAS: Resumo (mês atual) · Representantes · Histórico · Gráficos (mesmo desenho das
+        da Loja de fábrica). À direita da barra ficam os controles da aba aberta: o ITEM
+        ("Todos | Batata") + a engrenagem (Representantes); "Meta do mês | Semanas" + "Ver
+        exemplo" (Histórico); "Acerto de metas | Metade da equipe | Dependência" + "Ver
+        exemplo" (Gráficos). O Resumo não tem controle. ──────────────────────────────────── */
+  // 🎭 TEMPORÁRIO — some sozinho quando houver histórico de verdade (EX_OK). O mesmo botão (e o
+  // mesmo `S.ex`) serve ao Histórico e aos Gráficos: ligou num, está ligado no outro.
+  function exBtHTML(){
+    return EX_OK ? '<button type="button" class="psv-bt" data-ex title="'+attr(S.ex ? 'Voltar a mostrar só o dado de verdade' : 'Ver como fica com mais campanhas (meses inventados)')+'">'
+          +(S.ex?'Sair do exemplo':'Ver exemplo')+'</button>' : '';
+  }
+  function ctlHistHTML(){
+    return '<div class="psv-ctl"><div class="psv-seg" role="group" aria-label="Contar o histórico por">'
+      +HIST.map(function(x){
+        return '<button type="button" class="psv-seg-b" data-hist="'+x[0]+'" aria-pressed="'+(x[0]===S.hist?'true':'false')+'">'+x[1]+'</button>';
+      }).join('')+'</div>'
+      +exBtHTML()+'</div>';
+  }
+  function ctlGrafHTML(){
+    return '<div class="psv-ctl"><div class="psv-seg" role="group" aria-label="Gráfico">'
+      +EVOL.map(function(x){
+        return '<button type="button" class="psv-seg-b" data-graf="'+x[0]+'" aria-pressed="'+(x[0]===S.graf?'true':'false')+'">'+x[3]+'</button>';
+      }).join('')+'</div>'
+      +exBtHTML()+'</div>';
+  }
+  /* `T` = o mês inteiro ("Todos": P, C e L = a lista dos itens) · `R` = o que a aba
+     Representantes mostra (o item escolhido: P e C). O número ao lado de "Representantes" é o
+     de quem está na lista que a aba vai abrir. */
+  function abasHTML(T, R){
+    var h='<div class="psv-folha psv-abas"><div class="psv-tabs" role="tablist" aria-label="Partes da campanha">';
+    ABAS.forEach(function(a){
+      var on=a[0]===S.aba;
+      h+='<button type="button" class="psv-tab" role="tab" id="psv-tab-'+a[0]+'" aria-controls="psv-painel"'
+        +' aria-selected="'+(on?'true':'false')+'" tabindex="'+(on?'0':'-1')+'" data-aba="'+a[0]+'">'+a[1]
+        +(a[0]==='reps' ? '<span class="psv-n">'+R.C.reps.length+'</span>' : '')+'</button>';
+    });
+    h+='</div>';
+    if(S.aba==='reps') h+='<div class="psv-ctl">'+itemHTML(T.L)+engHTML(R.P)+'</div>';
+    if(S.aba==='hist') h+=ctlHistHTML();
+    if(S.aba==='graf') h+=ctlGrafHTML();
+    return h+'</div>';
+  }
+  function painelHTML(T, R, opt, H){
+    var corpo=S.aba==='reps' ? rankHTML(R.P, R.C, opt)
+      : (S.aba==='hist' ? histHTML(H)
+      : (S.aba==='graf' ? graficoHTML(H) : cartoesHTML(T.P, T.C, opt)+saudeHTML(T.P, T.C)));
+    return '<div class="psv-painel" id="psv-painel" role="tabpanel" aria-labelledby="psv-tab-'+S.aba+'" tabindex="0">'+corpo+'</div>';
+  }
+
+  /* 🎭 SIMULAÇÃO (TEMPORÁRIA). Das seis ideias de 05/12, três entraram na tela (ver o topo) e
+     três continuam aqui porque dependem de dado que não existe: RITMO (precisa do mês em
+     andamento), CLIENTES (contagem de clientes por representante) e MÊS ANTERIOR (histórico).
+     O botão "Simular" baixa (uma vez só) hub-positivacao-sim3.css e .js e entrega a tela ao
+     `PSV_SIM.render`, que chama o `desenhar()` daqui com as variações de cada ideia.
+     (sim3 = o sim2 acompanhando as ROTAS do par 14: o Ritmo passou a usar `K.Pcal`, o mês em
+     ordem de calendário, porque ali o tempo precisa correr na ordem certa.)
+     ⚠️ Fica NA TELA, e não num link: ele abre o app pelo menu e não clica em link do chat.
+     ⚠️ Nada é gravado: `SIMON` vive só na memória, e um F5 desfaz. O que a simulação inventa
+        está só no arquivo dela, nunca em POSITIVACOES.
+     PARA TIRAR quando ele decidir: apagar este bloco, o botão em acaoHTML() e o que o `opt`
+     carrega só para a simulação (mesLinha, sub, corpo, depois, classe, ligar, sem*). */
+  var MAIN=null, SIMON=false, simBaixando=false, INTERNO=false;
+  /* a tela está no ar? O `main` é o mesmo de todas as áreas do app: quem saiu da Campanha não
+     pode ter outra tela redesenhada por cima (o arquivo da simulação chegando atrasado, ou a
+     API de teste chamada pelo console em outra área). */
+  function montada(){ return !!(MAIN && MAIN.querySelector('.psv')); }
+  function simLigar(){
+    var pronto=function(){
+      if(!window.PSV_SIM || typeof window.PSV_SIM.render!=='function') return false;
+      if(!montada()) return true;   // baixou, mas a pessoa já foi para outra tela: não desenha
+      SIMON=true; render(MAIN); return true;
+    };
+    if(pronto() || simBaixando) return;
+    simBaixando=true;
+    var falhou=function(){ simBaixando=false; if(typeof toast==='function') toast('Não consegui carregar a simulação'); };
+    // o CSS vai para o FIM do <body>: tem de vir depois do hub-positivacao17.css (que é carregado
+    // no corpo da página) para as regras da simulação valerem sobre as da tela
+    var css=document.createElement('link');
+    css.rel='stylesheet'; css.href='hub-assets/hub-positivacao-sim3.css';
+    css.onload=function(){
+      var sc=document.createElement('script');
+      sc.src='hub-assets/hub-positivacao-sim3.js';
+      sc.onload=function(){ simBaixando=false; if(!pronto()) falhou(); };
+      sc.onerror=falhou;
+      document.body.appendChild(sc);
+    };
+    css.onerror=falhou;
+    document.body.appendChild(css);
+  }
+  function simSair(){ SIMON=false; render(MAIN); }
+
+  /* redesenha por dentro (aba, engrenagem, modo do histórico): mantém a engrenagem como está e
+     devolve o foco, sem rolar a página */
+  function redesenhar(foco){
+    if(!montada()) return;
+    INTERNO=true; render(MAIN);
+    var f=foco && MAIN.querySelector(foco);
+    if(f){ try{ f.focus({ preventScroll:true }); }catch(e){ f.focus(); } }
+  }
+  function irAba(a, foco){
+    if(!ABAS.some(function(x){ return x[0]===a; })) return;
+    S.aba=a; S.eng=false;
+    redesenhar(foco ? '#psv-tab-'+a : null);
+  }
+  function ligar(main, opt){
+    var q=function(s){ return main.querySelectorAll(s); };
+    q('[data-psv-sim]').forEach(function(b){ b.onclick=simLigar; });
+    q('[data-aba]').forEach(function(b){
+      b.onclick=function(){ irAba(b.getAttribute('data-aba'), true); };
+      // setas ← → (e Home/End) trocam de aba, como manda o padrão de abas
+      b.onkeydown=function(e){
+        var i=ABAS.map(function(x){ return x[0]; }).indexOf(S.aba);
+        var para=({ ArrowRight:i+1, ArrowLeft:i-1, Home:0, End:ABAS.length-1 })[e.key];
+        if(para==null) return;
+        e.preventDefault();
+        irAba(ABAS[(para+ABAS.length)%ABAS.length][0], true);
+      };
+    });
+    q('[data-hist]').forEach(function(b){ b.onclick=function(){
+      var m=b.getAttribute('data-hist');
+      if(!HIST.some(function(x){ return x[0]===m; })) return;
+      S.hist=m;
+      redesenhar('[data-hist="'+m+'"]');
+    }; });
+    q('[data-ex]').forEach(function(b){ b.onclick=function(){ S.ex=!S.ex; redesenhar('[data-ex]'); }; });
+    // Gráficos: qual dos três indicadores aparece
+    q('[data-graf]').forEach(function(b){ b.onclick=function(){
+      var g=b.getAttribute('data-graf');
+      if(!EVOL.some(function(x){ return x[0]===g; })) return;
+      S.graf=g;
+      redesenhar('[data-graf="'+g+'"]');
+    }; });
+    // Campanha: "Atendimento | Foco" (ao lado do título)
+    q('[data-camp]').forEach(function(b){ b.onclick=function(){
+      var c=b.getAttribute('data-camp');
+      if(!CAMP.some(function(x){ return x[0]===c; })) return;
+      S.camp=c; S.eng=false;
+      redesenhar('[data-camp="'+c+'"]');
+    }; });
+    // Representantes: o item ("Todos" ou um produto do mês). O botão guarda a POSIÇÃO (0 =
+    // Todos), e não o nome, para o nome do produto nunca ir parar num seletor de CSS.
+    q('[data-item]').forEach(function(b){ b.onclick=function(){
+      var i=+b.getAttribute('data-item'), L=doMes(POSITIVACOES);
+      S.item=(i>0 && L[i-1]) ? L[i-1].produto : 'todos';
+      S.eng=false;
+      redesenhar('[data-item="'+i+'"]');
+    }; });
+    q('[data-eng]').forEach(function(b){ b.onclick=function(){
+      S.eng=!S.eng;
+      redesenhar(S.eng ? '.psv-menu [aria-checked="true"]' : '[data-eng]');
+    }; });
+    q('[data-ordem]').forEach(function(b){ b.onclick=function(){
+      S.ordem=b.getAttribute('data-ordem'); S.eng=false;
+      redesenhar('[data-eng]');
+    }; });
+    // setas ↑ ↓ (e Home/End) andam pelas opções do menu
+    q('.psv-menu').forEach(function(m){ m.onkeydown=function(e){
+      var its=[].slice.call(m.querySelectorAll('button')), i=its.indexOf(document.activeElement);
+      var para=({ ArrowDown:i+1, ArrowUp:i-1, Home:0, End:its.length-1 })[e.key];
+      if(para==null) return;
+      e.preventDefault();
+      its[(para+its.length)%its.length].focus();
+    }; });
+    if(typeof opt.ligar==='function') opt.ligar(main);
+  }
+  /* Desenha a tela. `opt` vem vazio no dia a dia; a simulação passa as variações dela.
+     ⚠️ A SIMULAÇÃO (🎭) não tem abas nem a escolha da campanha: ela foi feita em cima da tela
+        de uma página só (cartões + lista, com a engrenagem no cabeçalho) e continua assim até
+        o Diego decidir o que fica. Quem chama pela simulação sempre manda `semSimular`.
+     O MÊS: `T` = todos os itens do mês somados (o Resumo e a simulação) · `R` = o item
+     escolhido na aba Representantes (`S.item`; "Todos" = o próprio `T`). */
+  function desenhar(main, opt){
+    opt=opt||{};
+    var sim=!!opt.semSimular;
+    var L=doMes(POSITIVACOES), P=juntar(L), T={ L:L, P:P, C:calc(P) }, R=T;
+    if(!CAMP.some(function(x){ return x[0]===S.camp; })) S.camp='foco';
+    if(!ABAS.some(function(x){ return x[0]===S.aba; })) S.aba='resumo';
+    if(S.item!=='todos'){
+      var um=L.filter(function(p){ return p.produto===S.item; })[0];
+      if(um) R={ P:um, C:calc(um) }; else S.item='todos';
+    }
+    var titulo='Campanha', corpo, acao;
+    if(!sim && S.camp!=='foco'){
+      // "Atendimento": ainda não existe — só o título e a escolha da campanha
+      corpo='<div class="psv-corpo"></div>'; acao='';
+    } else {
+      var H=(!sim && !opt.corpo && (S.aba==='hist' || S.aba==='graf')) ? historico() : null;
+      corpo=opt.corpo || ('<div class="psv-corpo">'+(sim
+        ? cartoesHTML(P, T.C, opt)+rankHTML(P, T.C, opt)
+        : abasHTML(T, R)+painelHTML(T, R, opt, H))+'</div>');
+      acao=acaoHTML(P, opt, sim);
+    }
+    var tela=(typeof _cpTela==='function')
+      ? _cpTela(titulo+(sim ? '' : campHTML()), '', corpo, null, acao)
+      : '<div style="padding:20px 4px 60px"><h2 style="font-size:20px;margin:0 0 20px">'+titulo+'</h2>'+corpo+'</div>';
+    main.innerHTML='<div class="psv'+(opt.classe?' '+opt.classe:'')+'">'+tela+(opt.depois||'')+'</div>';
+    ligar(main, opt);
+  }
+  function render(main){
+    if(!main) return;
+    MAIN=main; DIA=hojeTxt();
+    // chegando de fora (menu do app, sincronização) a engrenagem começa fechada
+    if(!INTERNO) S.eng=false;
+    INTERNO=false;
+    if(SIMON && window.PSV_SIM){ window.PSV_SIM.render(main, KIT); return; }
+    desenhar(main, {});
+  }
+  /* A PORTA DE FORA (é o que o app chama: `PSV.render`). O index.html redesenha a área aberta
+     a cada 60 s — o relógio da "Agenda de hoje" olha `currentTab`, que continua 'hoje' dentro
+     do Comercial — e a cada sincronização. Até o par 16 isso refazia a tela inteira: o menu
+     da engrenagem fechava sozinho e o foco do teclado caía para fora da tela. O dado daqui é
+     fixo: se a tela já está montada neste mesmo `main`, e o dia não virou, não há o que
+     redesenhar. Por dentro (abas, filtros, simulação) continua valendo o render() de cima. */
+  var DIA='';
+  function hojeTxt(){ return new Date().toDateString(); }
+  function renderDeFora(main){
+    if(main && main===MAIN && DIA===hojeTxt() && main.querySelector('.psv')) return;
+    render(main);
+  }
+  /* a engrenagem fecha com clique fora ou Esc (só enquanto a tela está no ar) */
+  function naTela(){ return !!(MAIN && MAIN.querySelector('.psv-eng')); }
+  document.addEventListener('click', function(e){
+    if(!S.eng || !naTela()) return;
+    if(e.target && e.target.closest && e.target.closest('.psv-eng')) return;
+    S.eng=false; redesenhar();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape' || !S.eng || !naTela()) return;
+    S.eng=false; redesenhar('[data-eng]');
+  });
+
+  /* 🎭 o que a simulação recebe: o dado e as mesmas funções da tela, para ela não repetir conta.
+     `P` = o mês (todos os itens), em ordem de ROTA, como a tela · `Pcal` = o mesmo mês em
+     ordem de CALENDÁRIO, com o nome da rota em cada semana — só o Ritmo usa. */
+  var KIT={ P:juntar(doMes(POSITIVACOES)), Pcal:juntar(doMes(CAL)),
+            calc:calc, esc:esc, attr:attr, soma:soma, n0:n0, n2:n2, kg:kg,
+            bateu:bateu, pct:pct, pctNum:pctNum, larg:larg, CHECK:CHECK, cartaoHTML:cartaoHTML,
+            cartoesLista:cartoesLista, nomeHTML:nomeHTML, cabListaHTML:cabListaHTML,
+            LEG_META:LEG_META, desenhar:desenhar, sair:simSair };
+
+  /* `_calc`, `_dif`, `_hist` e `_juntar` existem para conferir a conta pelo console; a tela
+     não chama nenhum deles por fora. */
+  window.PSV={ render:renderDeFora, _calc:function(){ return calc(juntar(doMes(POSITIVACOES))); }, _dif:dif,
+               _hist:historico, _juntar:function(L){ return juntar(L.map(porRota)); },
+               simulando:function(){ return SIMON; },
+               campanha:function(c){ if(c && CAMP.some(function(x){ return x[0]===c; })){ S.camp=c; S.eng=false; redesenhar(); } return S.camp; },
+               item:function(p){
+                 if(p!=null){
+                   S.item=doMes(POSITIVACOES).some(function(x){ return x.produto===p; }) ? p : 'todos';
+                   redesenhar();
+                 }
+                 return S.item;
+               },
+               ordem:function(o){ if(o && CMP[o]){ S.ordem=o; redesenhar(); } return S.ordem; },
+               aba:function(a){ if(a) irAba(a, false); return S.aba; },
+               hist:function(m){ if(m && HIST.some(function(x){ return x[0]===m; })){ S.hist=m; redesenhar(); } return S.hist; },
+               graf:function(g){ if(g && EVOL.some(function(x){ return x[0]===g; })){ S.graf=g; redesenhar(); } return S.graf; },
+               exemplo:function(b){ if(b!=null && EX_OK){ S.ex=!!b; redesenhar(); } return exemploLigado(); } };
+})();
