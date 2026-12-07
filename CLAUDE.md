@@ -422,6 +422,82 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-07 (b) — PC da Empresa — Loja de fábrica: Pico de venda em **Mapa ou Barras**, com **comparar períodos** (par 2) · Positivação: **"Faltou"** em período encerrado (par 10)
+Três pedidos dele no mesmo turno; dois viraram código, o terceiro é conversa em aberto.
+
+**1 · Loja de fábrica (par `hub-loja2`).** Pedido, com dois prints (as barras do mockup do
+Painel e o mapa que está no ar): *"na parte de PICO DE VENDA, temos aquele formato de grade de
+dias e horas, que ficou muito bom, porém traga tbm, mais um formato de visualizar, ou seja, esse
+de barras, dai a pessoa escolhe na hora. E nesse formato de hora, quero pode comparar periodos,
+seja semanas ou meses, algo assim"*.
+- **Feito:** `hub-assets/hub-loja2.js` + `hub-loja2.css` (cópia do 1 com a mudança; o 1 fica no
+  repo). No `index.html` só as duas tags (1 → 2) e dois comentários.
+  - **Seletor `Mapa | Barras`** à direita das abas, só na aba Pico de venda (mesmo lugar do
+    "Recolher todas" da aba Produtos). Abre no Mapa. Estado `S.pico`, só na memória.
+  - **Formato Barras = UMA folha** ("Cupons por dia da semana e por hora") com dois gráficos:
+    à esquerda os cupons **por dia da semana** (barras deitadas, número na ponta), à direita os
+    cupons **por hora** (colunas, número em cima, 12h vazia). O pico leva a palavra "pico" (no
+    de hora, embaixo do rótulo da hora, como no rodapé do mapa) e é a única barra de azul cheio.
+  - **Comparar períodos = um botão só** no canto da folha, com menu: "Não comparar" · a semana
+    da tela com cada uma das outras três semanas de novembro · Novembro com Outubro ou Setembro.
+    Comparando, cada dia e cada hora ganham duas barras na mesma escala (A = azul cheio, B =
+    cinza com contorno), o botão passa a dizer o par ("23 a 28/11 × 16 a 21/11", "Novembro ×
+    Outubro") e entra uma linha de legenda com o total de cada período e a diferença
+    ("+13 (+5,9%)"). Com meses a legenda diz também os dias abertos ("940 cupons em 25 dias");
+    a média por dia fica na dica do mouse. Estado `S.cmp` / `S.cmpAberto`, só na memória.
+  - `LJF.pico('mapa'|'barras')`, `LJF.comparar(id)` e `LJF._periodos()` para conferir pelo
+    console; `LJF._confere()` agora verifica também os períodos extras (soma por dia = soma
+    por hora).
+- ⚠️ **Dado 100% inventado**, como o resto da tela: `LOJA.semanas`, `LOJA.avulsos` e
+  `LOJA.meses`. O mês da tela (Novembro) **não é digitado**: é a soma da semana da tela + as
+  outras três + o dia 30/11 (`periodos()`). Totais: semanas 234 / 221 / 208 / 247 · Novembro
+  940 (25 dias) · Outubro 992 (27) · Setembro 890 (25).
+- **Decisões minhas (não ditadas por ele):** o seletor fica À VISTA, e não na engrenagem (ele
+  pediu que a pessoa "escolha na hora"); a comparação vale para os DOIS gráficos (li "nesse
+  formato de hora" como "nesse formato de barras"); os períodos são uma LISTA do que existe no
+  dado, sem calendário; escolher um mês troca a base para Novembro inteiro — nunca semana ×
+  mês; "pico" marca o pico do período da frente (A).
+- ⚠️ **Armadilha medida:** linha e coluna NÃO escurecem com o mouse por cima. Com o fundo
+  `--ljf-q0` atrás, a barra clara (`--ljf-bar2`) caía para 2,99 e o contorno da série B para
+  2,71 no Dracula. Está escrito no `.css`.
+- **Conferido** (localhost, 1440×900 e larguras de 700 a 1680): seletor por mouse e teclado;
+  menu por mouse, setas, Enter, Esc e clique fora; engrenagem e menu da comparação não ficam
+  abertos juntos; trocar de aba e voltar mantém formato e comparação; sem sobreposição de
+  números; a página não rola de lado (em corpo estreito os gráficos empilham e o de hora rola
+  dentro da folha); contraste nos 23 temas — azul × folha 5,00 · barra clara 3,57 · contorno B
+  3,24 (Dracula) · texto miúdo 6,05 (Rosa); sem erro no console; nada no localStorage.
+
+**2 · Positivação (par `hub-positivacao10`).** Pedido, com print dos cartões das semanas:
+*"Quando é uma semana que ja passou, não é falta, e sim faltou, no passado"*.
+- **Feito:** `hub-positivacao10.js` + `.css` (o `.css` é o do 9, só com o número novo). Período
+  **encerrado** diz **"Faltou"**; em aberto continua "Falta". "Passou" serve aos dois.
+  `encerrou(P, i)` = já acabou o último dia do rótulo da semana ("02 a 08/11" → fim de 08/11,
+  relógio do navegador); `encerrouMes(P)` = a última semana encerrou — vale para o cartão do
+  mês e para a lista por representante. Vai junto: a dica do mouse e, na engrenagem, a opção
+  "Kg que falta" → "Kg que faltou".
+- **Decisão minha:** ele falou só de SEMANA; estendi ao mês e à lista porque, com as quatro
+  semanas encerradas, "Falta" no total ficaria contraditório. Hoje (07/12) a tela inteira diz
+  "Faltou". Se ele quiser só nas semanas, é tirar o `fim` de `rankHTML()` e do cartão do mês.
+- **Conferido** trocando o relógio no console (`Date.now`): em 18/11 → semanas 1 e 2 "Faltou",
+  3 e 4 "Falta", mês e lista "Falta"; 15/11 23h → a semana 09 a 15 ainda "Falta"; 16/11 00h →
+  "Faltou". O "Simular" continua abrindo e saindo.
+
+**3 · EM ABERTO — indicador de "saúde/eficiência" e histórico por representante.** Pedido:
+*"queria trazer alguma informação, de saúde ou eficiencia, algo assim, teriamos que montar a
+ideia junto, como vamos formular esse indicador. […] Tbm queria trazer um histórico de % de
+eficiencia por representante, ou seja, de todas as positivações, quantas ele conseguiu"*.
+- **Nada foi construído.** Mandei uma proposta de fórmula na conversa e perguntas; a decisão é
+  dele. Não inventar a fórmula no código antes da resposta (regra da casa: ideia → mockup →
+  tela). O histórico por representante precisa de MAIS DE UMA positivação — hoje só existe a
+  da batata de novembro em `POSITIVACOES`.
+- Também respondi de onde vem a "meta do mês" de cada representante: é a SOMA das quatro metas
+  semanais dele (as do Power BI de 04/12); não é um campo "meta mensal" lido de algum lugar. A
+  soma de todos (6.401,88 kg) bate com a planilha (6.401,89).
+
+- **Pendências:** as de (a) continuam (quais de Semanas / Ordenar / Faixas ficam; de onde vem o
+  dado real da Loja). Novas: a resposta dele sobre o indicador; se a comparação da Loja deve
+  ir para dentro da engrenagem; se "Faltou" vale também para o mês.
+
 ### 2026-12-07 (a) — PC da Empresa — Positivação: a tira das faixas ganhou **título e total** (par 9)
 Ele mandou um print da tira das faixas (a barra dividida + "2 bateram a meta · 1 perto · 3 no
 meio · 8 abaixo de 40%") e pediu: *"Coloque um titulo e tbm traga a informação do total de
