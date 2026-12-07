@@ -422,6 +422,53 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-07 (j) — PC da Empresa — Campanha: **"Nova campanha"** (par 18)
+Continuação da (i), no mesmo dia. É o pedido 2 de lá: *"Pode por aqui tbm, criar nova campanha, ou
+seja, tipo Janeiro teremos 02 novos produtos, com isso, alguém precisa criar essa campanha foco,
+falando quais produtos estarao na campanha."*
+
+**Publicado — par `hub-positivacao18.js/.css`** (o 17 fica no repo; simulação segue a `sim3`).
+Construído direto, sem mockup: é acréscimo dentro de tela que já existe (mesmo precedente dos
+pares anteriores).
+- **Botão "+ Nova campanha"** no cabeçalho de Campanha › Foco, antes do "Simular".
+- **Formulário** (folha de até 560px): **Mês** (seletor) e **Produtos** (uma linha por produto,
+  "Adicionar produto", ✕ para tirar; Enter salva). ⚠️ **Só mês e produtos é decisão MINHA**, lendo
+  o pedido ao pé da letra ("falando quais produtos estarao na campanha"): não tem meta, kg por
+  caixa, rotas nem representantes. Ele não foi consultado sobre isso.
+- **Meses oferecidos:** os 12 seguintes ao último mês com dado (hoje Dezembro 2026 a Novembro
+  2027), menos os que já têm campanha criada. Uma campanha de foco por mês.
+- **Erros** (linha vermelha com `role="alert"`, some assim que a pessoa digita): "Escreva pelo
+  menos um produto." · ""x" está repetido." · "Já existe campanha de foco nesse mês."
+- **Campanha criada** ganha folha própria: o mês, "Campanha de foco · N produtos", a lista,
+  "Ainda sem metas e sem vendas lançadas." e Editar / Excluir (a confirmação aparece na própria
+  folha, foco no "Não"). Enquanto existe campanha criada, **a etiqueta do mês vira seletor**
+  (criadas, da mais nova para a mais velha, + o mês com dado). O "Simular" some quando a tela
+  mostra uma campanha criada (ele fala do mês com dado).
+- ⚠️ **Mora só na memória** (`CRIADAS`, no `.js`): some ao recarregar a página e ninguém mais vê.
+  O aviso sai no toast ao criar ("Campanha criada — demonstração: some ao recarregar a página").
+  Nada no `localStorage`, nada na nuvem. As criadas **não entram em `POSITIVACOES`**: Resumo,
+  Representantes, Histórico e Gráficos não mudam por causa delas.
+- **Cabeçalho em tela estreita** (achado no teste deste par): com um botão a mais, os botões da
+  direita (~370px) passavam da borda no corpo de 320px e o título ficava com largura zero, por
+  baixo deles. O `hubHead` é do app; consertado só no CSS com `:has()` — a linha do título quebra
+  e os botões descem para a linha de baixo. `index.html` intocado fora das tags.
+
+**Conferido no localhost:** o fluxo inteiro (criar, validar, trocar de mês, editar, excluir com
+confirmação, cancelar); digitação e foco sobrevivem ao relógio de 60 s do app; `localStorage`
+igual antes e depois; console limpo; contraste nos 23 temas (pior caso 4,98 — Dracula, "Criar
+campanha"); larguras 600 / 700 / 900 / 1024 / 1280 sem nada passando da borda. No ar e conferido
+por `curl` (4 referências ao par 18, nenhuma ao 17).
+
+**Em aberto — é dele decidir, não fechar sozinho:**
+- **Onde a campanha criada é gravada de verdade** (nuvem do app? planilha? ERP?) e quem pode
+  criar. Sem isso o botão é só demonstração.
+- **O que mais a criação precisa:** meta por representante e por rota, kg por caixa, datas das
+  rotas. Hoje tudo isso chega pronto em `POSITIVACOES`.
+- Quando uma campanha criada receber dado no meio do mês, o achado "mês em andamento" da (i)
+  passa a aparecer na tela.
+- As duas listas da revisão (i) seguem sem resposta dele: a Loja de fábrica inteira e o resto da
+  Campanha. Nada disso foi mexido.
+
 ### 2026-12-07 (i) — PC da Empresa — **Revisão** de Campanha e Loja de fábrica + **"Atendimento"** (par 17)
 Continuação da (h), no mesmo dia. Dois pedidos dele:
 1. *"Revise toda a aba campanha e loja de fábrica, atras de erros, ajustes, melhorias, sugestões e
