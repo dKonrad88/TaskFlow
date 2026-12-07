@@ -458,12 +458,12 @@ Resposta dada: sim, é sempre metade — o número é a **mediana** do % da meta
 os 14 em fila: 3, 15, 15, 17, 21, 24, 30 | 34, 63, 63, 68, 75, 113, 145 → o meio cai em 32%
 (7 abaixo, 7 acima). O "metade" é fixo; o que muda de mês para mês é o **32%**. Foi escolhido no
 lugar do total (58%) porque o total é puxado por dois nomes que venderam muito. Ofereci trocar o
-texto por algo mais direto (ex.: "7 de 14 ficaram abaixo de 32% da meta") — **não mexi**; fica
-esperando ele dizer.
+texto por algo mais direto (ex.: "7 de 14 ficaram abaixo de 32% da meta"). Resposta dele:
+**"Deixa como está"** — ✅ FECHADO, o texto "Metade da equipe ficou abaixo de" fica; não oferecer
+de novo.
 
 **Continua em aberto com ele:** o que entra em "Por atendimento"; se a escolha da campanha vai
-para o menu lateral; nomes das colunas da lista; o nome da aba "Gráficos"; e agora o texto do
-indicador "Metade da equipe".
+para o menu lateral; nomes das colunas da lista; o nome da aba "Gráficos".
 
 ### 2026-12-07 (g) — PC da Empresa — Campanha › Foco: **Resumo mais leve** (mês em cartão + rotas em linhas) e a **aba Gráficos** (par 15)
 Continuação da (f), no mesmo dia. Primeiro ele respondeu à pergunta que ficou aberta lá:
