@@ -422,6 +422,57 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-07 (d) — PC da Empresa — Positivação › Histórico: **escolher o PRODUTO** (par 12)
+Sequência direta da entrada (c). Ele abriu o Histórico publicado (com o "Ver exemplo" ligado) e
+pediu: *"Aqui, pode trazer assim como ta, porém preciso tbm poder escolher o produto. Mas tbm,
+quero poder ver o resultado dele, contemplando os dois itens, ou seja, talvez na batata ele foi
+bem e na outra nao"*. Logo depois, olhando a grade com Outubro agrupando Wafer e Recheado:
+*"Falha minha, agora vi que ja tem a coluna com os dois itens, ficou bom"*. **Ou seja: a visão
+com todos os produtos fica como está; o que entrou foi só o seletor de produto.**
+
+**O que mudou (par `hub-positivacao12.js/.css`; o par 11 continua no repo, regra do número novo):**
+- **Botão "Todos os produtos ▾"** na barra das abas, só na aba Histórico, à esquerda do
+  "Meta do mês | Semanas". Abre um menu (`role=menu`, itens `menuitemradio`): "Todos os produtos"
+  e depois cada produto em ordem alfabética. Fecha com Esc, clique fora, troca de aba, clique no
+  "Meta do mês | Semanas" ou no botão do exemplo; setas ↑/↓ andam nos itens; ao escolher, o foco
+  volta pro botão.
+- **Escolhido um produto**, a grade fica só com as positivações daquele produto, e **tudo é
+  recalculado em cima delas**: "Bateu N de M", barra e % de acerto, tendência (modo Semanas),
+  rodapé da equipe e o total do canto. O título vira "Quem bateu a meta em cada positivação ·
+  Batata".
+- **O seletor só aparece quando existem 2 ou mais produtos diferentes** no histórico. Hoje o dado
+  real é uma positivação só (Batata · Novembro), então **na tela real ele não aparece**; aparece
+  com o "Ver exemplo" ligado. Ao sair do exemplo, o produto escolhido volta pra "Todos".
+- **Exemplo 🎭 refeito pra repetir produto** (senão escolher produto daria sempre 1 coluna):
+  Julho · Wafer, Agosto · Batata, Setembro · Recheado, Outubro · Wafer, Outubro · Recheado
+  (+ Novembro · Batata, que é o dado real). Os números inventados por representante (`EX_REPS`)
+  são os mesmos do par 11. Continua TEMPORÁRIO: some sozinho quando houver histórico real
+  (`EX_OK = POSITIVACOES.length < 2`).
+- Código: estado `S.prod` (`''` = todos) e `S.prodAberto`; `historico()` devolve também
+  `produtos` e `prod` e filtra as colunas; `prodHTML(H)`; `PSV.produto(p)` na API. No CSS, só o
+  bloco `.psv-pop` / `.psv-prodb` (reaproveita `.psv-bt` e `.psv-menu` que já existiam).
+- `index.html`: só as 2 tags (11 → 12) e os 2 comentários.
+
+**O que NÃO mudou:** a visão "Todos os produtos" (mês agrupando uma coluna por produto), as abas
+Resumo e Representantes, a Saúde, e o "Simular" antigo (`hub-positivacao-sim2`).
+
+**Conferido no localhost** (1280×800 e 700×900, tema claro): seletor escondido com o dado real;
+com o exemplo, menu com Batata / Recheado / Wafer; Batata → Ago (exemplo) + Nov (dado real),
+"6 de 28 metas do mês batidas · 21%"; Wafer → Jul, Out; Recheado → Set, Out; modo Semanas com
+tendência em 2 colunas; teclado e fechamentos acima; a 700px o menu fica dentro da folha; sem
+barra de rolagem na página; console sem erro; **nada gravado no localStorage** (chaves e tamanhos
+iguais antes e depois de mexer em aba, modo, exemplo e produto). Publicação conferida só por
+`curl` (não abro o site publicado no navegador).
+
+**Leitura que ficou implícita no pedido dele (não confirmada em palavras):** cada produto de uma
+positivação tem a sua própria meta e o seu próprio resultado (*"talvez na batata ele foi bem e na
+outra nao"*) — é assim que a grade já trata (uma coluna por produto).
+
+**Continua em aberto (as mesmas da entrada (c), ele ainda não respondeu):** "conseguiu" é a meta
+do mês ou as metas semanais; de onde vêm os dados das outras positivações (hoje só Novembro ·
+Batata é real); se a bonificação entra como custo; quais de Semanas / Ordenar / Faixas ficam (aí
+o "Simular" sai); se "Faltou" vale pro mês; se a meta oficial do mês difere da soma das semanais.
+
 ### 2026-12-07 (c) — PC da Empresa — Positivação em **ABAS** (Resumo · Representantes · Histórico), com a **Saúde** e o **Histórico** (par 11)
 Sequência da conversa em aberto da entrada (b). Ele viu 5 mockups (artefato "Positivação:
 indicador de acerto e histórico (5 ideias)") e respondeu: *"Gostei da positivação de histórico
