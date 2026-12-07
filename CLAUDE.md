@@ -422,6 +422,29 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-07 (a) — PC da Empresa — Positivação: a tira das faixas ganhou **título e total** (par 9)
+Ele mandou um print da tira das faixas (a barra dividida + "2 bateram a meta · 1 perto · 3 no
+meio · 8 abaixo de 40%") e pediu: *"Coloque um titulo e tbm traga a informação do total de
+representantes"*.
+- **Feito:** par novo `hub-assets/hub-positivacao9.js` + `hub-positivacao9.css` (cópia do 8 com
+  a mudança; o 8 fica no repo). No `index.html` só as duas tags (8 → 9) e dois comentários.
+  A tira agora tem uma linha de cabeçalho: à esquerda o título **"Por faixa da meta"** (`h3
+  .psv-tit`, o mesmo desenho do "Por representante" da lista de baixo) e à direita **"14
+  representantes"** (`.psv-fx-tot`: número forte + palavra em `--psv-sub`, igual à legenda).
+  O total é `C.reps.length` — a soma das quatro faixas, já que todo mundo cai em uma. Ele entra
+  também no `aria-label` da barra. `.psv-fx-cab` quebra linha se não couber.
+- ⚠️ **Decisão minha:** o TEXTO do título ("Por faixa da meta") — ele só pediu "um título".
+  Escolhi para fazer par com "Por representante". Se ele quiser outro nome, é uma linha em
+  `faixasHTML()`.
+- **Simulação:** `hub-positivacao-sim2.js/.css` NÃO mudaram (o par 9 continua baixando os
+  mesmos). Os comentários de dentro deles ainda citam "hub-positivacao8" — é só texto.
+- **Leitura minha, não confirmada por ele:** pedir acabamento na tira sugere que as FAIXAS
+  ficam. Ele ainda não disse quais de Semanas / Ordenar / Faixas ficam; o "Simular" continua.
+- **Conferido (localhost):** título e total na tela; 2+1+3+8 = 14 = linhas da lista; em 700px
+  de janela (corpo 420) os dois cabem na mesma linha, sem sobrepor; contraste nos 23 temas
+  (total 6,05 · número 7,85 · título 7,85, pior caso Rosa); "Simular" abre e "Sair" volta com a
+  tira certa; sem erro no console. O site publicado, só por `curl`.
+
 ### 2026-12-05 (i) — PC da Empresa — **Loja de fábrica** NO AR (Comercial › Loja de fábrica): par novo `hub-loja1`
 Ele viu os 5 mockups da entrada (h) e respondeu com quatro prints: *"Para produtos, pode ser
 esse. Sobre cupons por dia e hora pode ser esse. Todas prints que coloquei ali, é legal"*. Os
