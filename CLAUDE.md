@@ -422,6 +422,35 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-09 (c) — PC da Empresa — Campanha: a **linha da metade em vermelho** (par 21)
+Continuação da (b), no mesmo dia. Com um print dos outros dois blocos da Saúde (Acerto de metas e
+Metade da equipe) ele perguntou: *"Se pudesse mudar para melhorar esse visual desses dois
+indicadores tbm, o que faria? Para deixar mais intuitivo"*. Mostrei dois mockups na mesma língua
+das caixas da Dependência — o **Acerto de metas com dez alvos** ("19 de 56 metas de rota batidas,
+ou 3 de cada 10", com o detalhe por rota em número) e a **Metade da equipe em duas fileiras de 7
+pessoas**. Resposta dele: *"Não quero mudar nada além de colocar a linha da metade, em vermelho,
+para destacar mais"*.
+
+**Publicado — `hub-positivacao21.js/.css`** (o par 20 fica no repo). `index.html` só nas duas tags
+e nos dois comentários.
+
+- **Mudou uma coisa só:** a linha tracejada da "metade", na régua dos pontos do bloco "Metade da
+  equipe", passou de azul (`--psv-azul`) a **vermelho** (`--psv-verm-tx`, o mesmo vermelho do
+  "Faltou:"). É uma linha de CSS (`.psv-tp-d`); o `.js` é o 20 com o número novo.
+- A palavra "metade" embaixo continua na cor do texto, e a linha continua tracejada e passando
+  POR TRÁS dos pontos, como era (os dois pontos vizinhos da metade cobrem o meio dela; aparecem
+  as pontas de cima e de baixo). Ele pediu só a cor — não mexi no resto.
+- ⚠️ **Os dois mockups foram RECUSADOS.** O Acerto de metas e a Metade da equipe ficam no formato
+  que têm; **não oferecer de novo** alvos, bonecos nem outra troca de formato para eles.
+
+**Conferido no localhost:** a linha em vermelho no claro (6,3 contra a folha) e no escuro (7,4);
+os três números da Saúde iguais (34%, 32%, 53%), os 14 pontos e as 3 + 2 + 5 caixas; console
+limpo. No ar conferido por `curl`.
+
+**Em aberto — é dele decidir** (nada novo; continuam da (a)):
+- Apagar o código da simulação? (perguntado, sem resposta.)
+- Loja 4 e 7; Campanha 1, 4 e 5; onde a campanha criada é gravada e o que mais ela precisa.
+
 ### 2026-12-09 (b) — PC da Empresa — Campanha: a **Dependência em caixas** (par 20)
 Continuação da (a), no mesmo dia. Ele ia apresentar a tela ao pessoal do Comercial (*"Hoje vou
 aparesentar essa tela para o pessoal do comercial, que minha ideia é implementar esses
