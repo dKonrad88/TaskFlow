@@ -422,6 +422,78 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-09 (a) — PC da Empresa — **Consertos da revisão** (Loja par 3, Campanha par 19) + saem **"Simular"** e a **engrenagem** da Campanha
+Continuação da (j). Três pedidos dele:
+1. Sobre a lista da revisão (i), à pergunta "Corrijo agora o que a revisão achou e não depende de
+   decisão sua?": *"Sim, corrige"*.
+2. Com um print do cabeçalho da Campanha, o botão marcado: *"Pode tirar o botão simular ali"*.
+3. Com um print da engrenagem da aba Representantes: *"Pode tirar o icone ali, e vamos deixar como
+   fixo a ordenação por % da meta"*.
+
+**Publicado — `hub-loja3.js/.css` e `hub-positivacao19.js/.css`** (o `loja2` e o par 18 ficam no
+repo). `index.html` só nas tags e nos comentários.
+
+**Campanha › Foco (par 19)**
+- **Saiu o botão "Simular"** do cabeçalho. ⚠️ O CÓDIGO da simulação continua no `.js` (bloco 🎭,
+  `simLigar`, `KIT`, o `opt` do `desenhar()`) e os arquivos `hub-positivacao-sim3.*` continuam no
+  repo — só não existe mais botão que chegue neles. **Apagar de vez é decisão dele** (são as três
+  ideias que ele nunca julgou: Ritmo, Clientes, Mês anterior); a receita de "para tirar" está
+  completa no comentário do bloco. Para devolver o botão: a linha está comentada em `acaoHTML()`.
+- **Saiu a engrenagem** da aba Representantes, inteira: botão, menu "Ordenar por", `S.ordem`,
+  `S.eng`, o fecha-com-clique-fora, `PSV.ordem` e as regras `.psv-eng` / `.psv-menu*`. A lista é
+  **sempre por % da meta** (`porPct()`; empate = quem vendeu mais kg). O código antigo está no
+  par 18. À direita da barra das abas fica só "Todos | Batata".
+- **Nomes:** Histórico e Saúde diziam "semanas / metas semanais"; agora "rotas / metas de rota"
+  (o seletor do Histórico é "Meta do mês | Rotas").
+- **Rota sem meta (meta 0) não é mais meta perdida:** sai do "de quantas" no Acerto de metas, no
+  Histórico e na lista; o quadrado vira **tracejado com um tracinho** ("sem meta" na dica) e a
+  legenda ganha "rota sem meta" só quando existe uma na tela. Quem não tem meta nenhuma no mês
+  fica fora da "metade da equipe" e do Histórico. Com o dado de hoje nada disso aparece (todos
+  têm meta nas quatro rotas) — os números de novembro não mudaram (19 de 56, 32%, 53%).
+- **Dois produtos com rotas diferentes:** "Todos" soma a UNIÃO das rotas (`juntar()`); antes a
+  rota que o primeiro produto não tinha sumia sem aviso.
+- **Tendência** (Histórico por rotas): compara só as campanhas de que a pessoa participou; quem
+  ficou fora de uma metade inteira leva "—" em vez de "caindo".
+- **Gráficos:** sem dado, a folha diz "Ainda não há dado para este gráfico." (era só o título);
+  o nome do produto embaixo quebra em até duas linhas quando a coluna tem 72px ou mais (coluna
+  mais estreita continua com "…", senão partia a palavra no meio).
+- Código sem uso que saiu: `n` da saúde, `H=H||historico()`, `PSV.simulando`, `INTERNO`.
+- **`PSV._teste(lista)`** (novo, só console): desenha a tela com outra lista de campanhas, no
+  formato de `POSITIVACOES`; `PSV._teste(null)` volta. A tela nunca chama. Foi com ele que conferi
+  os casos acima, com nomes inventados (Ana, Beto…) que NÃO estão em arquivo nenhum.
+
+**Loja de fábrica (par 3)** — os achados da (i) que não pediam decisão:
+- a tela não é mais refeita pelo relógio de 60 s do app (`renderDeFora`): a busca não perde o
+  texto nem o foco;
+- a engrenagem abre e fecha sem redesenhar o cabeçalho (clicar na busca com ela aberta não perde
+  mais o clique), anda com as setas, fecha com Esc e devolve o foco; ⚠️ a engrenagem da LOJA
+  continua — o pedido 3 foi sobre a da Campanha (o print era de lá);
+- "Itens diferentes" passou a ser calculado (4,5 por cupom) em vez de número escrito à mão;
+  "em 1 dia" no singular; "07h" no Mapa como nas Barras; o menu de comparar abre para o lado que
+  cabe em tela estreita;
+- números grandes: a letra dos cartões e as colunas do Mapa e das Barras se ajustam à quantidade
+  de dígitos (testado com o dado ×30 em 600 / 1024 / 1280 / 1600);
+- saíram classes e funções sem uso (`ljf-prod`, `ljf-pags`, `ljf-hb`, `noPer`, `redesenhar`).
+
+**Conferido no localhost:** as quatro abas da Campanha com o dado de verdade, com o exemplo e com
+três listas de teste (conta refeita à mão: 5 de 8, 15 de 22, união Rota 1–3); "Nova campanha"
+inteiro (criar, trocar de mês, excluir); relógio de 60 s; 600 e 1280 sem nada fora da borda;
+contraste da marca nova (3,6 / 10,9 no claro, 3,9 / 9,5 no escuro); `LJF._confere()` vazio;
+console limpo nas duas telas. No ar conferido por `curl`.
+
+**Deixei como estava, de propósito:**
+- Loja, achado 5 (a etiqueta e os cartões dizem "Semana 23 a 28/11" enquanto as barras comparam
+  meses): o gráfico já nomeia o período dele no botão e na legenda, e a etiqueta descreve os
+  cartões, que são mesmo da semana. Não achei conserto que não fosse trocar um aviso por outro.
+- O comentário do `hub-positivacao-sim3.js` que cita o par 14 (mexer pediria um `sim4`).
+
+**Em aberto — é dele decidir:**
+- **Apagar o código da simulação?** (perguntado no fim da conversa.)
+- Loja 4 (comparar meses pelo total ou pela média por dia) e 7 (dado que só aparece na dica do
+  mouse); Campanha 1 (mês em andamento: rota que ainda não acabou conta como meta perdida), 4
+  (dica do mouse) e 5 (o que entra em "Atendimento").
+- As perguntas da (j) continuam: onde a campanha criada é gravada e o que mais ela precisa.
+
 ### 2026-12-07 (j) — PC da Empresa — Campanha: **"Nova campanha"** (par 18)
 Continuação da (i), no mesmo dia. É o pedido 2 de lá: *"Pode por aqui tbm, criar nova campanha, ou
 seja, tipo Janeiro teremos 02 novos produtos, com isso, alguém precisa criar essa campanha foco,

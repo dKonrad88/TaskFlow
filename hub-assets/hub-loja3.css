@@ -1,0 +1,379 @@
+/* ══ Comercial › Loja de fábrica ═══════════════════════════════════════════════════════════════
+   Prefixo .ljf- · par do hub-loja3.js (namespace LJF).
+   De cima para baixo: seis cartões do período · as abas · o painel da aba (Produtos: tabela de
+   colunas agrupadas · Categorias e pagamento: dois blocos de barras · Pico de venda: o mapa de
+   dia × hora OU as barras por dia da semana e por hora, com comparação de períodos — o 2).
+   3 (07/12/2026) = consertos da revisão: as horas do Mapa em minúsculas ("07h", como nas
+   Barras); o menu que sairia pela esquerda abre para a direita (`.ljf-menu.esq`); saíram as
+   regras repetidas ou sem uso (`.ljf-esc .q0`, o segundo `tfoot td.t`, e o `--ljf-q1` / `q4`
+   do tema escuro, iguais aos do claro). E o espaço dos números deixou de ser fixo: acompanha
+   quantos algarismos eles têm (`--nc` nos cartões; `--nd` no Mapa e nas Barras).
+
+   Mesmas regras de cor da Positivação (hub-positivacao8.css), de onde vêm as variáveis:
+   · o fundo da página NÃO é `--bg` (por cima vai o "véu" da Aparência, de cor escolhida por cada
+     pessoa). Por isso todo texto miúdo fica DENTRO de uma folha de cor conhecida (`--ljf-sup`)
+     — inclusive as ABAS, que nos mockups ficavam soltas na página. Direto sobre a página só vão
+     o título e as peças do cabeçalho, que têm fundo próprio;
+   · `--ljf-sub` é o texto secundário (90% do `--text` sobre a folha). ⚠️ Não clarear;
+   · azul FIXO (`--ljf-azul`, não `--blue-mid`): é a única cor de dado da tela — barra, aba
+     escolhida e os tons do mapa. Nada aqui se lê só pela cor: a aba escolhida também engrossa
+     a letra, o pico leva a palavra "pico" e cada casa do mapa leva o número;
+   · os tons do mapa (`--ljf-q1`..`q5`) são UMA cor, do fraco ao forte. O número dentro da casa
+     usa tinta FIXA, não a letra do tema: `--ljf-tinta-c` nos três tons fracos e `--ljf-tinta-f`
+     nos dois fortes (no claro: quase preta / branca; no escuro: branca / quase preta).
+     ⚠️ Com a letra do tema (`--text`) o q3 dava 3,24 no tema Rosa e menos de 4,5 em outros
+        cinco (medido nos 23 temas, 05/12/2026). Com a tinta fixa o pior caso é 5,52 (q3, Dracula).
+     ⚠️ Não existe tom "do meio": entre o q3 e o q4 nenhuma das duas tintas dá 4,5 de
+        contraste. Por isso o q3 para nos 46–54% e o q4 já é o azul cheio. Medir de novo nos 23
+        temas se mexer nas porcentagens;
+   · tudo se adapta à largura do CORPO da tela (`@container ljfcorpo`), não à da janela: o
+     corpo encolhe com o menu lateral aberto. */
+.ljf{ --ljf-lin:#7a8496;
+  --ljf-sup:color-mix(in srgb, var(--bg) 45%, #fff);
+  --ljf-fio:color-mix(in srgb, var(--ljf-lin) 38%, transparent);
+  --ljf-sub:color-mix(in srgb, var(--text) 90%, var(--ljf-sup));
+  --ljf-azul:#1f5fa8;
+  --ljf-trk:color-mix(in srgb, var(--ljf-azul) 20%, var(--ljf-sup));
+  --ljf-trk-n:color-mix(in srgb, var(--text) 13%, var(--ljf-sup));
+  /* a linha de categoria da tabela (um degrau mais escura que a folha) */
+  --ljf-grp:color-mix(in srgb, var(--text) 7%, var(--ljf-sup));
+  /* o mapa: casa sem venda e os cinco tons */
+  --ljf-q0:color-mix(in srgb, var(--text) 6%, var(--ljf-sup));
+  --ljf-q1:color-mix(in srgb, var(--ljf-azul) 16%, var(--ljf-sup));
+  --ljf-q2:color-mix(in srgb, var(--ljf-azul) 34%, var(--ljf-sup));
+  --ljf-q3:color-mix(in srgb, var(--ljf-azul) 54%, var(--ljf-sup));
+  --ljf-q4:var(--ljf-azul);
+  --ljf-q5:color-mix(in srgb, var(--ljf-azul) 70%, #000);
+  --ljf-tinta-c:#0b1220; --ljf-tinta-f:#fff;
+  /* formato Barras, sem comparação: a barra que NÃO é o pico (um degrau abaixo do azul cheio).
+     ⚠️ É marca de dado: tem de dar 3:1 contra a folha em todos os temas (ver a seção 5b). */
+  --ljf-bar2:color-mix(in srgb, var(--ljf-azul) 76%, var(--ljf-sup));
+  max-width:1280px; color:var(--text); font-size:13px; line-height:1.35; }
+/* no escuro mudam a folha, o azul e três tons; o q1 e o q4 são os mesmos do claro (só seguem
+   o azul e a folha novos, porque são calculados a partir deles) */
+body.dark .ljf{ --ljf-sup:color-mix(in srgb, var(--bg) 95%, #fff);
+  --ljf-azul:#7aa7ee;
+  --ljf-q2:color-mix(in srgb, var(--ljf-azul) 30%, var(--ljf-sup));
+  --ljf-q3:color-mix(in srgb, var(--ljf-azul) 46%, var(--ljf-sup));
+  --ljf-q5:color-mix(in srgb, var(--ljf-azul) 62%, #fff);
+  --ljf-tinta-c:#fff; --ljf-tinta-f:#0b1220; }
+.ljf *{ box-sizing:border-box; }
+.ljf-oculto{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden;
+  clip-path:inset(50%); white-space:nowrap; border:0; }
+
+/* ── cabeçalho: a busca, a etiqueta do período (NÃO é botão) e a engrenagem ───────────────
+      A linha do cabeçalho vem do hubHead() com estilo escrito na própria tag e sem quebra de
+      linha: em tela estreita a busca passava por cima do título. O .js marca a linha
+      (`.ljf-cab`) e o grupo dos controles (`.ljf-acao`); aqui a linha passa a quebrar (os
+      controles descem para baixo do título) e, se ainda assim não couber, a busca encolhe.
+      O !important é só para vencer o `flex-shrink:0` escrito na tag. */
+.ljf-cab{ flex-wrap:wrap; }
+.ljf-acao{ flex-shrink:1 !important; min-width:0; max-width:100%; }
+.ljf-acao > .ljf-chip, .ljf-acao > .ljf-eng{ flex:none; }
+.ljf-chip{ display:inline-flex; align-items:center; min-height:32px; padding:0 13px;
+  border-radius:9px; background:var(--ljf-sup); border:1px solid var(--ljf-fio);
+  color:var(--text); font-size:13px; font-weight:600; white-space:nowrap; }
+.ljf-bt{ appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:32px; padding:0 13px; border-radius:9px; cursor:pointer; font:inherit; font-size:13px;
+  font-weight:600; background:var(--ljf-sup); color:var(--text); border:1px solid var(--ljf-lin);
+  white-space:nowrap; }
+.ljf-bt:hover{ border-color:var(--ljf-azul); }
+.ljf-bt:focus-visible{ outline:2px solid var(--ljf-azul); outline-offset:2px; }
+.ljf .ljf-busca{ display:inline-flex; align-items:center; gap:8px; flex:0 1 auto; min-width:92px;
+  min-height:32px; margin:0; padding:0 10px 0 11px; border-radius:9px; background:var(--ljf-sup);
+  color:var(--text); border:1px solid var(--ljf-lin); cursor:text; }
+.ljf .ljf-busca:focus-within{ border-color:var(--ljf-azul); outline:2px solid var(--ljf-azul);
+  outline-offset:1px; }
+.ljf-busca .ti{ flex:none; font-size:15px; color:var(--ljf-sub); }
+.ljf .ljf-busca input{ appearance:none; flex:1 1 auto; width:168px; min-width:0; height:30px; margin:0; padding:0;
+  border:0; outline:0; border-radius:0; box-shadow:none; background:transparent; color:var(--text);
+  font:inherit; font-size:13px; }
+.ljf .ljf-busca input::placeholder{ color:var(--ljf-sub); opacity:1; }
+/* a ENGRENAGEM guarda a ordem da tabela de produtos (o seletor Mapa | Barras e a comparação
+   ficam à vista, na aba deles). Abre um menu pequeno, por cima do resto — o mesmo desenho do
+   menu da comparação. O menu abre para a esquerda do botão; `esq` (posto pelo .js quando ele
+   sairia pela esquerda da tela) faz abrir para a direita. */
+.ljf-eng{ position:relative; display:inline-flex; }
+.ljf-bt.ljf-engb{ width:34px; padding:0; font-size:17px; }
+.ljf-menu{ position:absolute; right:0; top:calc(100% + 6px); z-index:40; min-width:206px; padding:6px;
+  border-radius:12px; background:var(--ljf-sup); border:1px solid var(--ljf-lin);
+  box-shadow:0 10px 28px rgba(15,23,42,.2); text-align:left; }
+.ljf-menu.esq{ left:0; right:auto; }
+.ljf-menu-t{ padding:6px 10px 4px; font-size:12px; font-weight:700; color:var(--ljf-sub); }
+.ljf-menu button{ appearance:none; display:flex; align-items:center; justify-content:space-between;
+  gap:12px; width:100%; min-height:34px; padding:0 10px; border:0; border-radius:8px; cursor:pointer;
+  background:transparent; color:var(--text); font:inherit; font-size:13px; font-weight:600;
+  text-align:left; }
+.ljf-menu button:hover{ background:var(--ljf-trk-n); }
+.ljf-menu button:focus-visible{ outline:2px solid var(--ljf-azul); outline-offset:-2px; }
+.ljf-menu button .ti{ font-size:16px; color:var(--ljf-azul); }
+
+.ljf-corpo{ display:flex; flex-direction:column; gap:16px; container:ljfcorpo / inline-size; }
+.ljf-meio{ display:flex; flex-direction:column; gap:12px; min-width:0; }
+.ljf-folha{ border-radius:14px; background:var(--ljf-sup); border:1px solid var(--ljf-fio); }
+.ljf-tit{ margin:0; font-size:15px; font-weight:700; color:var(--text); }
+.ljf-leg{ display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--ljf-sub); }
+/* barra: trilho + preenchimento. É sempre a fatia de um total (cupons). */
+.ljf-bar{ display:block; height:10px; min-width:0; border-radius:5px; background:var(--ljf-trk);
+  overflow:hidden; }
+.ljf-bar i{ display:block; height:100%; border-radius:5px; background:var(--ljf-azul); }
+
+/* ── 1 · os seis cartões do período ─────────────────────────────────────────────────────── */
+.ljf-kpis{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:12px; }
+/* O número grande encolhe sozinho quando não cabe: `--nc` (escrito pelo .js) é quantos
+   caracteres ele tem, e cada um ocupa perto de 0,51 da letra (medido: "R$ 374.427,00" = 140px
+   a 21px). O cartão é container só para o `cqw` — 100cqw é a largura de dentro dele. Com os
+   números de hoje a conta dá mais que 21px e nada muda. */
+.ljf-kpi{ min-width:0; padding:12px 14px; border-radius:12px; container-type:inline-size; }
+.ljf-k-r{ font-size:12px; font-weight:700; color:var(--ljf-sub); }
+.ljf-k-v{ margin-top:3px; font-size:min(21px, calc(100cqw / var(--nc, 8) / 0.54)); font-weight:700;
+  line-height:1.15; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ljf-k-s{ margin-top:3px; font-size:12px; color:var(--ljf-sub); }
+
+/* ── 2 · as abas, dentro de uma folha. A escolhida: risco azul embaixo + letra mais grossa ─ */
+.ljf-abas{ display:flex; align-items:center; justify-content:space-between; gap:4px 12px;
+  flex-wrap:wrap; padding:0 8px; }
+.ljf-tabs{ display:flex; gap:2px; flex-wrap:wrap; min-width:0; }
+.ljf-tab{ appearance:none; display:inline-flex; align-items:center; gap:7px; min-height:44px;
+  padding:3px 13px 0; border:0; border-bottom:3px solid transparent; border-radius:0;
+  background:transparent; color:var(--ljf-sub); font:inherit; font-size:14px; font-weight:600;
+  cursor:pointer; white-space:nowrap; }
+.ljf-tab:hover{ color:var(--text); }
+.ljf-tab[aria-selected="true"]{ color:var(--text); font-weight:700; border-bottom-color:var(--ljf-azul); }
+.ljf-tab:focus-visible{ outline:2px solid var(--ljf-azul); outline-offset:-3px; border-radius:7px; }
+.ljf-n{ padding:1px 8px; border-radius:999px; background:var(--ljf-trk-n); color:var(--text);
+  font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
+.ljf-tab[aria-selected="true"] .ljf-n{ background:var(--ljf-trk); }
+.ljf-bt.ljf-rec{ min-height:30px; margin:6px 0; font-size:12.5px; }
+/* o seletor de formato (Mapa | Barras), à direita das abas — só na aba Pico de venda.
+   O escolhido: fundo da folha + contorno azul + letra mais grossa (nunca só a cor). */
+.ljf-seg{ display:inline-flex; gap:2px; margin:6px 0; padding:2px; border-radius:9px;
+  background:var(--ljf-trk-n); }
+.ljf-seg-b{ appearance:none; display:inline-flex; align-items:center; gap:6px; min-height:28px;
+  padding:0 11px; border:0; border-radius:7px; background:transparent; color:var(--text);
+  font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.ljf-seg-b .ti{ font-size:15px; }
+.ljf-seg-b:hover{ background:var(--ljf-sup); }
+.ljf-seg-b[aria-pressed="true"]{ background:var(--ljf-sup); font-weight:700;
+  box-shadow:inset 0 0 0 1.5px var(--ljf-azul); }
+.ljf-seg-b:focus-visible{ outline:2px solid var(--ljf-azul); outline-offset:1px; }
+.ljf-painel:focus-visible{ outline:2px solid var(--ljf-azul); outline-offset:3px; border-radius:14px; }
+
+/* ── 3 · aba Produtos: tabela de colunas agrupadas. Em tela estreita ela rola de lado DENTRO
+      da folha (`.ljf-rolo`), sem empurrar a página.
+      ⚠️ Toda regra das duas tabelas (`.ljf-tbl` e `.ljf-mapa`) começa com
+         `#task-container .ljf .ljf-rolo`. Não é enfeite: o HUB tem um estilo genérico de tabela
+         (`html[data-bs-theme] #task-container table:not(.tk-table) th`, e o mesmo para td e
+         table) que põe todo <th> em maiúsculas, miúdo e com fundo cinza. Só um seletor com o
+         #task-container e TRÊS classes passa por cima dele — sem o prefixo, o nome dos
+         produtos sai em maiúsculas e sem o recuo. É o mesmo que o hub-cobertura1.css faz. ── */
+.ljf-rolo{ overflow-x:auto; border-radius:14px; }
+#task-container .ljf .ljf-rolo .ljf-tbl{ width:100%; min-width:900px; margin:0; border-collapse:collapse; table-layout:fixed;
+  font-variant-numeric:tabular-nums; color:var(--text); }
+#task-container .ljf .ljf-rolo .ljf-tbl col.c-n{ width:80px; }  #task-container .ljf .ljf-rolo .ljf-tbl col.c-p{ width:70px; }  #task-container .ljf .ljf-rolo .ljf-tbl col.c-u{ width:104px; }
+#task-container .ljf .ljf-rolo .ljf-tbl col.c-v{ width:116px; } #task-container .ljf .ljf-rolo .ljf-tbl col.c-pf{ width:86px; }
+#task-container .ljf .ljf-rolo .ljf-tbl th, #task-container .ljf .ljf-rolo .ljf-tbl td{ padding:8px 10px; border:0; background:transparent; text-align:right;
+  font-size:13px; font-weight:400; letter-spacing:0; text-transform:none; color:var(--text); white-space:nowrap;
+  vertical-align:middle; }
+#task-container .ljf .ljf-rolo .ljf-tbl th.e{ padding-left:22px; text-align:left; }
+#task-container .ljf .ljf-rolo .ljf-tbl th:last-child, #task-container .ljf .ljf-rolo .ljf-tbl td:last-child{ padding-right:22px; }
+#task-container .ljf .ljf-rolo .ljf-tbl thead th{ font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--ljf-sub); }
+#task-container .ljf .ljf-rolo .ljf-tbl thead .g th{ padding-top:14px; padding-bottom:2px; text-align:center; }
+#task-container .ljf .ljf-rolo .ljf-tbl thead .g th.e{ padding-bottom:10px; text-align:left; vertical-align:bottom; }
+#task-container .ljf .ljf-rolo .ljf-tbl thead .c th{ padding-top:3px; padding-bottom:10px; }
+/* a coluna da ordem escolhida (engrenagem) leva a seta */
+#task-container .ljf .ljf-rolo .ljf-tbl thead th[aria-sort]{ color:var(--text); }
+#task-container .ljf .ljf-rolo .ljf-tbl thead th[aria-sort]::after{ content:"\2193"; margin-left:4px; font-weight:700; }
+/* fio vertical na 1ª coluna de cada grupo (Quantidade · Cupons · Valor) */
+#task-container .ljf .ljf-rolo .ljf-tbl .s{ border-left:1px solid var(--ljf-fio); }
+#task-container .ljf .ljf-rolo .ljf-tbl tbody tr{ border-top:1px solid var(--ljf-fio); }
+#task-container .ljf .ljf-rolo .ljf-tbl tbody tr:not(.grp):hover{ background:var(--ljf-q0); }
+#task-container .ljf .ljf-rolo .ljf-tbl td.pc{ color:var(--ljf-sub); }
+/* a linha da categoria: abre e fecha os produtos dela */
+#task-container .ljf .ljf-rolo .ljf-tbl tr.grp{ background:var(--ljf-grp); }
+#task-container .ljf .ljf-rolo .ljf-tbl tr.grp th, #task-container .ljf .ljf-rolo .ljf-tbl tr.grp td{ padding-top:6px; padding-bottom:6px; font-size:13.5px; font-weight:700; }
+#task-container .ljf .ljf-rolo .ljf-tbl tr.grp td.pc{ color:var(--text); }
+#task-container .ljf .ljf-rolo .ljf-tbl tr.grp th.e{ padding-left:12px; }
+.ljf-g{ appearance:none; display:inline-flex; align-items:center; gap:6px; max-width:100%;
+  min-height:30px; padding:0 8px 0 2px; border:0; border-radius:7px; background:transparent;
+  color:var(--text); font:inherit; font-weight:700; text-align:left; cursor:pointer; }
+.ljf-g:hover{ background:var(--ljf-trk-n); }
+.ljf-g:focus-visible{ outline:2px solid var(--ljf-azul); outline-offset:1px; }
+.ljf-g .ti{ flex:none; width:22px; font-size:16px; text-align:center; }
+.ljf-g small{ margin-left:4px; font-size:12px; font-weight:600; color:var(--ljf-sub); }
+/* o produto, recuado debaixo da categoria; nome comprido corta com "…" (o inteiro vai na dica) */
+#task-container .ljf .ljf-rolo .ljf-tbl th.e.p{ padding-left:48px; overflow:hidden; text-overflow:ellipsis; }
+/* buscando: lista corrida, com a categoria em letra miúda ao lado do nome */
+#task-container .ljf .ljf-rolo .ljf-tbl th.e.b{ overflow:hidden; text-overflow:ellipsis; }
+.ljf-p-c{ margin-left:9px; font-size:12px; color:var(--ljf-sub); }
+#task-container .ljf .ljf-rolo .ljf-tbl tfoot tr.tot{ border-top:2px solid var(--ljf-lin); }
+#task-container .ljf .ljf-rolo .ljf-tbl tfoot th, #task-container .ljf .ljf-rolo .ljf-tbl tfoot td{ padding-top:11px; padding-bottom:12px; font-size:13.5px; font-weight:700; }
+#task-container .ljf .ljf-rolo .ljf-tbl tfoot td.pc{ color:var(--text); }
+.ljf-vazio{ padding:26px 22px; font-size:13.5px; color:var(--ljf-sub); }
+
+/* ── 4 · aba Categorias e pagamento: dois blocos lado a lado ────────────────────────────── */
+.ljf-duo{ display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:16px;
+  align-items:start; }
+.ljf-bloco{ min-width:0; padding:16px 20px 10px; }
+.ljf-b-cab{ display:flex; align-items:baseline; justify-content:space-between; gap:6px 14px;
+  flex-wrap:wrap; margin-bottom:8px; }
+.ljf-cats{ container:ljfcats / inline-size; }
+.ljf-c{ display:grid; grid-template-columns:96px minmax(0, 1fr) 138px 104px; column-gap:14px;
+  align-items:center; padding:10px 0; border-top:1px solid var(--ljf-fio); }
+.ljf-c-n{ font-size:13.5px; font-weight:700; color:var(--text); }
+.ljf-c-q{ font-size:13px; color:var(--ljf-sub); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ljf-c-q b{ font-weight:700; color:var(--text); }
+.ljf-c .ljf-c-q{ text-align:right; }
+.ljf-c-v{ font-size:13.5px; font-weight:700; color:var(--text); font-variant-numeric:tabular-nums;
+  text-align:right; white-space:nowrap; }
+/* pagamento: duas linhas por forma — nome e valor · barra · cupons */
+.ljf-p{ padding:10px 0 11px; border-top:1px solid var(--ljf-fio); }
+.ljf-p-l{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.ljf-p .ljf-bar{ margin:7px 0 6px; }
+
+/* ── 5 · aba Pico de venda: o mapa de dia × hora ────────────────────────────────────────── */
+.ljf-pk{ padding-bottom:16px; }
+.ljf-pk .ljf-rolo{ border-radius:0; }
+.ljf-esc{ display:inline-flex; gap:3px; }
+.ljf-esc i{ display:block; width:18px; height:12px; border-radius:3px; }
+#task-container .ljf .ljf-rolo .ljf-mapa{ width:100%; min-width:800px; margin:0; border-collapse:separate; border-spacing:3px;
+  table-layout:fixed; font-variant-numeric:tabular-nums; color:var(--text); }
+#task-container .ljf .ljf-rolo .ljf-mapa col.c-d{ width:112px; } #task-container .ljf .ljf-rolo .ljf-mapa col.c-t{ width:176px; }
+#task-container .ljf .ljf-rolo .ljf-mapa th, #task-container .ljf .ljf-rolo .ljf-mapa td{ padding:0; border:0; background:transparent; color:var(--text);
+  font-size:13px; font-weight:400; letter-spacing:0; text-transform:none; text-align:center; vertical-align:middle;
+  white-space:nowrap; }
+#task-container .ljf .ljf-rolo .ljf-mapa thead th{ padding-bottom:5px; font-size:11.5px; font-weight:700; letter-spacing:.04em;
+  text-transform:uppercase; color:var(--ljf-sub); }
+/* as horas ficam como estão escritas ("07h", igual às Barras) — em maiúsculas saía "07H" */
+#task-container .ljf .ljf-rolo .ljf-mapa thead th:not(.t){ letter-spacing:0; text-transform:none; }
+#task-container .ljf .ljf-rolo .ljf-mapa tbody th, #task-container .ljf .ljf-rolo .ljf-mapa tfoot th{ padding-right:8px; text-align:left; font-size:13.5px; font-weight:700; }
+#task-container .ljf .ljf-rolo .ljf-mapa tbody th small{ margin-left:3px; font-size:12px; font-weight:400; color:var(--ljf-sub); }
+#task-container .ljf .ljf-rolo .ljf-mapa td.q{ height:40px; border-radius:6px; font-weight:700; }
+#task-container .ljf .ljf-rolo .ljf-mapa .q0{ background:var(--ljf-q0); }
+#task-container .ljf .ljf-rolo .ljf-mapa .q1, .ljf-esc .q1{ background:var(--ljf-q1); }
+#task-container .ljf .ljf-rolo .ljf-mapa .q2, .ljf-esc .q2{ background:var(--ljf-q2); }
+#task-container .ljf .ljf-rolo .ljf-mapa .q3, .ljf-esc .q3{ background:var(--ljf-q3); }
+#task-container .ljf .ljf-rolo .ljf-mapa .q4, .ljf-esc .q4{ background:var(--ljf-q4); }
+#task-container .ljf .ljf-rolo .ljf-mapa .q5, .ljf-esc .q5{ background:var(--ljf-q5); }
+#task-container .ljf .ljf-rolo .ljf-mapa td.q1, #task-container .ljf .ljf-rolo .ljf-mapa td.q2,
+#task-container .ljf .ljf-rolo .ljf-mapa td.q3{ color:var(--ljf-tinta-c); }
+#task-container .ljf .ljf-rolo .ljf-mapa td.q4, #task-container .ljf .ljf-rolo .ljf-mapa td.q5{ color:var(--ljf-tinta-f); }
+/* o total do dia: barra + número + (no dia de pico) a palavra */
+#task-container .ljf .ljf-rolo .ljf-mapa .t{ padding-left:12px; }
+#task-container .ljf .ljf-rolo .ljf-mapa thead th.t{ text-align:left; }
+/* a coluna do número tem a largura do MAIOR total (`--nd` algarismos, escrito pelo .js): com
+   28px fixos, um total de quatro algarismos ("1.560") era cortado. O negrito fica no pai
+   para o `ch` ser medido na letra do número. */
+.ljf-td{ display:grid; grid-template-columns:minmax(0, 1fr) max(28px, calc(var(--nd, 3) * 1ch)) 40px;
+  column-gap:8px; align-items:center; font-weight:700; }
+.ljf-td b{ font-weight:700; text-align:right; }
+.ljf-pico{ display:inline-block; padding:1px 6px; border-radius:999px; font-size:11px; font-weight:700;
+  line-height:1.3; color:var(--text); background:var(--ljf-trk); box-shadow:inset 0 0 0 1.5px var(--ljf-azul); }
+#task-container .ljf .ljf-rolo .ljf-mapa tfoot th, #task-container .ljf .ljf-rolo .ljf-mapa tfoot td{ padding-top:7px; vertical-align:top; }
+#task-container .ljf .ljf-rolo .ljf-mapa tfoot td b{ display:block; font-weight:700; }
+#task-container .ljf .ljf-rolo .ljf-mapa tfoot td .ljf-pico{ margin-top:3px; }
+
+/* ── 5b · aba Pico de venda, formato BARRAS: uma folha, dois gráficos lado a lado ─────────
+      Esquerda: cupons por dia da semana (barras deitadas). Direita: cupons por hora (colunas).
+      · O tamanho de cada barra vem de `--f` (0 a 1, a fatia do maior valor), escrito pelo .js.
+        O CSS desconta o espaço do número (na deitada: o número + a palavra "pico", ~84px com
+        três algarismos; na coluna: 22px de altura) para a maior barra não empurrar o texto
+        para fora. Esse espaço e a largura mínima do gráfico por hora acompanham `--nd`,
+        quantos algarismos tem o maior número (escrito pelo .js).
+      · A ponta do DADO é arredondada; a do pé fica reta (a barra nasce da linha de base).
+      · SEM comparação: só o pico leva o azul cheio; as outras usam `--ljf-bar2`.
+        COMPARANDO (`.cmp`): série A = azul cheio; série B = cinza com contorno (`--ljf-lin`).
+        Quem diz qual é qual é a legenda + o preenchimento (cheio × contornado), não só a cor.
+      · Todo número fica na cor da letra, nunca na cor da série.
+      · Medido nos 23 temas (07/12/2026): azul × folha 5,00 · `--ljf-bar2` × folha 3,57 ·
+        contorno da série B × folha 3,24 (os três piores no Dracula) · texto miúdo 6,05 (Rosa).
+        ⚠️ Linha e coluna NÃO escurecem com o mouse por cima: com o fundo `--ljf-q0` atrás, a
+           barra clara caía para 2,99 e o contorno da série B para 2,71 (Dracula). A dica do
+           mouse (title) já dá o detalhe. ─────────────────────────────────────────────────── */
+.ljf-bz{ padding-bottom:18px; }
+.ljf-bz .ljf-b-cab{ align-items:center; margin-bottom:12px; }
+.ljf-cmp{ position:relative; display:inline-flex; }
+.ljf-bt.ljf-cmpb{ min-height:30px; padding:0 9px 0 11px; font-size:12.5px; }
+.ljf-cmpb .ti{ font-size:15px; }
+.ljf-cmp .ljf-menu{ min-width:228px; }
+.ljf-cmp .ljf-menu-t{ margin-top:5px; padding-top:9px; border-top:1px solid var(--ljf-fio); }
+/* a legenda (só comparando): os dois períodos com o total de cada um e a diferença */
+.ljf-lg{ display:flex; align-items:center; flex-wrap:wrap; gap:6px 24px; margin:0 0 14px;
+  padding-bottom:12px; border-bottom:1px solid var(--ljf-fio); font-size:13px; color:var(--ljf-sub);
+  font-variant-numeric:tabular-nums; }
+.ljf-lg-i{ display:inline-flex; align-items:center; gap:7px; white-space:nowrap; }
+.ljf-lg b{ font-weight:700; color:var(--text); }
+.ljf-lg-d{ margin-left:auto; white-space:nowrap; }
+.ljf-sw{ display:block; flex:none; width:14px; height:12px; border-radius:3px; }
+.ljf-sw.a, .ljf-hb-l.a i, .ljf-vb-s.a i{ background:var(--ljf-azul); }
+.ljf-sw.b, .ljf-hb-l.b i, .ljf-vb-s.b i{ background:var(--ljf-trk-n);
+  box-shadow:inset 0 0 0 1.5px var(--ljf-lin); }
+.ljf-bz:not(.cmp) .ljf-hb-r:not(.pk) .ljf-hb-l.a i,
+.ljf-bz:not(.cmp) .ljf-vb-c:not(.pk) .ljf-vb-s.a i{ background:var(--ljf-bar2); }
+
+.ljf-bz-g{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr); gap:22px 36px;
+  align-items:start; }
+.ljf-bz-c{ min-width:0; }
+.ljf .ljf-bz-t{ margin:0 0 8px; font-size:11.5px; font-weight:700; line-height:1.3; letter-spacing:.04em;
+  text-transform:uppercase; color:var(--ljf-sub); }
+/* por dia da semana: nome · barra(s) com o número na ponta */
+.ljf-hb-r{ display:grid; grid-template-columns:108px minmax(0, 1fr); column-gap:12px; align-items:center;
+  min-height:40px; padding:6px 0; border-top:1px solid var(--ljf-fio); }
+.ljf-hb-n{ font-size:13.5px; font-weight:700; color:var(--text); white-space:nowrap; }
+.ljf-hb-n small{ margin-left:3px; font-size:12px; font-weight:400; color:var(--ljf-sub); }
+.ljf-hb-bs{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.ljf-hb-l{ display:flex; align-items:center; gap:8px; min-width:0; min-height:16px; }
+.ljf-hb-l i{ display:block; flex:none; width:calc((100% - (var(--nd, 3) * 1ch + 62px)) * var(--f));
+  min-width:3px; height:16px; border-radius:0 4px 4px 0; }
+.ljf-hb-l b{ font-size:13px; font-weight:700; line-height:1.2; color:var(--text);
+  font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ljf-bz.cmp .ljf-hb-l{ min-height:12px; }
+.ljf-bz.cmp .ljf-hb-l i{ height:12px; }
+.ljf-bz.cmp .ljf-hb-l.b b{ font-weight:400; color:var(--ljf-sub); }
+/* por hora: colunas com o número em cima; a hora (e o "pico") embaixo da linha de base.
+   Em folha estreita o gráfico rola de lado dentro do `.ljf-rolo`, sem empurrar a página. */
+.ljf-bz .ljf-rolo{ border-radius:0; }
+.ljf-vb{ display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr));
+  min-width:max(440px, calc(var(--n) * (var(--nd, 3) * 1ch + 10px))); }
+/* comparando são dois números lado a lado em cada hora: cada coluna tem de caber os dois */
+.ljf-bz.cmp .ljf-vb{ min-width:max(580px, calc(var(--n) * (var(--nd, 3) * 1.8ch + 12px))); }
+.ljf-vb-c{ display:flex; flex-direction:column; align-items:center; min-width:0; padding-bottom:2px; }
+.ljf-vb-p{ display:flex; align-items:flex-end; justify-content:center; gap:2px; width:100%; height:204px;
+  padding:0 4px; border-bottom:1px solid var(--ljf-lin); }
+.ljf-vb-s{ display:flex; flex:1 1 0; flex-direction:column; align-items:center; justify-content:flex-end;
+  min-width:0; max-width:38px; height:100%; }
+.ljf-vb-s i{ display:block; flex:none; width:100%; height:calc((100% - 22px) * var(--f)); min-height:3px;
+  border-radius:4px 4px 0 0; }
+.ljf-vb-s b{ margin-bottom:3px; font-size:12.5px; font-weight:700; line-height:1.2; color:var(--text);
+  font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ljf-bz.cmp .ljf-vb-s b{ font-size:11.5px; }
+.ljf-bz.cmp .ljf-vb-s.b b{ font-weight:400; color:var(--ljf-sub); }
+.ljf-vb-x{ margin-top:6px; font-size:12px; font-weight:600; line-height:1.3; color:var(--ljf-sub);
+  white-space:nowrap; }
+.ljf-vb-c.pk .ljf-vb-x{ font-weight:700; color:var(--text); }
+.ljf-vb-c .ljf-pico{ margin-top:3px; }
+
+/* ── telas estreitas (largura do corpo, não da janela) ──────────────────────────────────── */
+@container ljfcorpo (max-width: 1120px){
+  .ljf-kpis{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
+}
+/* os dois gráficos de barras passam a um embaixo do outro */
+@container ljfcorpo (max-width: 1060px){
+  .ljf-bz-g{ grid-template-columns:minmax(0, 1fr); }
+}
+@container ljfcorpo (max-width: 900px){
+  .ljf-duo{ grid-template-columns:minmax(0, 1fr); }
+}
+@container ljfcorpo (max-width: 520px){
+  .ljf-kpis{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .ljf-k-v{ font-size:min(18px, calc(100cqw / var(--nc, 8) / 0.54)); }
+  .ljf-bloco{ padding-left:14px; padding-right:14px; }
+}
+/* bloco das categorias apertado: nome e valor em cima, barra no meio, cupons embaixo */
+@container ljfcats (max-width: 470px){
+  .ljf-c{ grid-template-columns:minmax(0, 1fr) auto; row-gap:6px; }
+  .ljf-c .ljf-bar{ grid-column:1 / -1; grid-row:2; }
+  .ljf-c .ljf-c-q{ grid-column:1 / -1; grid-row:3; text-align:left; }
+  .ljf-c .ljf-c-v{ grid-column:2; grid-row:1; }
+}
