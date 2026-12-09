@@ -422,6 +422,50 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-09 (d) — PC da Empresa — Campanha: o **"i" de cada indicador** da Saúde (par 22)
+Continuação da (c), no mesmo dia. Com um print da tira "Saúde da campanha": *"Coloca o icone de
+informação, e quando passar o mouse por cima, de uma explicação, o que é cada indicador"*.
+
+**Publicado — `hub-positivacao22.js/.css`** (o par 21 fica no repo). `index.html` só nas duas tags
+e nos dois comentários.
+
+- Ao lado do nome de cada um dos três indicadores (Acerto de metas, Metade da equipe,
+  Dependência) entrou um **ícone de informação** (`ti-info-circle`). A explicação aparece num
+  balão escuro logo abaixo do nome: **ao passar o mouse**, ao parar no ícone com o **Tab** e ao
+  **clicar/tocar** (o clique "prende" o balão aberto). Fecha ao tirar o mouse, com **Esc**,
+  clicando de novo no ícone ou clicando fora.
+- **Os textos são escolha minha** (ele pediu a explicação, não ditou as palavras) e estão em
+  `INFO`, no `.js` — cada um diz o que o número mede e como ler o desenho de baixo:
+  - *Acerto de metas:* "De todas as metas de rota do mês (uma para cada representante em cada
+    rota), quantas foram batidas. Cada quadrado é um representante: cheio, bateu a meta daquela
+    rota."
+  - *Metade da equipe:* "O resultado de quem está bem no meio da equipe: metade dos
+    representantes atingiu menos que isso da meta do mês, e a outra metade, mais. Cada ponto é um
+    representante; em verde, quem bateu a meta."
+  - *Dependência:* "Quanto da venda do mês veio dos dois representantes que mais venderam.
+    Quanto maior, mais a campanha depende de poucas pessoas. Nas caixas: de cada 10 vendidas, de
+    quem são."
+- O balão nunca passa da largura da coluna do indicador (no máximo 300px), então não sai da
+  folha nem na terceira coluna nem na tela estreita.
+- No `.js`: `INFO`, `infoHTML()` e, em `ligar()`, o que o CSS não faz sozinho (Esc; pôr o foco no
+  clique, porque o Safari não dá foco a botão clicado e no toque não existe "passar o mouse"; e a
+  marca `fx`, que fecha o balão mesmo com o mouse ainda em cima). No CSS: bloco 2c, novo.
+- ⚠️ **Só na tira da Saúde (aba Resumo)**, que é o que estava no print. Os três gráficos da aba
+  Gráficos têm os mesmos nomes e **não** ganharam o "i" — se ele pedir, o texto já está em `INFO`.
+- A regra da casa "tela limpa, sem texto explicativo permanente" continua valendo: a explicação
+  só existe enquanto o balão está aberto.
+
+**Conferido no localhost** (com mouse e teclado de verdade, não só por script): mouse em cima
+abre; clique prende; segundo clique fecha com o mouse em cima; terceiro abre; Esc fecha; Tab
+abre o do próximo; o relógio de 60 s não fecha nem refaz a tela. Balão dentro da folha e da
+janela em 1280, 1200 (três colunas no limite), 600 e 520 (empilhado). Contraste: letra do balão
+14,8 no claro e 11,4 no escuro; ícone 10,9 e 9,5. A altura da linha do nome e a dos três cartões
+não mudou (17px e 172px). Console limpo. No ar conferido por `curl`.
+
+**Em aberto — é dele decidir** (nada novo; continuam da (a)):
+- Apagar o código da simulação? (perguntado, sem resposta.)
+- Loja 4 e 7; Campanha 1, 4 e 5; onde a campanha criada é gravada e o que mais ela precisa.
+
 ### 2026-12-09 (c) — PC da Empresa — Campanha: a **linha da metade em vermelho** (par 21)
 Continuação da (b), no mesmo dia. Com um print dos outros dois blocos da Saúde (Acerto de metas e
 Metade da equipe) ele perguntou: *"Se pudesse mudar para melhorar esse visual desses dois
