@@ -422,6 +422,46 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-09 (f) — PC da Empresa — Campanha: na lista, a diferença **só em caixas** (par 24)
+Continuação da (e), no mesmo dia. Com um print da coluna "Diferença" da lista por representante
+("Faltou: 2.092 kg · 259 caixas", grupo Massa): *"Tira essa informação de todos, da diferenca,
+ma s só dos kgs, caixas deixa"*.
+
+**Publicado — `hub-positivacao24.js/.css`** (o par 23 fica no repo). `index.html` só nas duas tags
+e nos dois comentários.
+
+- Aba **Representantes**, coluna "Diferença": saiu o kg, ficaram as caixas — **"Faltou: 259
+  caixas"** (e "Passou: 216 caixas" para quem passou da meta). "Bateu a meta" não mudou.
+- Diferença de menos de meia caixa: "Faltou: menos de 1 caixa" (antes aparecia só o kg).
+- Os kg exatos da diferença **continuam na dica do mouse** da linha.
+- A coluna encolheu de 200 para 172px (o texto ficou mais curto); a sobra foi para a barra.
+- No `.js`: `difHTML(…, soCx)` — só a lista chama com `true`. `dif()` devolve também `rot`
+  ("Faltou" / "Falta" / "Passou").
+
+**Leituras minhas (avisei na resposta)**
+- ⚠️ Li **"de todos" como "de todos os representantes"** — o print era a lista. O cartão do mês e
+  as rotas do **Resumo continuam com kg e caixas** ("Faltou: 25.092 kg · 3.106 caixas").
+  Perguntei se é para tirar lá também; se sim, é passar `true` nas outras duas chamadas de
+  `difHTML()` (`psv-s-dif` e `psv-rt-dif`) e rever a quebra de linha das rotas no CSS.
+- ⚠️ **Em "Todos" a diferença continua em kg**: Batata (1,7 kg) e Massa (8,08 kg) têm caixas de
+  pesos diferentes, então não existe "caixa" da soma (`juntar()` devolve `kgPorCaixa` 0). Se os
+  grupos tiverem a mesma caixa, "Todos" também sai só em caixas.
+
+**Conferido no localhost:** Massa igual ao print dele (259, 185, 298, 190, … 274 caixas); Batata
+(2 "Passou", 12 "Faltou"); "Todos" em kg. Com `PSV._teste`: passou/faltou por menos de meia
+caixa, exatamente na meta, 1 caixa (singular), pessoa sem meta (vazio, como antes), grupo sem
+peso de caixa (kg), dois grupos com a mesma caixa. Larguras 1280, 900, 600 e 520 sem nada fora
+da folha; o relógio de 60 s não refaz a tela; contraste do vermelho 6,3 no claro e 7,4 no
+escuro; console limpo. No ar conferido por `curl`.
+
+**Em aberto — é dele decidir**
+- Novo: tirar o kg do "Faltou" também no Resumo (cartão do mês e rotas)?
+- Continuam da (e): o que "Todos" deve significar com dois grupos; meta por SKU ou só por grupo;
+  os nomes reais dos SKUs no repo público (perguntado, sem resposta ainda); a bonificação da
+  Massa; a diferença de 62,99 kg na meta da Massa. E os números por SKU, que ele vai trazer.
+- Continuam da (a): apagar o código da simulação?; Loja 4 e 7; Campanha 1, 4 e 5; onde a
+  campanha criada é gravada e o que mais ela precisa.
+
 ### 2026-12-09 (e) — PC da Empresa — Campanha: entra a **Massa** e a aba **SKUs** (par 23)
 Continuação da (d), no mesmo dia. Com cinco imagens (a lista de SKUs da Batata; a planilha
 "Campanha Categoria Foco 2026 — Novembro — Massa"; três prints do Power BI de representante ×
