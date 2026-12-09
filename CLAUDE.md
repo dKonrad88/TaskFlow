@@ -422,6 +422,41 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-09 (g) — PC da Empresa — Campanha: a diferença **só em caixas também no Resumo** (par 25)
+Continuação da (f), no mesmo dia: a resposta à pergunta que ficou aberta lá. Com um print das
+rotas do Resumo ("Faltou: 753 kg · 4…"): *"Tbm pode tirar os kgs, no resumo"*.
+
+**Publicado — `hub-positivacao25.js/.css`** (o par 24 fica no repo). `index.html` só nas duas tags
+e nos dois comentários.
+
+- **Resumo:** o cartão do mês e as quatro rotas dizem agora **"Faltou: 1.578 caixas"** /
+  "Faltou: 443 caixas" — saiu o kg da diferença, como na lista (par 24).
+- O **"vendido de meta"** ao lado ("3.719 kg de 6.402 kg") **não mudou**: ele falou da diferença.
+- Os kg exatos da diferença continuam na dica do mouse (cartão e rotas).
+- Menos de meia caixa: "Faltou: menos de 1 caixa". Grupo sem peso de caixa: continua em kg.
+- No `.js`: as duas chamadas de `difHTML()` que faltavam (`psv-s-dif` e `psv-rt-dif`) ganharam
+  o `soCx` — hoje os três lugares chamam com `true`. A simulação do Ritmo usa o mesmo cartão e
+  mudou junto.
+- No `.css`: a coluna da diferença das rotas (`.psv-rt`) encolheu de 190 para 156px (a sobra foi
+  para o medidor); na folha estreita (136px) o raro "menos de 1 caixa" quebra em duas linhas
+  sem mexer na altura da linha.
+
+**Conferido no localhost:** Batata (1.578 caixas no mês; 443, 144, 276 e 715 nas rotas) e Massa
+(3.106; 763, 796, 621 e 926), iguais às caixas que a tela já mostrava ao lado do kg. Com
+`PSV._teste`: passou/faltou por menos de meia caixa, exatamente na meta, grupo sem peso de caixa.
+Larguras 1700, 1280, 1024, 760 e 520: nada fora da folha, a página não estoura. O relógio de
+60 s não refaz a tela. Console limpo. No ar conferido por `curl`.
+
+**Em aberto — é dele decidir** (o item do Resumo saiu da lista; o resto continua da (f) e da (e)):
+- "Todos" em Representantes continua em kg (não existe caixa única com Batata e Massa) — ele
+  ainda não comentou.
+- O que "Todos" deve significar com dois grupos; meta por SKU ou só por grupo; os nomes reais
+  dos SKUs no repo público (perguntado duas vezes, sem resposta — não insistir, só lembrar
+  quando ele trouxer os números por SKU); a bonificação da Massa; a diferença de 62,99 kg na
+  meta da Massa. E os números por SKU, que ele vai trazer.
+- Continuam da (a): apagar o código da simulação?; Loja 4 e 7; Campanha 1, 4 e 5; onde a
+  campanha criada é gravada e o que mais ela precisa.
+
 ### 2026-12-09 (f) — PC da Empresa — Campanha: na lista, a diferença **só em caixas** (par 24)
 Continuação da (e), no mesmo dia. Com um print da coluna "Diferença" da lista por representante
 ("Faltou: 2.092 kg · 259 caixas", grupo Massa): *"Tira essa informação de todos, da diferenca,
