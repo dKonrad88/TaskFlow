@@ -422,6 +422,97 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-09 (e) — PC da Empresa — Campanha: entra a **Massa** e a aba **SKUs** (par 23)
+Continuação da (d), no mesmo dia. Com cinco imagens (a lista de SKUs da Batata; a planilha
+"Campanha Categoria Foco 2026 — Novembro — Massa"; três prints do Power BI de representante ×
+semana, com Meta e Atingido da Batata e da Massa): *"Gostaria de trazer tbm a analise, a nivel de
+SKU's tbm, e não só grupo batata como um todo. Aproveitando, ainda do mês de Novembro, vou trazer
+aqui, o grupo massa que tbm. Os números a nivel de SKU vou te trazer ainda, mas pode montar a
+tela"*.
+
+**Publicado — `hub-positivacao23.js/.css`** (o par 22 fica no repo). `index.html` só nas duas tags
+e nos dois comentários.
+
+**O que entrou**
+- **Massa** em `POSITIVACOES` (Novembro 2026, caixa de 8,08 kg, os mesmos 14 representantes e as
+  mesmas 4 rotas): **4.579 kg de 29.671 kg (15%)**; faltou 25.092 kg · 3.106 caixas; 2 de 56
+  metas de rota batidas (4%); metade da equipe abaixo de 13%; dependência 43%.
+- **A tela agora tem "grupo".** Novembro passou a ter duas entradas (Batata e Massa). No canto
+  das abas entrou o seletor **Batata | Massa**; a escolha vale para Resumo, Representantes e SKUs
+  (troca numa, continua na outra). Abre na Batata (a primeira da lista). O cartão do mês mostra o
+  nome do grupo ao lado de "Novembro".
+- **Aba nova "SKUs"** (a quinta, entre Representantes e Histórico), com duas folhas:
+  1. *Vendido por SKU* — uma linha por SKU: barra, kg, % do grupo e quantos representantes
+     venderam ("N de 14").
+  2. *Quem vendeu cada SKU* — grade representante × SKU com os kg do mês, a contagem de SKUs de
+     cada um e, no rodapé, quantos venderam cada SKU.
+- **Ainda não há número por SKU** (ele vai trazer). Enquanto isso a aba mostra os nomes com "—" e
+  "Ainda sem vendas por SKU.", e um botão **"Ver exemplo"** na própria aba: 🎭 divide a venda
+  REAL de cada representante entre os SKUs com pesos INVENTADOS, só para mostrar o desenho (a
+  folha avisa isso numa linha enquanto o exemplo está ligado). Os totais batem com os de verdade
+  (3.719 kg e 4.579 kg).
+
+**Como a venda por SKU entra quando chegar** — quinto elemento de cada linha de `reps`, na ordem
+de `skus`: para cada SKU, ou a lista de kg por semana (ordem do calendário, como as metas) ou um
+número só (o mês). Linha sem bonificação: deixar `null` no quarto. Depois disso **tirar o
+exemplo**: `exRnd()`, `exSkuPesos()`, `S.exs`, o botão em `ctlSkuHTML()`, a linha `[data-exs]` no
+`ligar()` e `PSV.exemploSku` (o comentário acima de `exRnd()` lista tudo). Com dado real o botão
+e o aviso já somem sozinhos.
+
+**Escolhas minhas (ele não ditou; avisei na resposta)**
+- **O Resumo mostra um grupo de cada vez**, sem "Todos". Somar os dois daria 23% e esconderia
+  que a Batata está em 58% e a Massa em 15%; e "metas batidas" somado contaria metas que não
+  existem (a meta é por grupo).
+- **"Todos" só em Representantes**: soma os kg dos grupos por representante (ex.: Fernando 2.018
+  de 4.058 kg). Sem caixas (a caixa de cada grupo pesa diferente) e sem bonificação.
+- **A aba SKUs é só de venda.** Supus que a meta é por grupo, não por SKU. Sem caixas por SKU.
+- **Nomes dos SKUs entram, os códigos do cadastro não** (são produtos da Klain, o nome está na
+  embalagem; o código é dado do ERP). ⚠️ O repo é público e a exceção desta tela falava de
+  pessoas e valores, não de produto: estendi por minha conta porque análise por SKU sem o nome
+  não serve, e avisei na resposta — se ele preferir, trocar por apelidos é mexer só em `skus`.
+  Na grade o nome sai sem o grupo ("Original 85g", "Caseira 1").
+- Abaixo de 0,5 kg ou de 0,5% a tela escreve "<1 kg" / "<1%" em vez de "0".
+
+**Números — três coisas que ele precisa saber**
+- **Batata, Vanderlei, 23 a 29/11:** o print novo traz 247,60 kg (o código tinha 245,90 — uma
+  caixa de 1,7 kg a mais). Atualizei: o mês foi de 3.717 para **3.719 kg**.
+- **Massa sem bonificação:** a coluna está cortada no print. As linhas da Massa têm três
+  elementos e a tela não mostra a linha "Bonificação" (em vez de dizer "sem").
+- **Massa, meta de 23 a 29/11:** somando os 14 representantes do print dá **6.224,17 kg**; a
+  planilha diz **6.287,16** (62,99 a menos; as outras três semanas batem no centavo). Parece
+  inversão de dígitos em um dos dois (Patrick 629,49 × 692,49). A tela soma pelos representantes,
+  como na Batata — por isso a meta do mês aparece 29.671 e não 29.734.
+
+**Ajustes que os dois grupos no mesmo mês obrigaram**
+- Histórico: "Tendência" só aparece com 2 meses ou mais (senão compararia Batata com Massa como
+  se fosse tempo). O "Ver exemplo" do Histórico/Gráficos conta meses, não entradas.
+- Gráficos: a linha não liga dois grupos do mesmo mês (ligava 34% → 4% dentro de novembro, o
+  que se lê como queda). Hoje, sem o exemplo: dois pontos em "Nov", sem linha.
+
+**No código** — `.js`: `S.item` ('' = primeiro grupo | nome do grupo | 'todos') e `S.grupo`;
+`porRota()` leva `skus` e aceita linha sem o 4º/5º elemento; `calc()` com `bon` nulo; `juntar()`;
+`itemHTML()`; bloco novo dos SKUs (`skuCurto`, `partes100`, `skusDe`, `skusHTML`, `ctlSkuHTML`);
+`abasHTML`/`painelHTML`/`desenhar` recebem o grupo. Ganchos de teste: `PSV.item(nome|'todos'|'')`,
+`PSV.exemploSku(bool)`, `PSV._skus()`. `.css`: bloco 5, novo (`.psv-sk`, `.psv-k`, `.psv-x`); a
+linha do SKU empilha em três linhas abaixo de 720px de corpo; a grade rola de lado dentro da
+folha quando não cabe (com 8 SKUs cabe inteira a partir de 1200 de janela).
+
+**Conferido no localhost** (mouse e teclado de verdade, além de script): números da Batata e da
+Massa contra os prints; clique em "Massa" e em "SKUs"; setas ← → entre as cinco abas; Tab até
+"Ver exemplo" + Enter (o foco fica em "Sair do exemplo"); o relógio de 60 s não refaz a tela nem
+tira o foco; estado guardado entre as abas. Com `PSV._teste`: grupo sem `skus` ("Este grupo ainda
+não tem SKUs."); venda real por SKU em lista por semana e em número único (sem botão e sem aviso
+de exemplo); três grupos, um com 2 rotas; um grupo só (sem seletor no Resumo). Larguras 1280,
+1200, 1024, 900, 760, 600 e 520: a página não estoura, nada sai da folha. Claro e escuro:
+contraste de letra de 7,4 para cima; barra 6,1. Console limpo. No ar conferido por `curl`.
+
+**Em aberto — é dele decidir**
+- Novos: o que "Todos" deve significar com dois grupos, e se o Resumo também deve ter o total
+  somado; meta por SKU ou só por grupo; mostrar o código do SKU ou não; a bonificação da Massa;
+  a diferença de 62,99 kg na meta da Massa.
+- Continuam da (a): apagar o código da simulação?; Loja 4 e 7; Campanha 1, 4 e 5; onde a
+  campanha criada é gravada e o que mais ela precisa.
+
 ### 2026-12-09 (d) — PC da Empresa — Campanha: o **"i" de cada indicador** da Saúde (par 22)
 Continuação da (c), no mesmo dia. Com um print da tira "Saúde da campanha": *"Coloca o icone de
 informação, e quando passar o mouse por cima, de uma explicação, o que é cada indicador"*.
