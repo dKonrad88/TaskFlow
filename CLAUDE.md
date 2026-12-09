@@ -422,6 +422,60 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-09 (b) — PC da Empresa — Campanha: a **Dependência em caixas** (par 20)
+Continuação da (a), no mesmo dia. Ele ia apresentar a tela ao pessoal do Comercial (*"Hoje vou
+aparesentar essa tela para o pessoal do comercial, que minha ideia é implementar esses
+indicadores. Hoje eles não tem isso."*) e pediu ajuda para explicar os três números da Saúde —
+*"Principalmente esse da dependência"*. Depois:
+1. *"Eu gostei da ideia de dependência, porém queria trazer isso de uma forma mais intuitiva de
+   entender, me de outros 03 formatos de como trazer essa informação"*. Viu três mockups ao lado
+   do de então: **A** "de cada 10 caixas", **B** "equipe × venda" (2 de 14 pessoas fizeram 53% da
+   venda — era o que eu recomendava) e **C** "sem os dois" (58% → 27%).
+2. *"Quero o formato A (de cada 10 caixas) para a Dependência"* e, logo em seguida, com um print
+   do de então e do A lado a lado: *"Na vdd, junta essas duas, em uma ideia só"*.
+
+**Publicado — `hub-positivacao20.js/.css`** (o par 19 fica no repo). `index.html` só nas duas
+tags e nos dois comentários.
+
+**O que mudou — só o terceiro bloco da "Saúde da campanha" (aba Resumo):**
+- **Ficou do de antes:** o número grande (**53%**), a frase "do que foi vendido veio de **2
+  representantes**" e a legenda com o nome e o % de cada um (Fernando 32% · Vanderlei 21% ·
+  outros 12 47%).
+- **Entrou do A:** a frase emendada — ", ou **5 de cada 10 caixas**" — e as **dez caixas**, que
+  tomaram o lugar da barra de três pedaços: 3 cheias (o 1º), 2 de fundo claro com contorno azul
+  (o 2º), 5 só com o contorno cinza (os outros).
+- ⚠️ **"Juntar" é leitura minha: a barra SAIU.** As dez caixas são a barra em dez pedaços; deixar
+  as duas seria o mesmo desenho duas vezes. Se ele queria a barra também, ela está inteira no
+  par 19 (`.psv-dp`).
+- **A conta das caixas** está em `caixasDe()`: as dos dois juntos = o % arredondado para a dezena
+  (53% → 5), repartidas entre o 1º e o 2º pelo que cada um vendeu. É arredondamento de propósito
+  (o exato continua escrito). Duas travas: se os outros venderam alguma coisa, pelo menos 1 caixa
+  é deles (96% → 9, não 10); se o 2º vendeu e há 2 caixas ou mais para os dois, pelo menos 1 é
+  dele. Abaixo de 5% a frase vira "menos de 1 de cada 10 caixas".
+- ⚠️ **A conta é por KG**, como o resto da tela. Com um produto só (hoje) kg e caixa dão a mesma
+  proporção. Em "Todos" com produtos de peso por caixa diferente, "caixas" passa a ser uma figura
+  da fatia em kg, não a contagem das caixas de verdade — se isso incomodar, a conta muda só em
+  `caixasDe()` e em quem a chama.
+- Com 3 pessoas a legenda diz "1 outro" (dizia "outros 1").
+- No CSS saíram `.psv-dp` (a barra) e a cor `--psv-fx3`; entraram `.psv-cx*`. A caixa mede 24px
+  e encolhe com a coluna (as dez ficam sempre numa linha só).
+- **Não mudou:** o gráfico "Dependência" da aba Gráficos (continua o %), os outros dois blocos
+  da Saúde e os números de novembro (19 de 56, 32%, 53%).
+
+**Conferido no localhost:** novembro de verdade (3 + 2 + 5); dez listas de teste pelo
+`PSV._teste` com nomes inventados que não estão em arquivo nenhum (60/30/10 → 6+3+1; 50/49/1 →
+5+4+1; 70/30/0 → 7+3+0; 14 iguais → 1+0+9; 50 iguais → "menos de 1"; 95/3/2 → 8+1+1; 33/33/34 →
+4+3+3; 40/35/25 com nomes compridos → 4+4+2; 2 pessoas e venda zero → o bloco não aparece,
+como antes); claro e escuro; contraste
+(ícone do 1º 6,2 / 6,1 · do 2º 4,6 / 4,2 · dos outros 3,6 / 3,9 — por isso a caixa dos outros não
+tem fundo: com o cinza de fundo dava 2,8); larguras de 520 a 1280 (três colunas no limite: caixa
+de 21,6px, cabe certo; empilhado: 24 → 16px), nada fora da borda; relógio de 60 s não refaz a
+tela; as outras abas; console limpo. No ar conferido por `curl`.
+
+**Em aberto — é dele decidir** (nada novo; continuam da (a)):
+- Apagar o código da simulação? (perguntado, sem resposta.)
+- Loja 4 e 7; Campanha 1, 4 e 5; onde a campanha criada é gravada e o que mais ela precisa.
+
 ### 2026-12-09 (a) — PC da Empresa — **Consertos da revisão** (Loja par 3, Campanha par 19) + saem **"Simular"** e a **engrenagem** da Campanha
 Continuação da (j). Três pedidos dele:
 1. Sobre a lista da revisão (i), à pergunta "Corrijo agora o que a revisão achou e não depende de
