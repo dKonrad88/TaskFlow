@@ -1,0 +1,219 @@
+/* ══ COMERCIAL › RUPTURAS (hub-rupturas1.css) ═════════════════════════════════════════════════
+   Prefixo .rup- · par do hub-rupturas1.js (namespace RUP). Mockup aprovado pelo Diego em
+   10/12/2026 (ver o .js).
+   Mesmas regras de cor da Campanha (hub-positivacao26.css): o fundo da página é o "véu" de cor
+   escolhida por cada pessoa, então todo texto miúdo fica DENTRO de uma folha (`--rup-sup`);
+   letra ≥ 4,5:1, marcas ≥ 3:1; vermelho = cortado/piorou, verde = melhorou, sempre com a
+   palavra ou o número junto (nunca só a cor). Tudo se adapta à largura do CORPO da tela
+   (`@container rupcorpo`), não à da janela. */
+.rup{ --rup-lin:#7a8496;
+  --rup-sup:color-mix(in srgb, var(--bg) 45%, #fff);
+  --rup-fio:color-mix(in srgb, var(--rup-lin) 38%, transparent);
+  --rup-sub:color-mix(in srgb, var(--text) 90%, var(--rup-sup));
+  --rup-azul:#1f5fa8; --rup-verm:#b42318; --rup-verde:#17663a;
+  --rup-trk:color-mix(in srgb, var(--rup-azul) 20%, var(--rup-sup));
+  --rup-trk-n:color-mix(in srgb, var(--text) 12%, var(--rup-sup));
+  --rup-mes:color-mix(in srgb, var(--rup-azul) 14%, var(--rup-sup));
+  --rup-mes-fio:color-mix(in srgb, var(--rup-azul) 55%, var(--rup-sup));
+  --rup-verm-f:color-mix(in srgb, var(--rup-verm) 14%, var(--rup-sup));
+  --rup-verde-f:color-mix(in srgb, var(--rup-verde) 14%, var(--rup-sup));
+  --rup-cab:color-mix(in srgb, var(--text) 5%, var(--rup-sup));
+  max-width:1280px; color:var(--text); font-size:13px; line-height:1.35; }
+body.dark .rup{ --rup-sup:color-mix(in srgb, var(--bg) 95%, #fff);
+  --rup-azul:#7aa7ee; --rup-verm:#ff9c92; --rup-verde:#4ade80; }
+.rup *{ box-sizing:border-box; }
+.rup-oculto{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+.rup-corpo{ display:flex; flex-direction:column; gap:16px; container:rupcorpo / inline-size; }
+.rup-painel{ display:flex; flex-direction:column; gap:16px; min-width:0; }
+.rup-folha{ border-radius:14px; background:var(--rup-sup); border:1px solid var(--rup-fio); }
+.rup-sub{ font-size:12.5px; color:var(--rup-sub); }
+.rup-sub b, .rup b{ font-weight:700; color:var(--text); }
+.rup .rup-vm, .rup b.rup-vm{ color:var(--rup-verm); font-weight:700; }
+.rup .rup-tit{ margin:0; font-size:15px; font-weight:700; color:var(--text); }
+.rup-cab{ display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; margin-bottom:12px; }
+.rup-lb{ font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--rup-sub); }
+.rup-nota{ margin:0; font-size:12px; color:var(--rup-sub); }
+.rup-n{ padding:1px 8px; border-radius:999px; background:var(--rup-trk-n); color:var(--text);
+  font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
+
+/* o mês (no cabeçalho): seletor com a cara das etiquetas da Campanha */
+#task-container .rup-mesSel select{ appearance:auto; height:34px; padding:0 10px; border-radius:9px;
+  background:var(--rup-sup); border:1px solid var(--rup-lin); color:var(--text); font:inherit;
+  font-size:13px; font-weight:600; cursor:pointer; }
+#task-container .rup-mesSel select:focus-visible{ outline:2px solid var(--rup-azul); outline-offset:2px; }
+
+/* ── as ABAS (o mesmo desenho das da Campanha e da Loja) ───────────────────────────────────── */
+.rup-abas{ display:flex; align-items:center; padding:0 8px; }
+.rup-tabs{ display:flex; gap:2px; flex-wrap:wrap; min-width:0; }
+#task-container .rup-tab{ appearance:none; display:inline-flex; align-items:center; gap:7px; min-height:44px;
+  padding:3px 13px 0; border:0; border-bottom:3px solid transparent; border-radius:0; background:transparent;
+  color:var(--rup-sub); font:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+#task-container .rup-tab:hover{ color:var(--text); }
+#task-container .rup-tab[aria-selected="true"]{ color:var(--text); font-weight:700; border-bottom-color:var(--rup-azul); }
+#task-container .rup-tab:focus-visible{ outline:2px solid var(--rup-azul); outline-offset:-3px; border-radius:7px; }
+.rup-tab[aria-selected="true"] .rup-n{ background:var(--rup-trk); }
+
+/* ── 1 · RESUMO ─────────────────────────────────────────────────────────────────────────────── */
+.rup-top{ display:flex; gap:14px; align-items:stretch; }
+.rup-mes{ flex:0 0 clamp(250px, 26%, 310px); display:flex; flex-direction:column; justify-content:center;
+  gap:6px; padding:18px 20px; background:var(--rup-mes); border-color:var(--rup-mes-fio); }
+.rup-rot{ display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:700; }
+.rup-rot-d{ font-weight:600; color:var(--rup-sub); }
+.rup-big{ font-size:36px; font-weight:800; line-height:1.05; font-variant-numeric:tabular-nums; }
+.rup-m{ display:block; height:8px; margin:4px 0 2px; border-radius:4px; background:var(--rup-trk); overflow:hidden; }
+.rup-m i{ display:block; height:100%; border-radius:4px; background:var(--rup-azul); }
+.rup-cort{ font-size:13px; font-weight:700; color:var(--rup-verm); }
+.rup-kpis{ flex:1 1 0; min-width:0; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
+.rup-kpi{ display:flex; flex-direction:column; gap:6px; padding:15px 20px; }
+.rup-kv{ display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 10px; }
+.rup-kn{ font-size:28px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+.rup-kn small{ font-size:14px; font-weight:600; color:var(--rup-sub); }
+/* a variação contra o mês anterior: SUBIR é pior. Sempre com o número e o mês. */
+.rup-var{ display:inline-flex; align-items:baseline; gap:4px; padding:2px 8px; border-radius:999px;
+  font-size:12px; font-weight:700; background:var(--rup-trk-n); color:var(--text); white-space:nowrap; }
+.rup-var small{ font-size:11.5px; font-weight:600; }
+.rup-var.pior{ background:var(--rup-verm-f); color:var(--rup-verm); }
+.rup-var.melhor{ background:var(--rup-verde-f); color:var(--rup-verde); }
+
+.rup-meio{ display:flex; gap:14px; align-items:stretch; }
+.rup-graf{ flex:3 1 0; min-width:0; padding:18px 22px; }
+.rup-onde{ flex:2 1 0; min-width:0; padding:18px 22px; display:flex; flex-direction:column; gap:10px; }
+/* as barras do mês a mês: o escolhido cheio (azul) e com o rótulo em negrito; os outros em
+   tom claro. A altura vem do .js (% da escala). */
+.rup-bars{ display:grid; grid-template-columns:repeat(var(--rup-nb), minmax(0, 1fr)); gap:6px; }
+.rup-bars:not(.rup-bars-x){ height:160px; align-items:end; border-bottom:1px solid var(--rup-lin); }
+.rup-bar{ display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; height:100%; min-width:0; }
+.rup-bar i{ display:block; width:100%; max-width:34px; min-height:2px; border-radius:4px 4px 0 0; background:var(--rup-trk); }
+.rup-bar.on i{ background:var(--rup-azul); }
+.rup-bar-v{ font-size:11px; font-weight:600; color:var(--rup-sub); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.rup-bar.on .rup-bar-v{ font-weight:800; color:var(--text); }
+.rup-bars-x{ margin-top:6px; }
+.rup-bars-x span{ text-align:center; font-size:11px; color:var(--rup-sub); white-space:nowrap; overflow:hidden; }
+.rup-bars-x span.on{ font-weight:800; color:var(--text); }
+/* "Onde cortou" e a barra de R$ dos representantes: comparam entre si, sem trilho */
+.rup-ol{ display:grid; grid-template-columns:minmax(0, 150px) minmax(0, 1fr) 86px 38px; gap:12px; align-items:center; font-size:13px; }
+.rup-ol-n{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rup-ol-b{ display:block; height:10px; min-width:0; }
+.rup-ol-b i{ display:block; height:100%; min-width:3px; border-radius:0 4px 4px 0; background:var(--rup-azul); }
+.rup-ol-v{ text-align:right; font-variant-numeric:tabular-nums; }
+.rup-ol-p{ text-align:right; color:var(--rup-sub); font-variant-numeric:tabular-nums; }
+
+.rup-saude{ padding:18px 22px; }
+.rup-saude .rup-tit{ margin-bottom:12px; }
+.rup-sd{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); }
+.rup-sd-c{ display:flex; flex-direction:column; gap:4px; padding:0 22px; border-left:1px solid var(--rup-fio); }
+.rup-sd-c:first-child{ padding-left:0; border-left:0; }
+.rup-sd-t{ font-size:13px; font-weight:700; }
+.rup-sd-n{ font-size:26px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums; }
+
+/* ── 2 · PRODUTOS — a planilha no jeito do Resumo de pedidos ────────────────────────────────── */
+.rup-barra{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; }
+.rup-seg{ display:inline-flex; gap:2px; padding:2px; border-radius:9px; background:var(--rup-trk-n); }
+#task-container .rup-seg-b{ appearance:none; display:inline-flex; align-items:center; gap:6px; min-height:30px;
+  padding:0 11px; border:0; border-radius:7px; background:transparent; color:var(--text); font:inherit;
+  font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+#task-container .rup-seg-b:hover{ background:var(--rup-sup); }
+#task-container .rup-seg-b[aria-pressed="true"]{ background:var(--rup-sup); font-weight:700; box-shadow:inset 0 0 0 1.5px var(--rup-azul); }
+#task-container .rup-seg-b:focus-visible, #task-container .rup-bt:focus-visible{ outline:2px solid var(--rup-azul); outline-offset:2px; }
+#task-container .rup-bt{ appearance:none; display:inline-flex; align-items:center; min-height:34px; padding:0 13px;
+  border-radius:9px; cursor:pointer; font:inherit; font-size:13px; font-weight:600; background:var(--rup-sup);
+  color:var(--text); border:1px solid var(--rup-lin); white-space:nowrap; }
+#task-container .rup-bt:hover{ border-color:var(--rup-azul); }
+.rup-busca{ display:flex; align-items:center; gap:8px; margin-left:auto; height:34px; padding:0 12px;
+  min-width:min(280px, 100%); border-radius:9px; background:var(--rup-sup); border:1px solid var(--rup-lin); }
+.rup-busca:focus-within{ outline:2px solid var(--rup-azul); outline-offset:1px; }
+.rup-busca .ti{ font-size:15px; color:var(--rup-sub); }
+#task-container .rup-q{ flex:1; min-width:0; height:30px; border:0; background:transparent; color:var(--text);
+  font:inherit; font-size:13px; outline:none; padding:0; box-shadow:none; }
+
+/* a planilha rola de lado em corpo estreito; as colunas batem entre o título e os cartões
+   porque os dois usam a MESMA <colgroup> com `table-layout:fixed` e o mesmo recuo de 1px (a
+   borda do cartão) — mexeu num, mexa no outro */
+.rup-rolo{ overflow-x:auto; }
+.rup-plan{ display:flex; flex-direction:column; gap:9px; min-width:720px; }
+.rup-t{ width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; font-size:13.5px; }
+.rup-t th, #task-container .rup table.rup-t.rup-t td{ padding:10px 14px; font-size:13.5px; background:transparent; text-align:right; border-bottom:1px solid var(--rup-fio);
+  font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rup-t tr:last-child th, #task-container .rup table.rup-t.rup-t tr:last-child td{ border-bottom:0; }
+.rup-t .rup-pn{ text-align:left; font-weight:500; }
+.rup-cod{ display:inline-block; min-width:34px; margin-right:6px; color:var(--rup-sub); font-size:12.5px; }
+.rup-zero{ color:var(--rup-sub); }
+.rup-pc{ display:inline-block; padding:1px 8px; border-radius:999px; font-weight:700; }
+.rup-pc.alto{ background:var(--rup-verm-f); color:var(--rup-verm); }
+.rup-ths{ padding:0 1px; }
+.rup-ths th{ padding:0; border:0; }
+#task-container .rup-ord{ appearance:none; display:inline-flex; align-items:center; gap:4px; width:100%;
+  justify-content:flex-end; padding:4px 14px; border:0; background:transparent; cursor:pointer; font:inherit;
+  font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--rup-sub); }
+#task-container .rup-ths th:first-child .rup-ord{ justify-content:flex-start; }
+/* o app pinta TODA <th> de #task-container (`html[data-bs-theme] #task-container table:not(.tk-table)
+   th`: letra miúda em maiúsculas, fundo, borda, recuo). Aqui o nome do produto e o mês do
+   Histórico são <th scope="row">, e os títulos têm desenho próprio. A classe vai
+   DOBRADA (`table.rup-t.rup-t`) para estas regras pesarem mais que a do app. */
+#task-container .rup table.rup-t.rup-t th, #task-container .rup table.rup-h.rup-h th{ background:transparent;
+  border:0; border-bottom:1px solid var(--rup-fio); text-transform:none; letter-spacing:0;
+  font-size:13.5px; color:var(--text); padding:10px 14px; }
+#task-container .rup table.rup-t.rup-t tbody th{ font-weight:500; text-align:left; }
+#task-container .rup table.rup-t.rup-t tr:last-child th{ border-bottom:0; }
+#task-container .rup .rup-tot table.rup-t.rup-t tbody th{ font-weight:800; }
+#task-container .rup table.rup-ths.rup-ths th{ padding:0; border:0; }
+#task-container .rup table.rup-h.rup-h th{ padding:10px 12px; border-bottom:0; border-top:1px solid var(--rup-fio); }
+#task-container .rup table.rup-h.rup-h tbody th{ font-weight:600; text-align:left; padding-left:0; }
+#task-container .rup table.rup-h.rup-h thead th{ border-top:0; padding-top:0; font-size:11.5px; font-weight:700;
+  letter-spacing:.05em; text-transform:uppercase; color:var(--rup-sub); }
+#task-container .rup table.rup-h.rup-h thead th:first-child{ text-align:left; padding-left:0; }
+#task-container .rup table.rup-h.rup-h tr.on th{ background:var(--rup-mes); }
+#task-container .rup-ord:hover, #task-container .rup-ord.on{ color:var(--text); }
+#task-container .rup-ord:focus-visible{ outline:2px solid var(--rup-azul); outline-offset:-2px; border-radius:6px; }
+.rup-grp{ overflow:hidden; }
+#task-container .rup-grp-h{ appearance:none; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  width:100%; padding:11px 14px; border:0; border-bottom:1px solid var(--rup-fio); background:var(--rup-cab);
+  color:var(--text); font:inherit; cursor:pointer; text-align:left; }
+#task-container .rup-grp-h[aria-expanded="false"]{ border-bottom:0; }
+#task-container .rup-grp-h:focus-visible{ outline:2px solid var(--rup-azul); outline-offset:-2px; }
+.rup-grp-n{ display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:700; }
+.rup-grp-n .ti{ font-size:15px; color:var(--rup-sub); }
+.rup-tot .rup-pn{ font-weight:800; }
+.rup-tot td{ font-weight:700; }
+.rup-vazio{ margin:0; padding:26px; text-align:center; color:var(--rup-sub); background:var(--rup-sup);
+  border:1px solid var(--rup-fio); border-radius:14px; }
+
+/* ── 3 · REPRESENTANTES e 4 · HISTÓRICO ─────────────────────────────────────────────────────── */
+.rup-lista{ padding:18px 22px 14px; }
+.rup-rl{ display:grid; grid-template-columns:minmax(0, 150px) minmax(0, 1fr) 76px 84px 96px 100px; gap:14px;
+  align-items:center; padding:10px 0; border-top:1px solid var(--rup-fio); font-size:13.5px; font-variant-numeric:tabular-nums; }
+.rup-rl .r{ text-align:right; }
+.rup-rl-n{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rup-rl.rup-rl-th{ padding:0 0 8px; border-top:0; font-size:11.5px; font-weight:700; letter-spacing:.05em;
+  text-transform:uppercase; color:var(--rup-sub); }
+.rup-lista .rup-nota{ margin-top:10px; }
+.rup-h{ width:100%; min-width:820px; border-collapse:separate; border-spacing:0; font-size:13.5px; font-variant-numeric:tabular-nums; }
+.rup-h th, #task-container .rup table.rup-h.rup-h td{ padding:10px 12px; font-size:13.5px; text-align:right; border-top:1px solid var(--rup-fio); white-space:nowrap; }
+.rup-h thead th{ border-top:0; padding-top:0; font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--rup-sub); }
+.rup-h th:first-child{ text-align:left; padding-left:0; }
+.rup-h tbody th{ font-weight:600; }
+.rup-h tr.on th, #task-container .rup table.rup-h.rup-h tr.on td{ background:var(--rup-mes); }
+.rup-h td .rup-var{ margin-left:6px; }
+
+/* ── corpo estreito ─────────────────────────────────────────────────────────────────────────── */
+@container rupcorpo (max-width:980px){
+  .rup-top, .rup-meio{ flex-direction:column; }
+  .rup-mes{ flex:none; }
+}
+@container rupcorpo (max-width:640px){
+  .rup-kpis, .rup-sd{ grid-template-columns:minmax(0, 1fr); }
+  .rup-sd{ gap:14px; }
+  .rup-sd-c, .rup-sd-c:first-child{ padding:14px 0 0; border-left:0; border-top:1px solid var(--rup-fio); }
+  .rup-sd-c:first-child{ padding-top:0; border-top:0; }
+  .rup-graf, .rup-onde, .rup-saude, .rup-lista{ padding:16px 16px 12px; }
+  .rup-bar-v{ display:none; }
+  .rup-bars-x span:nth-child(even){ visibility:hidden; }
+  .rup-ol{ grid-template-columns:minmax(0, 1fr) 80px 34px; }
+  .rup-ol .rup-ol-b{ grid-column:1 / -1; grid-row:2; }
+  .rup-rl{ grid-template-columns:minmax(0, 1fr) auto auto; row-gap:6px; }
+  .rup-rl .rup-ol-b{ grid-column:1 / -1; grid-row:2; }
+  .rup-rl > span.r:nth-of-type(3), .rup-rl > span.r:nth-of-type(4){ display:none; }
+  .rup-rl.rup-rl-th{ display:none; }
+  .rup-busca{ margin-left:0; flex:1 1 100%; }
+}

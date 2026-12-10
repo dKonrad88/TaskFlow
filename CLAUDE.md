@@ -422,6 +422,38 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-10 (b) — PC da Empresa — Comercial › **Rupturas** (tela nova, par `hub-rupturas1`)
+Pedido do Diego com quatro prints do Power BI de rupturas: "Quero montar um tela, de rupturas, sera
+outra aba no comercial […] usa dados fake. Quero seguir a mesma ideia da campanha, ou seja,
+indicadores, resumo. Porém a parte da planilha, usa a mesma ideia que usou no resumo de pedidos.
+As imagens é só para usar as informações que temos hoje, nao use esse layout". Blueprint → mockup
+(claude.ai/artifact/CH4x3wVnduWakAb3W1prWf, Resumo e Produtos) → ele: **"Pode construir"**.
+- **Onde:** `COM_MENU` ganhou `['rupturas','ti-package-off','Rupturas']` (entre Campanha e Loja);
+  `renderComercial()` tem o ramo `comercialView==='rupturas'` → `RUP.render(main)`; tags no fim do
+  `<body>`. Prefixo CSS `.rup-`, namespace `RUP`. Sem localStorage.
+- **Abas:** Resumo (mês) — cartão do mês (ruptura em unidades), 4 indicadores (Ruptura em R$ e
+  Pedidos com corte com pílula "±x p.p. vs mês anterior"; Produtos que cortaram; SKUs por pedido),
+  barras "Pedidos com corte, mês a mês" (12 meses), "Onde cortou" (R$ por linha) e Saúde
+  (concentração nos 5 maiores, repetição do mês anterior, mesmo mês do ano passado) · Produtos —
+  planilha no jeito do Resumo de pedidos (títulos fora dos cartões, mesma `<colgroup>`, um cartão
+  por linha de produto que recolhe, ordena pelo título, "Só com corte | Todos", busca, total em
+  cartão próprio) · Representantes (inventados) · Histórico (12 meses + mesmo mês do ano anterior).
+  Seletor de mês no cabeçalho (12 últimos; abre em novembro/2026, o último fechado).
+- ⚠️ **DADO 100% INVENTADO:** 24 produtos "demo", 12 representantes com nome inventado, 24 meses
+  (dez/24–nov/26). Os números saem de uma conta fixa (`rnd()`), sem sorteio. ESCALA=50.
+- ⚠️ **Pegadinha do app:** `html[data-bs-theme] #task-container table:not(.tk-table) th/td` pinta
+  toda célula (maiúsculas, 10,5px, recuo 4px 8px). As regras das tabelas daqui usam a classe
+  DOBRADA (`table.rup-t.rup-t`) para pesar mais.
+- **O que assumi (as 5 perguntas do mockup ficaram sem resposta):** corte = quantidade pedida não
+  entregue; tudo em unidades e R$ (nada em caixas); abre no último mês fechado; Representantes
+  entrou; o filtro "Divisão" do mockup NÃO entrou (com dado inventado só multiplicaria a invenção).
+- **Testado no localhost:** totais da planilha = cartões do Resumo (29.946 un., R$ 222.333 em
+  nov); ordenar (e inverter), recolher grupo e "Recolher/Abrir todas", "Todos" (24 linhas), busca
+  (cursor fica no campo; total vira "do que está na tela"; vazio com aviso), troca de mês, tick de
+  60 s mantém o mesmo nó; colunas do título batem com as dos cartões; 1280/760/420 sem vazar;
+  tema escuro ok; console limpo.
+- **Pendente (decisão dele):** as 5 perguntas do mockup; quando houver dado real, de onde vem.
+
 ### 2026-12-10 (a) — PC da Empresa — Campanha: a **venda por SKU de verdade** na aba SKUs (par 26)
 Continuação da 2026-12-09 (g). Com dois relatórios do Salescope BI (`demonstrativo batata.xlsx`
 e `demonstrativo massa.xlsx`, em Downloads — lidos pelo Excel via COM): *"Para aquela parte que
