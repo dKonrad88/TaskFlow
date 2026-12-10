@@ -422,6 +422,47 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-10 (a) — PC da Empresa — Campanha: a **venda por SKU de verdade** na aba SKUs (par 26)
+Continuação da 2026-12-09 (g). Com dois relatórios do Salescope BI (`demonstrativo batata.xlsx`
+e `demonstrativo massa.xlsx`, em Downloads — lidos pelo Excel via COM): *"Para aquela parte que
+falamos do SKU's detalhado, tenho em anexo a batata e massa de Novembro, consegue colocar essas
+informações"*.
+
+**Publicado — `hub-positivacao26.js/.css`** (o par 25 fica no repo). `index.html` só nas duas tags
+e nos dois comentários.
+
+- Os relatórios trazem **só o total do mês por SKU** (kg inteiros, % e classe ABC) — nada por
+  representante nem por semana. Entraram num campo novo do grupo, **`skuKg`** (um número por SKU,
+  na ordem de `skus`). Os códigos do cadastro continuam fora.
+  - Batata: Original 85g 955 · Cebola e Salsa 85g 843 · Churrasco 85g 828 · Palha 80g 350 ·
+    Original 40g 292 · Churrasco 40g 177 = **3.445 kg**.
+  - Massa: Caseira 2 1.786 · Caseira 3 1.204 · Caseira 1 340 · Ninho 2 282 · Caseira 4 272 ·
+    Ninho 3 228 · Ninho 1 158 · Ninho 4 84 = **4.354 kg**. (No relatório, Caseira = "Massa Tipo
+    Caseira Bandeja 400g - N1..N4" (903–906) e Ninho = "… Ninho 400g - N1..N4" (1231/1232/1233/1235),
+    batendo com os nomes que já estavam.)
+- Aba **SKUs**: a folha "Vendido por SKU" mostra os números de verdade (barra, kg, % do grupo),
+  **sem a coluna "Representantes"** (não se sabe quem vendeu) — classe `.sg` no CSS. A folha
+  "Quem vendeu cada SKU" **não aparece** sem a venda por representante. O "Ver exemplo" some
+  sozinho (o grupo tem venda); o código do 🎭 ficou, sem uso.
+- Se um dia vier a venda por representante, o **quinto elemento de `reps`** continua valendo e
+  tem prioridade sobre o `skuKg` (testado com `PSV._teste`: volta a coluna e a grade).
+
+**⚠️ Os totais não batem com o Power BI** — Batata 3.445 kg nos SKUs × 3.719 no Resumo (274 a
+menos, 7%); Massa 4.354 × 4.579 (225 a menos, 5%). Os % de cada SKU são sobre a soma dos SKUs.
+A tela não explica isso em texto fixo; a **dica do mouse do total** ("3.445 kg em 6 SKUs") mostra
+os dois números. Perguntei a ele de onde vem a diferença (relatórios de datas diferentes?
+bonificação/troca contada só num deles? arredondamento não explica: no máximo 4 kg).
+
+**Conferido no localhost:** os 14 números contra as planilhas; % somando 100; 1280 e 520 (a linha
+empilha, nada sai da folha); console limpo. No ar conferido por `curl`.
+
+**Em aberto — é dele decidir**
+- Novo: a diferença entre o total dos SKUs e o do Power BI; se existe a venda por SKU por
+  representante (para a grade "Quem vendeu cada SKU").
+- Continuam: "Todos" em Representantes em kg; o que "Todos" significa com dois grupos; meta por
+  SKU; nomes reais dos SKUs no repo público (não insistir); bonificação da Massa; os 62,99 kg da
+  meta da Massa. E da (a) de 09/12: simulação; Loja 4 e 7; Campanha 1, 4 e 5; campanha criada.
+
 ### 2026-12-09 (g) — PC da Empresa — Campanha: a diferença **só em caixas também no Resumo** (par 25)
 Continuação da (f), no mesmo dia: a resposta à pergunta que ficou aberta lá. Com um print das
 rotas do Resumo ("Faltou: 753 kg · 4…"): *"Tbm pode tirar os kgs, no resumo"*.
