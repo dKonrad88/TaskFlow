@@ -422,6 +422,18 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (aa) — PC da Empresa — Campanha: **ficha com Mês a mês em linha + filtros que atravessam as campanhas** (par 53)
+- "Põem aqui o gráfico, mes a mes, mas no formato nao de barra, mas no mesmo formato que temos em
+  gráficos": o Mês a mês da ficha usa as classes `.psv-ev-*` da aba Gráficos (linha azul, número
+  em cima do ponto, régua 0 / meio / teto), com o tracejado da meta da campanha (`.psv-fx-al`) e,
+  embaixo de cada mês, "N de M · R$". O mês da tela fica em negrito. As barras (`.psv-fx-m*`) saíram do JS.
+- "o filtro, tanto representante e periodo, ele precisa ser um filtro, que quando escolhido, Eu
+  navego por foco e atendimento com ele aplicado, e tbm pelas abas": `S.rep` não é mais zerado ao
+  trocar de campanha; `repAtivo()` = o escolhido se ele está na campanha da tela (senão, "Todos",
+  e a escolha volta ao voltar). O período já era um só para as duas (`S.per`). Testado: Fernando +
+  Outubro no Foco → Atendimento → Histórico → Foco → Representantes, tudo com os dois filtros.
+Console limpo.
+
 ### 2026-12-11 (z) — PC da Empresa — Campanha: **representante em todas as abas, Todo o período, tela larga, meses no Histórico** (par 52)
 Quatro mensagens seguidas do Diego, vendo o par 51:
 - "o filtro representante, precisa pegar todas as abas, resumo, tbm": `fonte()` agora filtra
