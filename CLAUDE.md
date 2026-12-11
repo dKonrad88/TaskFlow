@@ -422,6 +422,19 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (n) — PC da Empresa — Campanha › Histórico: **tendência em etiqueta** e também em "Meta do mês" (par 40)
+`index.html` aponta para `hub-positivacao40`.
+- O Diego perguntou se fundo vermelho no "caindo" e verde no "subindo" ficaria muito; de um
+  mockup com 3 versões escolheu a B: "Gostei do B, suave, pode fazer". A célula ganhou um
+  `<span class="psv-h-tp">`: etiqueta de fundo suave, texto e seta na cor; "estável" sem fundo.
+- "Coloca a tendencia no mes a mes tbm": `comTend` deixou de exigir o modo Rotas. Em "Meta do
+  mês" a conta é outra (`r.dm`, em histDe): média do % do mês nas campanhas da metade recente
+  menos a da metade anterior; 5 pontos ou mais = subindo / caindo (corte meu). A dica do
+  cabeçalho diz qual conta vale. Nesse modo o nome, o "Bateu" e a barra do acerto ficaram mais
+  estreitos para as 7 campanhas do exemplo caberem sem rolar em 1280.
+- Testado com "Ver exemplo": Rotas (9 caindo, 5 estável) e Meta do mês (14 caindo), sem rolar
+  e sem texto cortado em 1280; escuro; sem exemplo a coluna não aparece; console limpo.
+
 ### 2026-12-11 (m) — PC da Empresa — Campanha: **meta da campanha** (vermelho / verde) (par 39)
 O Diego, sobre o cartão do mês: "Essa cor azul, esta muito feia. [...] criar uma meta, e enquanto
 esta abaixo fica em vermelho, e passou, verde. [...] A meta, será criada no Nova campanha. Mas
