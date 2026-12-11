@@ -422,6 +422,21 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (a) — PC da Empresa — Campanha: **check azul e seta da tendência colorida** (par 27)
+Com prints da coluna Tendência e do Histórico (Rotas): "A flecha, pode deixar ela colorida, ou seja,
+caindo vermelho, subindo verde e estavel mantem a cor. E o check, deixa numa cor azul".
+- `index.html` aponta para `hub-positivacao27` (4 refs; o par 26 fica no repo).
+- **Seta:** `TEND` ganhou um 3º elemento (`sobe`/`cai`/`igual`), que vira classe em `.psv-h-t`.
+  Só o ÍCONE pinta: `.psv-h-t.cai .ti` = `--psv-verm-tx`, `.sobe .ti` = `--psv-verde-tx`; a palavra
+  continua na cor do texto.
+- **Check:** cor nova `--psv-ck`/`--psv-ck-tx` (claro #1f5fa8/#fff; escuro #7aa7ee/#0b1f3d) em
+  `.psv-w.ok` (rotas na lista e no Histórico › Rotas), `.psv-hc.ok` (Histórico › Meta do mês) e
+  `.psv-h-sw.ok` (legenda). `--psv-cel` ficou no CSS, sem uso. Os quadradinhos do Resumo
+  (`.psv-q.ok`, sem ✓) e as barras de acerto continuam verdes.
+- **Testado no localhost** (com o exemplo ligado, para ter tendência): caindo vermelho, estável na
+  cor do texto, subindo verde (classe forçada); checks azuis em Rotas e Meta do mês, claro e
+  escuro; console limpo.
+
 ### 2026-12-10 (b) — PC da Empresa — Comercial › **Rupturas** (tela nova, par `hub-rupturas1`)
 Pedido do Diego com quatro prints do Power BI de rupturas: "Quero montar um tela, de rupturas, sera
 outra aba no comercial […] usa dados fake. Quero seguir a mesma ideia da campanha, ou seja,
