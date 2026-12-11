@@ -422,6 +422,20 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (g) — PC da Empresa — Campanha: **Saúde correta em "Todos"** (par 33)
+"Estou em TODOS e não trouxe a informação correta nos indicadoeres da saude da campanha" (via
+"0 de 56" no Acerto de metas). `index.html` aponta para `hub-positivacao33`.
+- Em "Todos" a Saúde somava os kg dos produtos e comparava com a soma das metas. Agora
+  `saudeTodos(P, L)` mede cada indicador POR PRODUTO e junta (`saudeHTML` ganhou o 3º parâmetro):
+  **Acerto** = metas de rota de todos os produtos (21 de 112, igual ao prêmio; 28 quadrados por
+  rota) · **Metade da equipe** = o % de cada pessoa é a média dos % dela em cada produto (ponto
+  verde só se bateu em todos; a dica do ponto mostra os dois) · **Dependência** = em caixas de
+  verdade (kg ÷ peso da caixa de cada produto); sem peso de caixa em algum grupo volta para kg.
+- ⚠️ "Média dos produtos" e "caixas" são escolhas minhas — avisado ao Diego. Os cartões do mês e
+  das rotas em "Todos" continuam somando kg.
+- Num grupo só (Batata, Massa) nada mudou: 19 de 56, 32%, 53% na Batata, como antes.
+- Testado em 1280, console limpo. Não testado em tela estreita nem no escuro.
+
 ### 2026-12-11 (f) — PC da Empresa — Campanha: **tela 10% menor** (par 32)
 "E nessa tela toda, da uma leve reduzida no tamanho do conteudo, to achando tudo muito grande as
 informações. Diminua uns 10%". `index.html` aponta para `hub-positivacao32`.
