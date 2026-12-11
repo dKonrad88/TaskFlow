@@ -422,6 +422,15 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (an) — PC da Empresa — Campanha › Histórico: **checks em pixel inteiro** (par 66, só .css)
+"Se olhar, o check em alguns ta mais alto outros mais baixo [...] Ou pode ser somente uma impressão
+minha." Medi no localhost: não era impressão. A `.psv` tem `zoom:.9`; a caixa dava 12,59px de tela
+e a linha 38,36px, então cada linha começava numa fração diferente de pixel (14 frações) e o
+navegador arredondava caixa e ✓ cada um para um lado. Correção, só dentro de `.psv-h-l`: medidas
+escritas como "px de tela ÷ 0,9" — caixa 13px, vão 4px, ✓ 9px, linha com checks 39px fechados.
+Depois: 596 caixas de 13,00px, todas na mesma fração (Foco e Atendimento). O .js 66 é o 65.
+⚠️ Vale para o zoom .9 da tela; se alguém mudar esse zoom, estas contas mudam junto.
+
 ### 2026-12-11 (am) — PC da Empresa — Campanha › Geral: **linha "Em jogo" no Mês a mês** (par 65)
 "Coloca mais uma linha abaixo, no final, da soma de ganharam e deixaram de ganhar." Nova linha
 `.psv-gc-r.v.t` "Em jogo" = soma2(o,'jog') (Jun 60.750 · Jul 147.000 · Ago 170.000 · Set 143.000 ·
