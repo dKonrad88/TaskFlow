@@ -422,6 +422,17 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (b) — PC da Empresa — Campanha: **caixas na aba SKUs** (par 28)
+"Em Sku's, traga em caixas tbm, o vendido". `index.html` aponta para `hub-positivacao28`.
+- Coluna "Em caixas" depois do kg (`.psv-sk.cx` / `.psv-k-cx`) e o total no cabeçalho
+  ("3.445 kg · 2.027 caixas em 6 SKUs"). Só aparece quando o grupo tem `kgPorCaixa`.
+- ⚠️ O relatório do Salescope por SKU só traz kg: as caixas usam a conversão do GRUPO
+  (Batata 1,7 · Massa 8,08 kg por caixa), arredondadas por linha; o total = soma das linhas.
+  SKUs de outro tamanho (40g, Palha 80g) podem ter caixa de outro peso — perguntei a ele.
+- Corpo estreito: as regras `.psv-sk.sg/.cx .psv-k` (mais fortes) desfaziam o arranjo de três
+  linhas do @container 720px; o seletor de lá agora inclui as duas.
+- Testado: Batata 562/496/487/206/172/104; Massa 221…10 (539 no total); 1280 e 760; console limpo.
+
 ### 2026-12-11 (a) — PC da Empresa — Campanha: **check azul e seta da tendência colorida** (par 27)
 Com prints da coluna Tendência e do Histórico (Rotas): "A flecha, pode deixar ela colorida, ou seja,
 caindo vermelho, subindo verde e estavel mantem a cor. E o check, deixa numa cor azul".
