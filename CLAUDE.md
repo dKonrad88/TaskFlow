@@ -422,6 +422,15 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (al) — PC da Empresa — Campanha › Gráficos: **os três lado a lado** (par 64)
+"Coloca os 03 gráficos, um do lado do outro, sem precisar escolher entre um deles."
+graficosHTML(H) desenha os três de EVOL numa grade `.psv-evs` (3 colunas; 1 coluna com o corpo
+abaixo de 860px); graficoHTML(H, g) desenha um. O seletor saiu de ctlGrafHTML() (sobra só o botão
+do exemplo, quando existe); `S.graf` e `PSV.graf` ficaram sem uso. A legenda "dado real / exemplo"
+aparece só no primeiro gráfico.
+Testado em 1900 (Foco 5 pontos, Atendimento 6) e 760 (empilha); console limpo. ⚠️ o corte de 860px
+foi ajustado depois do teste (era 1050 e empilhava em 1280): em 1280 não foi visto de novo.
+
 ### 2026-12-11 (ak) — PC da Empresa — Campanha: **Geral em cartões soltos; ordem Geral · Atendimento · Foco** (par 63)
 - Vendo o par 61 e mostrando os números do topo da tela Pedidos: "Em vez de deixar tudo dentro do
   card e por um divider, faz diferente, deixa cada um num card diferente, e nao precisa outro card
