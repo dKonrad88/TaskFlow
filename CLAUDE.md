@@ -422,6 +422,16 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (af) — PC da Empresa — Campanha › Geral: **Mês a mês em colunas** (par 58)
+Vendo o par 56 (uma linha por mês, duas barras compridas): "Esse ta feio, me traga 05 mockups de
+ideias diferentes". Mostrei 5 acabamentos (tabela enxuta · cartão por mês · barra única · espelhado
+· meses em colunas) e ele escolheu o 5. geralHTML(): `.psv-gc`, uma coluna por mês com duas barras
+de pé (Foco azul cheio, Atendimento azul claro; % das rotas batidas; teto = 50 ou o múltiplo de 25
+acima do maior) e, embaixo, linhas nomeadas à esquerda: mês/produtos, rotas do Foco, rotas do
+Atendimento, Ganharam, Deixaram de ganhar. As regras `.psv-ge-l/-c/-v…` do par 56 ficaram sem uso.
+Testado: equipe e Fernando (teto 100), 1900, 1280 (só "Extrusados e Food Varejo" corta com …),
+760 (a folha rola de lado), escuro; console limpo.
+
 ### 2026-12-11 (ae) — PC da Empresa — Campanha: **Resumo mais junto na tela larga** (par 57, só .css)
 O Diego, com 3 prints do Resumo em 1900px: "Quero tudo numa linha só, porém diminui os cards. E o
 card das rotas ali, tbm pode juntar um pouco mais a informações, ta tudo muito largo e desparelho.
