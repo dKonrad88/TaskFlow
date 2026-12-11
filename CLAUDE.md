@@ -422,6 +422,15 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (ao) — PC da Empresa — Campanha › Gráficos: **mais vida** (par 67)
+"De uma vida para os gráficos. estao apagados" (vendo os três lado a lado do par 64). Mesmo formato,
+mais acabamento em graficoHTML(): `.psv-ev-k` = o número do ÚLTIMO mês grande e azul entre o título
+e a legenda, com `.psv-ev-d` a variação em p.p. contra o mês anterior (verde = melhorou, vermelho =
+piorou; EVOL[2][4] = -1 porque na Dependência subir é piorar) e o mês; área em degradê sob a linha
+(<polygon> + linearGradient `psv-evg-<a|m|d>`); linha 2,75px; pontos com anel; último ponto
+realçado (`.psv-ev-h.ul`). Testado: Foco, Atendimento, com representante (Dependência sem dado
+continua dizendo isso), claro e escuro, 1900; console limpo.
+
 ### 2026-12-11 (an) — PC da Empresa — Campanha › Histórico: **checks em pixel inteiro** (par 66, só .css)
 "Se olhar, o check em alguns ta mais alto outros mais baixo [...] Ou pode ser somente uma impressão
 minha." Medi no localhost: não era impressão. A `.psv` tem `zoom:.9`; a caixa dava 12,59px de tela
