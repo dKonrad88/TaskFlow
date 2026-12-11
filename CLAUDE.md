@@ -422,6 +422,15 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (ab) — PC da Empresa — Campanha: **prêmio volta aos três cartões coloridos** (par 54)
+"poderiamos voltar aquele primeiro formato que voce criou, onde tinha os card com cor. Porém
+primeiro coloca o que estava em jogo e depois ganharam e deixaram de ganhar". premioHTML(): sai
+o `.psv-p6`/`.psv-pu` (par 36) e voltam os cartões `.psv-pr-c` em `.psv-pr-cs.c3` — Em jogo
+(neutro, barra do ganho) · Ganharam (verde) · Deixaram de ganhar (vermelho), no tamanho do par 34.
+As rotas de cada grupo (`.psv-pgs`) ficam embaixo, separadas por um traço. Uma coluna abaixo de
+760px de corpo. Testado: Foco novembro R$ 52.000 / 18.500 / 33.500; Atendimento 81.000 /
+31.500 / 49.500; 1900, 1280 e 760 sem rolar; console limpo.
+
 ### 2026-12-11 (aa) — PC da Empresa — Campanha: **ficha com Mês a mês em linha + filtros que atravessam as campanhas** (par 53)
 - "Põem aqui o gráfico, mes a mes, mas no formato nao de barra, mas no mesmo formato que temos em
   gráficos": o Mês a mês da ficha usa as classes `.psv-ev-*` da aba Gráficos (linha azul, número
