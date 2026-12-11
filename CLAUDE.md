@@ -422,6 +422,18 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (h) — PC da Empresa — Campanha: **Gráficos gerais, um ponto por mês** (par 34)
+"Aqui os indicadores, não serão por produtos, e sim, um geral, ou seja, de forma geral, como
+estamos indo mes a mesa" (vendo um ponto da Batata e outro da Massa em novembro).
+`index.html` aponta para `hub-positivacao34`.
+- `geralDe(cols)` junta as colunas do mesmo mês numa só, com a mesma conta da Saúde em "Todos"
+  (par 33). Cada coluna do histórico leva `gl` (a lista de pessoas de onde a conta sai).
+  `graficoHTML` desenha `geralDe(H.cols)`; a régua dos produtos embaixo saiu (a variável
+  `prods` ficou sem uso). Novembro: 19% · 28% · 51%, iguais aos da Saúde em "Todos".
+- A grade do **Histórico** continua por produto (não foi pedido mudar).
+- No exemplo (meses inventados sem peso de caixa) a dependência do mês sai em kg.
+- Testado em 1280: os três gráficos, "Ver exemplo" (5 meses, uma linha), console limpo.
+
 ### 2026-12-11 (g) — PC da Empresa — Campanha: **Saúde correta em "Todos"** (par 33)
 "Estou em TODOS e não trouxe a informação correta nos indicadoeres da saude da campanha" (via
 "0 de 56" no Acerto de metas). `index.html` aponta para `hub-positivacao33`.
