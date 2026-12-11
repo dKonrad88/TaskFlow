@@ -422,6 +422,13 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (am) — PC da Empresa — Campanha › Geral: **linha "Em jogo" no Mês a mês** (par 65)
+"Coloca mais uma linha abaixo, no final, da soma de ganharam e deixaram de ganhar." Nova linha
+`.psv-gc-r.v.t` "Em jogo" = soma2(o,'jog') (Jun 60.750 · Jul 147.000 · Ago 170.000 · Set 143.000 ·
+Out 149.250 · Nov 185.000 = os R$ 855.000 do cartão). De carona: a linha Ganharam usava a classe
+`g`, que é da linha das barras, e por isso ficava sem o traço de cima e desalinhada; virou `vg`.
+Testado em 1900; console limpo.
+
 ### 2026-12-11 (al) — PC da Empresa — Campanha › Gráficos: **os três lado a lado** (par 64)
 "Coloca os 03 gráficos, um do lado do outro, sem precisar escolher entre um deles."
 graficosHTML(H) desenha os três de EVOL numa grade `.psv-evs` (3 colunas; 1 coluna com o corpo
