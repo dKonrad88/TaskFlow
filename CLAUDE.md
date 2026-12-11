@@ -422,6 +422,19 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (r) — PC da Empresa — Campanha › Atendimento: **outubro** (par 44)
+"Agora de outubro, pode acrescentar la" + 3 prints do Power BI. Nova primeira entrada em ATEND
+(`mes:'Outubro 2026'`). `index.html` aponta para `hub-positivacao44`.
+- O Resumo continua em novembro (mês mais recente); outubro aparece no Histórico (colunas Out e
+  Nov, com tendência) e nos Gráficos (36% → 38% de acerto).
+- José sem linha em 12 a 18/10 → meta 0 (rota sem meta). A linha 31 do relatório (uma semana,
+  sem meta nem válidos) ficou de fora.
+- ⚠️ O CORTE DO PRÊMIO: em outubro meta 55 pagou R$ 750 e meta 60 pagou R$ 1.500 — então o corte
+  é "até 55", não "até 50" como o Diego descreveu. Outubro usa `ate:55`; novembro segue `ate:50`
+  (lá não há meta entre 51 e 59, dá no mesmo). Perguntado a ele qual é a regra.
+- Testado: Histórico Meta do mês 6 de 30, Rotas 44 de 119; Gráficos com 2 pontos; Foco sem
+  mudança; console limpo.
+
 ### 2026-12-11 (q) — PC da Empresa — Campanha: saiu a linha **"Equipe"** da lista de Valores (par 43)
 O Diego: "Essa parte em valores, onde tem la no final, equipe, essa linha pode tirar fora.
 Tanto em Atendimento como foco". valoresHTML() não desenha mais o total (o total segue no card
