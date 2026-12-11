@@ -422,6 +422,18 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (l) — PC da Empresa — Campanha: **Dependência em barras** e **metade em evidência** (par 38)
+Mais dois pedidos do Diego na Saúde da campanha. `index.html` aponta para `hub-positivacao38`.
+- Dependência — "Traga em formato de barra lateral tbm, e nao precisa trazer os representantes
+  detalhados": saíram as dez caixas e a legenda com nomes; ficaram duas barras (`.psv-dp`, na
+  linha do Acerto de metas): "Os 2 que mais venderam" (azul) e "Os outros N" (cinza), com o %.
+  Os nomes só na dica do mouse. `caixasDe()` segue em uso para a frase "5 de cada 10 caixas";
+  `.psv-cx*` e `.psv-dp-l` ficaram sem uso.
+- Metade da equipe — "Deixe a linha da metade, em mais evidência": o tracejado vermelho ficou
+  mais grosso (3px), mais alto que o risco da meta e por cima dos pontos; "metade" virou uma
+  etiqueta vermelha. Só CSS.
+- Testado: Batata (53% / 47%) e "Todos" (51% / 49%) em 1280; 760 no escuro sem vazar; console limpo.
+
 ### 2026-12-11 (k) — PC da Empresa — Campanha: prêmio **sem contorno** e Acerto de metas **em barras** (par 37)
 Dois pedidos do Diego sobre o par 36, no Resumo. `index.html` aponta para `hub-positivacao37`.
 - "Nao quero o contorno, faz igual no saude da campanha, coloca o divider só": no prêmio, o card
