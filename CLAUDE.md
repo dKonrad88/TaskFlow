@@ -422,6 +422,14 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (s) — PC da Empresa — Campanha › Atendimento: **setembro** (par 45)
+"Setembro. Onde diz semana, é rota" + 3 prints. Nova primeira entrada em ATEND (`mes:'Setembro
+2026'`, corte do prêmio `ate:55`, como outubro). "Set. Sem 1 (4)" = a 4ª rota (mesmo
+`rota:[4, 1, 2, 3]`); a tela já escreve "Rota", nunca "semana". Regional tem válidos estranhos
+no relatório (4, vazio, 36, 23) — copiado como está, vazio = 0. `index.html` aponta para
+`hub-positivacao45`. Testado: Histórico com Set, Out e Nov (8 de 45 no mês; 60 de 179 nas
+rotas), Gráficos 27% → 36% → 38%, sem rolar em 1280; console limpo.
+
 ### 2026-12-11 (r) — PC da Empresa — Campanha › Atendimento: **outubro** (par 44)
 "Agora de outubro, pode acrescentar la" + 3 prints do Power BI. Nova primeira entrada em ATEND
 (`mes:'Outubro 2026'`). `index.html` aponta para `hub-positivacao44`.
