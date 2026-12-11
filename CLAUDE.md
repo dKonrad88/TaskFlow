@@ -422,6 +422,19 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (ag) — PC da Empresa — Campanha: **filtros dentro de um ícone; Nova campanha só no Geral** (par 59)
+"A parte de nova campanhar, deixa ele somente no geral. E temos que montar essa tela ainda, de como
+vai ser. Mas isso deixamos para logo, agora só poem o botao la. E tbm, tanto atedimento, quanto
+foco, coloca os filtros todos dentro de um icone."
+- acaoHTML(): um botão de funil (`.psv-fb`, `data-filtros`, `S.fAb`) abre a caixinha `.psv-fp` com
+  representante, período (o Geral não tem) e Hoje. Com filtro valendo o botão fica azul e escreve
+  qual ("Fernando · Outubro 2026"). Clicar fora fecha (dentro do ouvinte do ckFora); Hoje fecha.
+  Apliquei também no Geral, para as três opções ficarem iguais.
+- "Nova campanha": saiu do Foco; no Geral há o botão `data-nova-ge`, AINDA SEM AÇÃO (title "Em
+  breve"). ⚠️ PENDENTE: desenhar a tela de nova campanha com o Diego (mockup antes). O formulário
+  antigo (abrirForm, `data-nova`, CRIADAS) continua no arquivo, sem botão que o abra.
+Testado: abrir, escolher (continua aberta), fechar por fora, Foco ↔ Atendimento ↔ Geral, Hoje, 760px; console limpo.
+
 ### 2026-12-11 (af) — PC da Empresa — Campanha › Geral: **Mês a mês em colunas** (par 58)
 Vendo o par 56 (uma linha por mês, duas barras compridas): "Esse ta feio, me traga 05 mockups de
 ideias diferentes". Mostrei 5 acabamentos (tabela enxuta · cartão por mês · barra única · espelhado
