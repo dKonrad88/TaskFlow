@@ -422,6 +422,23 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (m) — PC da Empresa — Campanha: **meta da campanha** (vermelho / verde) (par 39)
+O Diego, sobre o cartão do mês: "Essa cor azul, esta muito feia. [...] criar uma meta, e enquanto
+esta abaixo fica em vermelho, e passou, verde. [...] A meta, será criada no Nova campanha. Mas
+nessa que já está criada, vamos por, tanto batata quando massa, como 51% como meta".
+`index.html` aponta para `hub-positivacao39`.
+- Dado novo: `alvo` (% da meta em kg do mês) em cada entrada de POSITIVACOES — Batata e Massa
+  de novembro com 51. Em "Todos" (juntar): a mesma, se iguais; senão a média (decisão minha).
+- `alvoCls(o)` → ' al v' (chegou) / ' al r' (abaixo). No cartão do mês: fundo, número e medidor
+  na cor, um risco no medidor no ponto da meta (`.psv-ma-t`) e "meta 51%" ao lado do número.
+  Nas linhas de rota só o medidor muda de cor, pela MESMA meta (decisão minha — ele falou do
+  cartão). Sem `alvo`, tudo segue azul como antes.
+- "Nova campanha": um campo de % ao lado de cada produto (`S.nova.alvos`, `c.alvos`),
+  obrigatório, de 1 a 200; aparece na campanha criada ("meta 60%").
+- Também: saiu o fio dentro do card do prêmio ("Aqui nao precisa o divider").
+- Testado: Batata 58% verde (rotas 51/82/68 verdes, 39 vermelha), Massa 15% e Todos 23%
+  vermelhos; formulário (erro sem meta, criar, editar); 760 no escuro; console limpo.
+
 ### 2026-12-11 (l) — PC da Empresa — Campanha: **Dependência em barras** e **metade em evidência** (par 38)
 Mais dois pedidos do Diego na Saúde da campanha. `index.html` aponta para `hub-positivacao38`.
 - Dependência — "Traga em formato de barra lateral tbm, e nao precisa trazer os representantes
