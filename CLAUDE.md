@@ -422,6 +422,15 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (f) — PC da Empresa — Campanha: **tela 10% menor** (par 32)
+"E nessa tela toda, da uma leve reduzida no tamanho do conteudo, to achando tudo muito grande as
+informações. Diminua uns 10%". `index.html` aponta para `hub-positivacao32`.
+- Só CSS: `.psv{ zoom:.9; }` no fim do arquivo (o `.js` é cópia do 31, só com o número novo).
+  Encolhe letra, barra, espaço e ícone juntos; o corpo ganha ~11% de largura útil. Vale só para
+  a Campanha › Foco (a raiz `.psv`). Para desfazer, apagar a regra.
+- Testado em 1280: Resumo, Representantes (a grade de cores abre embaixo do botão), Gráficos,
+  Histórico e SKUs sem vazar, console limpo. Não testado em tela estreita nem no escuro.
+
 ### 2026-12-11 (e) — PC da Empresa — Campanha: **lista em Volume | Valores** e **"Todos" no Resumo** (par 31)
 "Pra não ficar algo tão poluido, e com tanta informação, traz um formato de ver, volumes e outro
 para ver valores" (vendo a lista do par 30) e "Nessa tela de resumo, tbm coloca o filtro, Todos,
