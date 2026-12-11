@@ -422,6 +422,26 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (d) — PC da Empresa — Campanha: **o prêmio em R$** (par 30)
+"cada representante, ganha 1.000 reais por rota por produto, ou seja, massa e batata, cada rota
+que ele atingiu, ele ganha 1.000 reais. Quero trazer essa informação, do que ele atingiu, e o
+valor que ele deixou de ganhar tbm". De 5 mockups (claude.ai/artifact/HV9UnQHdWuLiR2WGvcMcsA) ele
+escolheu o 1 e o 2. `index.html` aponta para `hub-positivacao30`.
+- **Resumo:** faixa "Prêmio da campanha" (`premioHTML`, `.psv-pr*`) entre os cartões e a Saúde:
+  Ganharam · Deixaram de ganhar · Estava em jogo, e um bloco por produto com uma linha por rota.
+  Mostra sempre todos os grupos do mês (Batata + Massa).
+- **Representantes:** colunas "Ganhou" e "Deixou de ganhar" no fim da linha (`premioMapa`,
+  `.psv-r.pm`, `.psv-r-pg`/`.psv-r-pp`); em "Todos" somam os produtos, num grupo só é o dele.
+  Em corpo estreito viram uma quarta linha com a palavra na frente.
+- A conta (`PREMIO=1000`): ganhou = rotas batidas; deixou = rotas **com meta** não batidas.
+  ⚠️ Rota sem meta não conta (decisão minha, perguntada). Mês aberto troca o texto para
+  "Ainda em jogo" — **esse caminho não foi testado** (novembro já fechou).
+- ⚠️ Diferença do mockup 2: em "Todos" os quadrados das rotas continuam sendo os da soma dos
+  produtos (ninguém bate), não os checks de Batata e Massa lado a lado. Avisado ao Diego.
+- Novembro: R$ 21.000 ganhos (Batata 19.000, Massa 2.000), R$ 91.000 não ganhos, de R$ 112.000.
+- Testado: valores iguais aos da leitura rota a rota, 1280 (barra com 151px, títulos alinhados),
+  760 (sem vazar), escuro, console limpo.
+
 ### 2026-12-11 (c) — PC da Empresa — Campanha: **cada pessoa escolhe a cor do check** (par 29)
 "Quero deixar um icone, com uma grade de cores ja pré selecionadas, que seria, o verde, azul, rosa,
 laranja, cinza. Onde a pessoa pudesse personalizar, qual cor, ela prefere ver os check".

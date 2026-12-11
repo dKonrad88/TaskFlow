@@ -1,0 +1,935 @@
+/* ══ Comercial › Campanha › Foco (era "Positivação") — formato PLACAR ═══════════════════════════
+   Prefixo .psv- · par do hub-positivacao30.js (namespace PSV).
+   (3 = o 2 + a linha da diferença nos cartões das semanas, `.psv-s-dif`.
+    4 = o 3 + a diferença também na lista, `.psv-r-dif`, e as caixas junto do kg nos dois.
+    5 = o 4 sem o bloco grande do mês: o mês virou o 1º de CINCO cartões iguais, numa linha.
+    6 = o 5 com o cartão do mês de cor própria — as variáveis `--psv-mes*` e `.psv-sem.mes`.
+    7 = o 6 + o botão `.psv-bt` ("Simular", 🎭 temporário).
+    8 = três ideias da simulação viraram tela de verdade: as SEMANAS ao lado do nome
+        (`.psv-ws`/`.psv-w`), a ENGRENAGEM com "Ordenar por" (`.psv-eng`/`.psv-menu`) e a tira
+        das FAIXAS (`.psv-fx`). A coluna do nome alargou (120 → 176px) e, por isso, as três
+        linhas por pessoa começam em 980px de corpo, não mais em 900.
+        O que sobrou na simulação tem CSS próprio: hub-positivacao-sim2.css.
+    9 = a tira das faixas ganhou cabeçalho: o título à esquerda e o total de representantes
+        à direita (`.psv-fx-cab` / `.psv-fx-tot`).
+   10 = o 9, só com o número novo (a mudança foi no .js: "Faltou").
+   11 = a tela em ABAS (`.psv-abas` / `.psv-tab` / `.psv-painel`, bloco 0), a SAÚDE da aba
+        Resumo (`.psv-sd`, bloco 2b) e o HISTÓRICO (`.psv-hist` / `.psv-h`, bloco 4). A
+        engrenagem saiu do cabeçalho e foi para a barra das abas (só na aba Representantes).
+        Cores novas: `--psv-cel` / `--psv-cel-tx` (a célula cheia do histórico).
+   12 = o 11 + o seletor de PRODUTO do histórico (`.psv-pop` / `.psv-prodb`, no bloco 0).
+   13 = SAIU o seletor de produto do 12 (e as regras dele). No lugar entrou "Por produto | Por
+        mês", que é mais um `.psv-seg` — não pediu regra nova. A etiqueta do produto saiu do
+        cabeçalho (ficou só a do mês).
+   14 = oito pedidos de 07/12/2026 (ver o .js). No CSS:
+          · SAÍRAM as regras das FAIXAS (`.psv-fx*`; ficou só a cor `--psv-fx3`, que a barra
+            da Dependência usa);
+          · as datas miúdas ao lado do nome da ROTA no cartão (`.psv-rot-d`);
+          · a escolha da CAMPANHA ao lado do título (`.psv-camp`);
+          · o TÍTULO DAS COLUNAS da lista (`.psv-r-th`);
+          · os GRÁFICOS da saúde no Histórico (`.psv-ev*`, bloco 4b).
+        O filtro de item da aba Representantes é mais um `.psv-seg`: não pediu regra.
+   15 = cinco pedidos de 07/12/2026 (ver o .js). No CSS:
+          · o RESUMO mais leve: o mês num cartão e as rotas em LINHAS (`.psv-res` /
+            `.psv-rotas` / `.psv-rt*`, bloco 1). As regras dos cinco cartões (`.psv-sems`)
+            ficaram porque o Ritmo da simulação ainda desenha assim;
+          · o GRÁFICO da aba Gráficos: um por vez, grande, com o número em todos os pontos e
+            a régua dos produtos (bloco 4b, reescrito).
+        O seletor dos gráficos é mais um `.psv-seg`: não pediu regra.
+   16 = as CAIXAS escritas em cada rota: a última coluna da linha alargou (136 → 190px) e a
+        folha das rotas virou um contêiner (`psvrotas`) — quando ela é estreita, as caixas
+        descem para baixo do kg, na mesma célula.
+   17 = conserto de tela estreita: os seletores (`.psv-seg`) e a caixa dos controles
+        (`.psv-ctl`) nunca passam da largura de onde estão — os botões quebram de linha. Com o
+        corpo abaixo de ~370px os três gráficos (361px) empurravam a página para o lado.
+   18 = NOVA CAMPANHA (bloco 6, no fim): o seletor do mês (`.psv-mes`), os campos (`.psv-in`),
+        o formulário (`.psv-form` / `.psv-f-*`), a folha da campanha criada (`.psv-nova` /
+        `.psv-nv-*`) e dois botões — o principal (`.psv-bt-p`) e o de excluir (`.psv-bt-x`).
+        E o cabeçalho passa a quebrar de linha: com um botão a mais ele deixou de caber na
+        tela estreita (ver o fim do bloco 6).
+   19 = o resto da revisão + dois pedidos do Diego de 09/12/2026 (ver o .js). No CSS:
+          · SAÍRAM as regras da ENGRENAGEM (`.psv-eng` / `.psv-menu*`): o botão saiu da aba
+            Representantes e a ordem da lista ficou fixa. Ficou só `.psv-engb`, o botão
+            quadrado de ícone, que o ✕ do formulário usa;
+          · o quadrado de ROTA SEM META (`.psv-w.sm`): contorno tracejado com um tracinho;
+          · a tendência sem conta (`.psv-h-t.vz`) e o gráfico sem dado (`.psv-ev-vz`);
+          · o nome do produto embaixo do gráfico quebra em até duas linhas (era cortado
+            com "…" numa só).
+        O botão "Simular" saiu no .js; ele não tinha regra própria (era um `.psv-bt`).
+   20 = a DEPENDÊNCIA em CAIXAS (pedido do Diego de 09/12/2026, ver o .js). No bloco 2b:
+          · SAIU a barra de três pedaços (`.psv-dp`) e, com ela, a cor `--psv-fx3` (o azul a
+            50% do segundo pedaço — a última coisa que sobrava da tira das faixas do par 13);
+          · ENTRARAM as dez caixas (`.psv-cx` / `.psv-cx-r` / `.psv-cx-q`) e o `.nq`, que
+            não deixa o "ou 5 de cada 10 caixas" quebrar no meio;
+          · o segundo da legenda (`.d2`) acompanha a caixa dele: fundo claro com contorno
+            azul (era o azul a 50% com contorno). A legenda (`.psv-dp-l`) ficou como era.
+   21 = a linha da METADE em VERMELHO (`.psv-tp-d`: `--psv-azul` → `--psv-verm-tx`). Pedido do
+        Diego de 09/12/2026, ver o .js. Nada mais mudou.
+   22 = o "i" de cada indicador da Saúde (pedido do Diego de 09/12/2026, ver o .js): o botão
+        do ícone (`.psv-inf`), a dica (`.psv-dica` / `.psv-dica-b`) e o rótulo que os segura
+        (`.psv-rot-i`). Bloco 2c, novo.
+   23 = a aba SKUs (pedido do Diego de 09/12/2026, ver o .js). Bloco 5, novo: a folha "Vendido
+        por SKU" (`.psv-sk` / `.psv-k*`) e a grade "Quem vendeu cada SKU" (`.psv-x*`, dentro de
+        uma `.psv-hist`, de quem aproveita a moldura, a rolagem de lado e as letras). O seletor
+        do grupo no Resumo e o "Ver exemplo" da aba são `.psv-seg` e `.psv-bt` comuns, e o nome
+        do grupo no cartão do mês usa o `.psv-rot-d` das datas: nenhum pediu regra.
+   24 = a diferença da lista por representante só em caixas (pedido do Diego de 09/12/2026,
+        ver o .js). A coluna "Diferença" da lista (`.psv-r`) encolheu de 200 para 172px — o
+        texto ficou mais curto ("Faltou: 3.106 caixas") e a sobra foi para a barra.
+   25 = o mesmo no Resumo (pedido do Diego de 09/12/2026, ver o .js): a coluna da diferença das
+        rotas (`.psv-rt`) encolheu de 190 para 156px, e na folha estreita o texto pode quebrar.
+   26 = a venda por SKU só com o total do grupo (pedido do Diego de 10/12/2026, ver o .js): a
+        folha ganha a classe `.sg` e a linha `.psv-k` perde a quinta coluna ("Representantes").
+   27 = o CHECK em AZUL e a SETA da tendência colorida (pedido do Diego de 11/12/2026): cor nova
+        `--psv-ck` / `--psv-ck-tx` nas rotas (`.psv-w.ok`) e no Histórico (`.psv-hc.ok`, `.psv-h-sw.ok`);
+        `.psv-h-t.sobe`/`.cai` pintam só a seta.
+   28 = a coluna "Em caixas" na aba SKUs (`.psv-sk.cx` / `.psv-k-cx`).
+   29 = a COR DO CHECK de cada pessoa: classes `.ckc-<cor>` (na raiz e nas amostras) e a paleta
+        (`.psv-ckw` / `.psv-ckb` / `.psv-ckp` / `.psv-ckc`), no fim do arquivo.
+   30 = o PRÊMIO: a faixa do Resumo (`.psv-pr*`) e as duas colunas da lista (`.psv-r.pm`,
+        `.psv-r-pg` / `.psv-r-pp`), no fim do arquivo.)
+   (O hub-positivacao1.css era o formato Grade, que saiu do ar em 05/12/2026 — ver o .js.)
+
+   Mesmas regras de cor da Análise sensorial (hub-sensorial6.css):
+   · o fundo da página NÃO é `--bg` (por cima vai o "véu" da Aparência, de cor escolhida por cada
+     pessoa). Por isso todo texto miúdo fica DENTRO de uma folha de cor conhecida (`--psv-sup`),
+     e direto sobre a página só vão o título e as etiquetas, que têm fundo próprio;
+   · `--psv-sub` é o texto secundário (90% do `--text` sobre a folha). ⚠️ Não clarear: com os
+     80% da Sensorial a letra pequena dava 3,8 no tema Rosa (medido nos 23 temas, 04/12/2026).
+   · Azul = quanto chegou da meta · verde = bateu a meta. São cores FIXAS (não `--blue-mid`):
+     no tema Brasil o `--blue-mid` é verde e as duas leituras se confundiriam. Bater a meta
+     nunca depende só da cor: vem junto o ✓.
+   · Vermelho (`--psv-verm-tx`) só na LETRA da diferença que falta, a pedido do Diego (05/12).
+     É cor de texto: tem de dar pelo menos 4,5 contra a folha em todos os temas — medir de novo
+     se mexer. Vem sempre com a palavra ("Falta:" / "Passou:"), nunca só a cor.
+     Desde o par 21 há UM traço com essa cor: a linha da "metade" na Saúde (pedido dele).
+   · Tudo se adapta à largura do CORPO da tela (`@container psvcorpo`), não à da janela: o
+     corpo encolhe com o menu lateral aberto. Cada cartão (mês e semanas) é também um contêiner
+     (`psvsem`): é a largura DELE que decide se as caixas cabem na mesma linha do kg. */
+.psv{ --psv-lin:#7a8496;
+  --psv-sup:color-mix(in srgb, var(--bg) 45%, #fff);
+  --psv-fio:color-mix(in srgb, var(--psv-lin) 38%, transparent);
+  --psv-sub:color-mix(in srgb, var(--text) 90%, var(--psv-sup));
+  --psv-azul:#1f5fa8; --psv-verde:#1f8a4c; --psv-verde-tx:#17663a; --psv-verm-tx:#b42318;
+  --psv-trk:color-mix(in srgb, var(--psv-azul) 20%, var(--psv-sup));
+  --psv-trk-ok:color-mix(in srgb, var(--psv-verde) 30%, var(--psv-sup));
+  --psv-trk-n:color-mix(in srgb, var(--text) 13%, var(--psv-sup));
+  --psv-mes:color-mix(in srgb, var(--psv-azul) 14%, var(--psv-sup));
+  --psv-mes-fio:color-mix(in srgb, var(--psv-azul) 55%, var(--psv-sup));
+  /* a célula CHEIA do histórico (bateu a meta) e a letra que vai em cima dela. São duas cores
+     FIXAS, uma feita para a outra: 7,0 de contraste no claro e 9,1 no escuro, em qualquer tema. */
+  --psv-cel:#17663a; --psv-cel-tx:#fff;
+  /* (par 27) o CHECK (bateu a meta): AZUL, pedido dele. 6,6 de contraste no claro, 7,9 no escuro. */
+  --psv-ck:#1f5fa8; --psv-ck-tx:#fff;
+  max-width:1280px; color:var(--text); font-size:13px; line-height:1.35; }
+body.dark .psv{ --psv-sup:color-mix(in srgb, var(--bg) 95%, #fff);
+  --psv-azul:#7aa7ee; --psv-verde:#4ade80; --psv-verde-tx:#4ade80; --psv-verm-tx:#ff9c92;
+  --psv-cel:#4ade80; --psv-cel-tx:#06280f; --psv-ck:#7aa7ee; --psv-ck-tx:#0b1f3d; }
+.psv *{ box-sizing:border-box; }
+
+/* ── etiqueta do cabeçalho (o mês; a do produto saiu no par 13). NÃO é botão: hoje só existe
+      uma positivação. Quando houver mais de uma, é aqui que entra o seletor. ────────────── */
+.psv-chip{ display:inline-flex; align-items:center; min-height:32px; padding:0 13px;
+  border-radius:9px; background:var(--psv-sup); border:1px solid var(--psv-fio);
+  color:var(--text); font-size:13px; font-weight:600; white-space:nowrap; }
+/* botão da tela — "Nova campanha", "Ver exemplo", os do formulário. Mesma altura das
+   etiquetas, mas com a borda cheia (`--psv-lin`) para se ler como coisa de clicar. */
+.psv-bt{ appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:32px; padding:0 13px; border-radius:9px; cursor:pointer; font:inherit; font-size:13px;
+  font-weight:600; background:var(--psv-sup); color:var(--text); border:1px solid var(--psv-lin);
+  white-space:nowrap; }
+.psv-bt:hover{ border-color:var(--psv-azul); }
+.psv-bt:focus-visible{ outline:2px solid var(--psv-azul); outline-offset:2px; }
+/* o botão quadrado, só com ícone (o ✕ de "Tirar o produto" no formulário). O nome vem da
+   engrenagem, que usava esta regra e saiu no par 19. */
+.psv-bt.psv-engb{ width:34px; padding:0; font-size:17px; }
+
+.psv-corpo{ display:flex; flex-direction:column; gap:16px; container:psvcorpo / inline-size; }
+.psv-folha{ border-radius:14px; background:var(--psv-sup); border:1px solid var(--psv-fio); }
+.psv-rot{ font-size:12.5px; font-weight:700; color:var(--psv-sub); }
+/* a CAMPANHA ("Atendimento | Foco"): mora dentro do <h2> do título, na mesma linha. Fica
+   direto sobre a página (que tem o véu de cor escolhida por cada pessoa), então tem fundo e
+   borda próprios, como as etiquetas do cabeçalho. O <h2> é de 20px/700: aqui volta ao tamanho
+   dos outros seletores. */
+.psv-seg.psv-camp{ margin-left:16px; vertical-align:middle; position:relative; top:-2px;
+  background:var(--psv-sup); border:1px solid var(--psv-fio); letter-spacing:0; line-height:1.35;
+  /* são só dois botões curtos: descem INTEIROS para a linha de baixo, nunca um sobre o outro
+     (o <h2> divide a linha com os botões da direita e fica bem mais estreito que o corpo) */
+  flex-wrap:nowrap; max-width:none; }
+/* o título e a escolha lado a lado, centrados; em corpo estreito a escolha desce inteira para
+   a linha de baixo, encostada à esquerda (sem isto ela descia com o recuo de 16px). Navegador
+   que não conhece `:has()` fica com a regra de cima, que também funciona. */
+.psv h2:has(> .psv-camp){ display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; }
+.psv h2:has(> .psv-camp) > .psv-camp{ margin-left:0; top:0; }
+.psv-camp .psv-seg-b:hover{ background:var(--psv-trk-n); }
+.psv-camp .psv-seg-b[aria-pressed="true"]{ background:var(--psv-trk); }
+
+/* ── 0 · as ABAS: Resumo · Representantes · Histórico · Gráficos. Mesmo desenho das abas da
+      Loja de fábrica (hub-loja3.css): a escolhida tem a letra mais forte E o traço azul
+      embaixo (nunca só a cor). À direita da barra ficam os controles da aba aberta — o item
+      ("Todos | Batata") (Representantes), "Meta do mês | Rotas" + "Ver
+      exemplo" (Histórico) e os três gráficos + "Ver exemplo" (Gráficos) —, sempre dentro de
+      um `.psv-ctl`. ─────────────────────────────────────────────────────────────────────── */
+.psv-abas{ display:flex; align-items:center; justify-content:space-between; gap:4px 12px;
+  flex-wrap:wrap; padding:0 8px; }
+.psv-tabs{ display:flex; gap:2px; flex-wrap:wrap; min-width:0; }
+.psv-tab{ appearance:none; display:inline-flex; align-items:center; gap:7px; min-height:44px;
+  padding:3px 13px 0; border:0; border-bottom:3px solid transparent; border-radius:0;
+  background:transparent; color:var(--psv-sub); font:inherit; font-size:14px; font-weight:600;
+  cursor:pointer; white-space:nowrap; }
+.psv-tab:hover{ color:var(--text); }
+.psv-tab[aria-selected="true"]{ color:var(--text); font-weight:700; border-bottom-color:var(--psv-azul); }
+.psv-tab:focus-visible{ outline:2px solid var(--psv-azul); outline-offset:-3px; border-radius:7px; }
+.psv-n{ padding:1px 8px; border-radius:999px; background:var(--psv-trk-n); color:var(--text);
+  font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
+.psv-tab[aria-selected="true"] .psv-n{ background:var(--psv-trk); }
+/* `margin-left:auto`: quando os controles não cabem ao lado das abas e descem para a linha de
+   baixo (os três gráficos + "Ver exemplo" pedem ~480px), continuam encostados à direita */
+.psv-ctl{ display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px 10px; margin:6px 0 6px auto;
+  min-width:0; max-width:100%; }
+/* os seletores: o item ("Todos | Batata"), "Meta do mês | Semanas" e a campanha. O escolhido:
+   fundo da folha + contorno azul + letra mais grossa (nunca só a cor). */
+/* `flex-wrap` + `max-width`: em tela estreita os botões quebram de linha em vez de vazar */
+.psv-seg{ display:inline-flex; flex-wrap:wrap; gap:2px; padding:2px; max-width:100%; border-radius:9px;
+  background:var(--psv-trk-n); }
+.psv-seg-b{ appearance:none; display:inline-flex; align-items:center; gap:6px; min-height:28px;
+  padding:0 11px; border:0; border-radius:7px; background:transparent; color:var(--text);
+  font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.psv-seg-b:hover{ background:var(--psv-sup); }
+.psv-seg-b[aria-pressed="true"]{ background:var(--psv-sup); font-weight:700;
+  box-shadow:inset 0 0 0 1.5px var(--psv-azul); }
+.psv-seg-b:focus-visible{ outline:2px solid var(--psv-azul); outline-offset:1px; }
+.psv-painel{ display:flex; flex-direction:column; gap:16px; min-width:0; }
+.psv-painel:focus-visible{ outline:2px solid var(--psv-azul); outline-offset:3px; border-radius:14px; }
+
+/* medidor de cada cartão: trilho + preenchimento, até 100% */
+.psv-m{ display:block; height:8px; margin-top:10px; border-radius:4px;
+  background:var(--psv-trk); overflow:hidden; }
+.psv-m i{ display:block; height:100%; border-radius:4px; background:var(--psv-azul); }
+.psv-m.ok{ background:var(--psv-trk-ok); }
+.psv-m.ok i{ background:var(--psv-verde); }
+.psv-s-kg b, .psv-r-kg b{ font-weight:700; color:var(--text); }
+
+/* ── 1 · o cartão do MÊS (`.psv-sem.mes`) e, só na simulação do Ritmo, os cinco cartões numa
+      linha (`.psv-sems`: o mês e as quatro rotas, todos com o mesmo desenho). Desde o par 15
+      a tela mostra o mês em cartão e as rotas em LINHAS — ver o bloco 1b, logo abaixo. No
+      alto do cartão de uma rota, o nome à esquerda e as datas, miúdas, à direita. ────────── */
+.psv-sems{ display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:14px; }
+.psv-sem{ padding:16px 18px; min-width:0; container:psvsem / inline-size; }
+.psv-sem .psv-rot{ display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap;
+  gap:0 8px; }
+.psv-rot-d{ font-size:12px; font-weight:500; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.psv-s-pct{ display:flex; align-items:center; gap:6px; margin-top:4px; font-size:28px;
+  font-weight:700; line-height:1.15; color:var(--text); }
+.psv-s-pct .ti{ font-size:22px; color:var(--psv-verde-tx); }
+.psv-s-kg{ margin-top:10px; font-size:13px; color:var(--psv-sub); }
+/* a diferença (cartão da semana e lista): vermelho = falta · verde = passou. A palavra vem
+   sempre junto; kg e caixas são <span> separados (.psv-d-kg · .psv-d-sep · .psv-d-cx). */
+.psv-s-dif, .psv-r-dif{ font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.psv-s-dif.falta, .psv-r-dif.falta{ color:var(--psv-verm-tx); }
+.psv-s-dif.ok, .psv-r-dif.ok{ color:var(--psv-verde-tx); }
+.psv-d-kg, .psv-d-cx{ white-space:nowrap; }
+.psv-s-dif{ margin-top:2px; }
+.psv-s-bat{ margin-top:6px; font-size:12.5px; color:var(--psv-sub); }
+/* o cartão do MÊS tem cor própria, para destacar dos das semanas (pedido do Diego, 05/12): a
+   folha tingida do mesmo azul do medidor, com a borda azul. É um TOM da folha, não uma cor
+   cheia — por isso o vermelho/verde da diferença e a letra miúda continuam valendo em cima
+   dele.
+   ⚠️ O tom é 14% (`--psv-mes`) e NÃO pode subir sem medir de novo nos 23 temas: com 18% o
+      vermelho da diferença cai para 4,45 no tema Dracula (mínimo 4,5). Com 14% o pior caso é
+      4,78 (Dracula) no escuro e 4,83 (Biscoito) no claro.
+   O trilho do medidor, dentro dele, é a própria cor da folha (um sulco claro no azulado): com
+   o tom das semanas ele sumiria no fundo, e um trilho mais escuro deixava a barra com menos de
+   3:1 contra ele em vários temas. */
+.psv-sem.mes{ background:var(--psv-mes); border-color:var(--psv-mes-fio); }
+.psv-sem.mes .psv-m, .psv-sem.mes .psv-m.ok{ background:var(--psv-sup); }
+
+/* ── 1b · o RESUMO do par 15: o MÊS em destaque, à esquerda, e as ROTAS em linhas, numa folha
+      só, à direita (mockup 2 dos "cartões mais leves"). O cartão do mês é o mesmo de antes,
+      com o percentual maior, e o conteúdo fica centrado na altura da folha das rotas.
+      Cada rota é uma linha com cinco colunas FIXAS (menos o medidor, que estica), para os
+      números das quatro ficarem um embaixo do outro: nome + datas · medidor · % (com o ✓
+      quando bateu) · "vendido de meta" · a diferença, em kg e caixas (par 16). O
+      vermelho/verde da diferença é o mesmo dos cartões e da lista, sempre com a palavra junto.
+      A folha das rotas é um contêiner (`psvrotas`): é a largura DELA que decide se as caixas
+      cabem na mesma linha do kg ou descem para baixo dele (fim do arquivo).
+      Em corpo estreito o mês sobe para uma linha só dele e, mais estreito ainda, cada rota
+      vira três linhas (fim do arquivo). ──────────────────────────────────────────────────── */
+.psv-res{ display:flex; align-items:stretch; gap:14px; }
+.psv-res > .psv-sem.mes{ flex:0 0 clamp(250px, 25%, 300px); display:flex; flex-direction:column;
+  justify-content:center; padding:18px 20px; }
+.psv-res > .psv-sem.mes .psv-s-pct{ font-size:34px; }
+.psv-rotas{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; justify-content:center;
+  padding:6px 22px; container:psvrotas / inline-size; }
+/* (par 25) a diferença só em caixas: "Faltou: 3.106 caixas" mede 124px e o raro "Faltou:
+   menos de 1 caixa", 154px; 156 serve aos dois. (Com kg e caixas a coluna tinha 190px.) */
+.psv-rt{ display:grid; align-items:center; column-gap:18px; min-height:44px; padding:4px 0;
+  grid-template-columns:140px minmax(0, 1fr) 64px 152px 156px;
+  border-top:1px solid var(--psv-fio); }
+.psv-rt:first-child{ border-top:0; }
+.psv-rt-n{ display:flex; align-items:baseline; gap:8px; min-width:0; white-space:nowrap;
+  color:var(--psv-sub); }
+.psv-rt-n b{ font-size:14px; font-weight:700; color:var(--text); }
+.psv-rt .psv-m{ margin-top:0; }
+.psv-rt-pct{ display:flex; align-items:center; justify-content:flex-end; gap:4px; font-size:15px;
+  font-weight:700; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.psv-rt-pct .ti{ font-size:16px; color:var(--psv-verde-tx); }
+.psv-rt-kg{ text-align:right; font-size:13px; color:var(--psv-sub); white-space:nowrap;
+  font-variant-numeric:tabular-nums; }
+.psv-rt-kg b{ font-weight:700; color:var(--text); }
+.psv-rt-dif{ text-align:right; font-size:13px; font-weight:700; white-space:nowrap;
+  font-variant-numeric:tabular-nums; }
+.psv-rt-dif.falta{ color:var(--psv-verm-tx); }
+.psv-rt-dif.ok{ color:var(--psv-verde-tx); }
+
+/* ── 2 · (as FAIXAS — "Por faixa da meta" — saíram no par 14; as regras estão no
+      hub-positivacao13.css. Ficou de lá a lição das cores claras, que as caixas da Dependência
+      seguem: um miolo claro o bastante para se distinguir do azul cheio não dá 3:1 contra a
+      folha — azul 55% dava 2,41 no Biscoito e o cinza 2,16 no Rosa, medido nos 23 temas —,
+      então quem garante o limite do pedaço é o CONTORNO: `--psv-azul` e `--psv-lin`.) ──── */
+
+/* ── 2b · a SAÚDE da positivação (aba Resumo): três leituras lado a lado, separadas por um fio.
+      Cada uma: rótulo (`.psv-rot`), número grande, uma linha de apoio e um desenho pequeno.
+      Em corpo estreito elas se empilham (ver o fim do arquivo). ─────────────────────────── */
+.psv-sd{ padding:18px 26px 18px; }
+.psv-sd-g{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); margin-top:14px; }
+.psv-sd-c{ min-width:0; padding:0 26px; border-left:1px solid var(--psv-fio); }
+.psv-sd-c:first-child{ padding-left:0; border-left:0; }
+.psv-sd-c:last-child{ padding-right:0; }
+.psv-sd-v{ margin-top:2px; font-size:28px; font-weight:700; line-height:1.15; color:var(--text);
+  font-variant-numeric:tabular-nums; }
+.psv-sd-s{ margin-top:2px; font-size:13px; color:var(--psv-sub); }
+.psv-sd-s b, .psv-dp-l b{ font-weight:700; color:var(--text); }
+/* a · acerto de metas: uma linha por semana, um quadrado por pessoa — cheio = bateu, vazado =
+   não bateu (forma, não só cor). Os quadrados ficam sempre numa linha só e ENCOLHEM se a
+   coluna apertar (`--psv-wn` = quantas pessoas, vem do .js): quebrar deixava um quadrado
+   sozinho na linha de baixo. Com mais de 20 pessoas (`.mt`) aí sim eles quebram, em linhas
+   cheias. */
+.psv-wf{ display:flex; flex-direction:column; gap:5px; margin-top:14px; }
+.psv-wf-l{ display:flex; align-items:center; gap:10px; }
+.psv-wf-r{ flex:none; width:44px; font-size:12px; line-height:12px; color:var(--psv-sub); white-space:nowrap; }
+.psv-wf-q{ display:grid; flex:0 1 auto; min-width:0; gap:3px;
+  grid-template-columns:repeat(var(--psv-wn), minmax(0, 11px)); }
+.psv-wf-q.mt{ flex:1 1 0; grid-template-columns:repeat(auto-fill, 11px); }
+.psv-q{ display:block; aspect-ratio:1; border-radius:3px; border:1.5px solid var(--psv-lin); }
+.psv-q.ok{ background:var(--psv-verde); border-color:var(--psv-verde); }
+.psv-wf-l b{ flex:none; font-size:12px; line-height:12px; font-weight:700; color:var(--text);
+  font-variant-numeric:tabular-nums; }
+/* b · metade da equipe: um ponto por pessoa numa régua de 0 até a escala da lista. O risco
+   cheio é a meta; o tracejado VERMELHO, a metade (mediana) — era azul até o par 20; o Diego
+   pediu vermelho "para destacar mais" (09/12/2026). Quem diz o que a linha é continua sendo o
+   tracejado e a palavra "metade" embaixo, não a cor. Cada ponto tem um anel da cor da folha
+   para os vizinhos não virarem uma mancha só. */
+.psv-tp{ position:relative; height:62px; margin-top:12px; }
+.psv-tp-e{ position:absolute; left:0; right:0; top:30px; height:2px; background:var(--psv-trk-n); }
+.psv-tp-m{ position:absolute; top:14px; width:2px; height:34px; margin-left:-1px; background:var(--text); }
+.psv-tp-d{ position:absolute; top:16px; width:0; height:30px; margin-left:-1px;
+  border-left:2px dashed var(--psv-verm-tx); }
+.psv-tp-mr, .psv-tp-dr, .psv-tp-0, .psv-tp-1{ position:absolute; font-size:12px; line-height:14px;
+  white-space:nowrap; color:var(--psv-sub); }
+.psv-tp-mr{ top:-2px; transform:translateX(-50%); }
+.psv-tp-dr{ top:48px; transform:translateX(-50%); font-weight:700; color:var(--text); }
+.psv-tp-0{ left:0; top:48px; }
+.psv-tp-1{ right:0; top:48px; }
+.psv-tp-p{ position:absolute; top:25px; width:12px; height:12px; margin-left:-6px; border-radius:50%;
+  background:var(--psv-azul); box-shadow:0 0 0 1.5px var(--psv-sup); }
+.psv-tp-p.ok{ background:var(--psv-verde); }
+/* c · dependência (par 20): DEZ CAIXAS no lugar da barra de três pedaços — as do que mais vendeu
+   (azul cheio), as do segundo (fundo claro COM contorno azul) e as dos outros (só o contorno
+   cinza): quem garante o limite das caixas claras é o contorno (ver a nota do bloco 2), e a
+   diferença entre os três nunca é só a cor — é cheio × contorno, o espaço entre os grupos e a
+   legenda embaixo, com o nome e o %.
+   O lado da caixa (`--psv-cxl`) é 24px e ENCOLHE se a coluna apertar: as dez ficam sempre numa
+   linha só. 41px = os 9 vãos de 3px + os 7px a mais de cada um dos dois vãos entre grupos. O
+   desenho da caixinha (ícone) acompanha o lado. */
+.psv-sd-s .nq{ white-space:nowrap; }
+.psv-cx{ container-type:inline-size; margin-top:12px; }
+.psv-cx-r{ --psv-cxl:min(24px, calc((100cqw - 41px) / 10)); display:flex; gap:3px; }
+.psv-cx-q{ flex:none; display:grid; place-items:center; width:var(--psv-cxl); height:var(--psv-cxl);
+  border-radius:6px; font-size:calc(var(--psv-cxl) * .64); line-height:1; }
+.psv-cx-q.pr{ margin-left:7px; }
+.psv-cx-q.pr:first-child{ margin-left:0; }
+.psv-dp-l{ display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:10px; font-size:12.5px;
+  color:var(--psv-sub); }
+.psv-dp-l span{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.psv-dp-l span i{ flex:none; width:10px; height:10px; border-radius:3px; }
+/* `color` é a cor do ícone dentro da caixa (o quadradinho da legenda não tem ícone).
+   A caixa dos OUTROS não tem fundo, só o contorno: com o cinza de fundo (`--psv-trk-n`, como
+   era na barra) o ícone dava 2,8 contra ele; direto sobre a folha dá 3,6 no claro e 3,9 no
+   escuro. Medido em 09/12/2026 — os outros: ícone do 1º 6,2 / 6,1 · ícone do 2º 4,6 / 4,2 ·
+   contornos 6,2 / 6,1 (azul) e 3,6 / 3,9 (cinza). */
+.psv-sd .d1{ background:var(--psv-azul); color:var(--psv-sup); }
+.psv-sd .d2{ background:var(--psv-trk); box-shadow:inset 0 0 0 1.5px var(--psv-azul); color:var(--psv-azul); }
+.psv-sd .d3{ box-shadow:inset 0 0 0 1.5px var(--psv-lin); color:var(--psv-lin); }
+
+/* ── 2c · o "i" de cada indicador da Saúde (par 22) ──────────────────────────────────────────
+      O ícone vai logo depois do nome (`.psv-rot-i` = o rótulo que tem um "i"); a dica
+      (`.psv-dica`) é vizinha dele e abre PARA BAIXO, presa à esquerda do rótulo e nunca mais
+      larga que a coluna — assim ela não sai da folha nem na terceira coluna nem na tela
+      estreita. Quem mostra a dica é o CSS: mouse em cima do botão (só onde existe mouse:
+      no toque o `:hover` gruda e a dica não fecharia) ou foco nele (Tab, clique, toque — o
+      .js põe o foco). O `padding-top` da dica é a ponte entre o ícone e o balão: sem ele o
+      mouse "cairia" no vão e a dica sumiria antes de se chegar nela.
+      O balão é o inverso da folha (fundo `--text`, letra `--psv-sup`): lê-se como aviso por
+      cima da tela e não pede sombra. O botão tem 24px de alvo, com margem negativa para não
+      aumentar a altura da linha do rótulo.
+      `#task-container .psv` na frente: o app tem regras próprias para <button> (ver o bloco 6). */
+.psv-rot-i{ position:relative; }
+#task-container .psv .psv-inf{ appearance:none; display:inline-grid; place-items:center; width:24px;
+  height:24px; min-width:0; min-height:0; margin:-6px 0 -6px 1px; padding:0; border:0; border-radius:50%;
+  background:none; box-shadow:none; color:var(--psv-sub); font-size:16px; line-height:1;
+  vertical-align:middle; cursor:help; }
+#task-container .psv .psv-inf:hover, #task-container .psv .psv-inf:focus{ color:var(--psv-azul);
+  background:var(--psv-trk); }
+#task-container .psv .psv-inf:focus{ outline:none; }
+#task-container .psv .psv-inf:focus-visible{ outline:2px solid var(--psv-azul); outline-offset:1px; }
+.psv-dica{ display:none; position:absolute; left:0; top:100%; z-index:30; width:max-content;
+  max-width:min(300px, 100%); padding-top:7px; }
+.psv-inf:focus + .psv-dica{ display:block; }
+@media (hover:hover){
+  .psv-inf:hover + .psv-dica, .psv-dica:hover{ display:block; }
+}
+/* `fx` = a pessoa fechou de propósito (Esc ou segundo clique) com o mouse ainda em cima do
+   ícone: o `:hover` deixa de valer até o mouse sair (quem põe e tira a marca é o .js) */
+.psv-inf.fx:not(:focus) + .psv-dica{ display:none; }
+.psv-dica-b{ display:block; padding:9px 12px; border-radius:9px; background:var(--text);
+  color:var(--psv-sup); font-size:12.5px; line-height:1.45; font-weight:500; }
+
+/* ── 3 · por representante: barra numa escala comum, com o risco da meta ─────────────────── */
+.psv-rank{ padding:18px 26px 12px; }
+.psv-r-cab{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:12px; margin-bottom:8px; }
+.psv .psv-tit{ margin:0; font-size:15px; font-weight:700; color:var(--text); }
+.psv-legs{ display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px 18px; }
+.psv-leg{ display:inline-flex; align-items:center; gap:7px; font-size:12px; color:var(--psv-sub); }
+/* `> i` = o risco da meta. Só o filho direto: a legenda das semanas tem um ✓ (<i>) lá dentro. */
+.psv-leg > i{ display:inline-block; width:2px; height:14px; background:var(--text); }
+.psv-r{ display:grid; align-items:center; column-gap:16px; padding:10px 0;
+  grid-template-columns:176px minmax(0, 1fr) 160px 172px 52px 18px;
+  border-top:1px solid var(--psv-fio); }
+/* a célula do nome: o nome (corta com "…") e as marcas das semanas na mesma linha, as marcas
+   encostadas à direita — formam uma coluna reta antes das barras */
+.psv-r-nome{ display:flex; flex-direction:column; gap:1px; min-width:0; font-size:14px;
+  font-weight:600; color:var(--text); }
+.psv-r-nl{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; }
+.psv-r-n{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* as ROTAS de cada um (eram "semanas"): cheio com ✓ = bateu a meta da rota · vazado = não
+   bateu · TRACEJADO com um tracinho (`.sm`) = a pessoa não tinha meta naquela rota.
+   A diferença está na forma (cheio com ✓ × só o contorno × tracejado), não só na cor. */
+.psv-ws{ display:inline-flex; flex:none; gap:4px; }
+.psv-w{ display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px;
+  border-radius:5px; border:1.5px solid var(--psv-lin); }
+.psv-w.ok{ background:var(--psv-ck); border-color:var(--psv-ck); color:var(--psv-ck-tx); }
+.psv-w .ti{ font-size:11px; font-weight:700; }
+.psv-w.sm{ border-style:dashed; color:var(--psv-sub); }
+.psv-w.sm i{ font-style:normal; font-size:11px; line-height:1; font-weight:700; }
+.psv-r-bar{ display:block; position:relative; height:10px; border-radius:5px;
+  background:var(--psv-trk-n); }
+.psv-r-bar i{ position:absolute; left:0; top:0; height:100%; border-radius:5px 4px 4px 5px;
+  background:var(--psv-azul); }
+.psv-r.ok .psv-r-bar i{ background:var(--psv-verde); }
+/* o risco da meta: mais alto que a barra e com um anel da cor da folha, para continuar
+   legível quando a barra passa por baixo dele */
+.psv-r-bar b{ position:absolute; top:-5px; width:2px; height:20px; margin-left:-1px;
+  background:var(--text); box-shadow:0 0 0 1.5px var(--psv-sup); }
+.psv-r-kg{ text-align:right; font-size:13px; color:var(--psv-sub); white-space:nowrap;
+  font-variant-numeric:tabular-nums; }
+.psv-r-dif{ text-align:right; white-space:nowrap; }
+.psv-r-pct{ text-align:right; font-size:14px; font-weight:700; color:var(--text);
+  font-variant-numeric:tabular-nums; }
+.psv-r-chk{ display:flex; align-items:center; justify-content:center; height:18px;
+  font-size:18px; line-height:1; color:var(--psv-verde-tx); }
+/* o TÍTULO DAS COLUNAS: uma linha com a mesma grade das pessoas (`.psv-r`), então cada título
+   cai em cima da coluna dele. Mesma letra dos títulos do histórico (`.psv-h-ch`). "Rotas" fica
+   centrado em cima dos quadrados (a largura vem do .js) e "% da meta" ocupa a coluna do
+   percentual mais a do ✓ (`.u`). Some quando cada pessoa vira três linhas (fim do arquivo). */
+.psv-r.psv-r-th{ padding:2px 0 8px; border-top:0; font-size:11.5px; font-weight:700;
+  letter-spacing:.04em; text-transform:uppercase; color:var(--psv-sub); white-space:nowrap; }
+.psv-r-th .r{ text-align:right; }
+/* sem vão entre "Representante" e "Rotas": a caixa de "Rotas" tem a largura dos quadrados e a
+   palavra é mais curta que ela, então a folga já existe (com os 10px de vão das linhas, as
+   duas palavras somavam 184px numa coluna de 176 e "Rotas" saía 8px para a direita) */
+.psv-r-th .psv-r-nl{ gap:0; }
+.psv-r-th .c{ flex:none; text-align:center; }
+.psv-r-th .u{ grid-column:5 / -1; }
+
+/* ── 4 · o HISTÓRICO: representante × positivação. Uma grade de colunas FIXAS (o nome, uma
+      coluna por positivação, "Bateu", a barra do acerto, o % e — só contando por semana — a
+      tendência). `--psv-nc` = quantas positivações · `--psv-cw` = largura de cada uma; os dois
+      vêm do .js, no `style` da grade. Com muitas positivações ela rola de lado DENTRO da folha
+      (`.psv-rolo`), sem empurrar a página.
+      Célula cheia (`--psv-cel`) com ✓ = bateu a meta do mês · célula clara com contorno = não
+      bateu. O número é sempre o % da meta. Contando por semana, a célula traz os mesmos
+      quadrados da lista (`.psv-w`). ───────────────────────────────────────────────────────── */
+.psv-hist{ padding:18px 26px 16px; }
+.psv-hist .psv-r-cab{ align-items:baseline; margin-bottom:14px; }
+.psv-h-tot{ font-size:13px; color:var(--psv-sub); font-variant-numeric:tabular-nums; }
+.psv-h-tot b, .psv-h-k b{ font-weight:700; color:var(--text); }
+.psv .psv-h-nota{ margin:-4px 0 14px; font-size:13px; color:var(--psv-sub); }
+.psv-h-nota b{ font-weight:700; color:var(--text); }
+.psv-rolo{ overflow-x:auto; }
+/* a largura mínima é a soma das colunas fixas + a barra no menor tamanho (70px) + os vãos:
+   116 + 72 + 70 + 44 + 3 vãos de 10 = 332, mais (largura + vão) por positivação; com a
+   tendência, mais 80 + 10. Com 6 positivações dá 896px (meta do mês) e 914px (semanas): cabe
+   sem rolar no corpo de 931px de uma janela de 1280 com o menu aberto. */
+.psv-h{ min-width:calc(332px + var(--psv-nc) * (var(--psv-cw) + 10px)); }
+.psv-h.tend{ min-width:calc(422px + var(--psv-nc) * (var(--psv-cw) + 10px)); }
+.psv-h-l{ display:grid; align-items:center; column-gap:10px; padding:5px 0;
+  grid-template-columns:116px repeat(var(--psv-nc), var(--psv-cw)) 72px minmax(70px, 300px) 44px;
+  border-top:1px solid var(--psv-fio); }
+.psv-h.tend .psv-h-l{
+  grid-template-columns:116px repeat(var(--psv-nc), var(--psv-cw)) 72px minmax(70px, 300px) 44px 80px; }
+.psv-h.sem .psv-h-l{ padding:9px 0; }
+/* o cabeçalho, em duas linhas: o MÊS (um rótulo por cima de todos os produtos daquele mês, com
+   um traço que mostra até onde ele vai) e, embaixo, o PRODUTO de cada coluna */
+.psv-h .psv-h-gr{ align-items:end; padding:0 0 6px; border-top:0; }
+.psv-h-mes{ padding-bottom:4px; border-bottom:2px solid var(--psv-lin); text-align:center;
+  font-size:13px; font-weight:700; color:var(--text); }
+.psv-h .psv-h-cab{ align-items:end; padding:0 0 10px; border-top:0; }
+.psv-h-ch{ font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--psv-sub); }
+.psv-h-ch.r{ text-align:right; }
+.psv-h-col{ min-width:0; text-align:center; }
+.psv-h-col span{ display:block; font-size:12.5px; font-weight:600; color:var(--text); white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; }
+.psv-h-col em{ display:block; margin-top:2px; font-size:11.5px; font-style:normal; font-weight:700;
+  color:var(--psv-sub); }
+.psv-h-n{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px;
+  font-weight:600; color:var(--text); }
+.psv-hc{ display:flex; align-items:center; justify-content:center; gap:4px; height:32px;
+  border-radius:7px; background:var(--psv-trk-n); box-shadow:inset 0 0 0 1.5px var(--psv-lin);
+  color:var(--text); font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.psv-hc.ok{ background:var(--psv-ck); box-shadow:none; color:var(--psv-ck-tx); }
+.psv-hc .ti{ font-size:14px; }
+.psv-hc.vz{ background:transparent; box-shadow:none; color:var(--psv-sub); font-weight:600; }
+/* contando por semana: os quadrados da lista, um pouco menores (14px) para seis positivações
+   caberem lado a lado */
+.psv-hs{ display:flex; justify-content:center; }
+.psv-hs .psv-ws{ gap:3px; }
+.psv-hs .psv-w{ width:14px; height:14px; border-radius:4px; }
+.psv-hs .psv-w .ti{ font-size:10px; }
+.psv-h-k{ text-align:right; font-size:13px; color:var(--psv-sub); white-space:nowrap;
+  font-variant-numeric:tabular-nums; }
+.psv-h-k.c{ text-align:center; }
+.psv-h-b{ height:10px; border-radius:5px; background:var(--psv-trk-ok); overflow:hidden; }
+.psv-h-b i{ display:block; height:100%; border-radius:0 5px 5px 0; background:var(--psv-verde); }
+.psv-h-p{ text-align:right; font-size:14px; font-weight:700; color:var(--text);
+  font-variant-numeric:tabular-nums; }
+/* a tendência: a seta E a palavra. (par 27) Só a SETA ganha cor, pedido dele: caindo = vermelho,
+   subindo = verde, estável = cor do texto. A palavra continua na cor do texto. */
+.psv-h-t{ display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600;
+  color:var(--text); white-space:nowrap; }
+.psv-h-t .ti{ font-size:16px; }
+.psv-h-t.sobe .ti{ color:var(--psv-verde-tx); }
+.psv-h-t.cai .ti{ color:var(--psv-verm-tx); }
+/* sem conta de tendência (a pessoa ficou fora de uma das metades): só um traço */
+.psv-h-t.vz{ color:var(--psv-sub); }
+.psv-h .psv-h-pe{ padding:11px 0 2px; border-top:2px solid var(--psv-lin); }
+.psv-h-pe .psv-h-n{ font-size:13.5px; font-weight:700; }
+.psv-h-leg{ margin-top:14px; }
+.psv-h-sw{ display:inline-block; width:14px; height:14px; border-radius:4px;
+  background:var(--psv-trk-n); box-shadow:inset 0 0 0 1.5px var(--psv-lin); }
+.psv-h-sw.ok{ background:var(--psv-ck); box-shadow:none; }
+
+/* ── 4b · o GRÁFICO da saúde, campanha a campanha — a aba GRÁFICOS (par 15). Um por vez (o
+      seletor fica na barra das abas), ocupando a folha inteira. No par 14 eram três
+      pequenos, lado a lado, em cima da grade do Histórico (regras no hub-positivacao14.css).
+      Em cima, o nome do indicador e a linha de apoio (`.psv-tit` / `.psv-sd-s`); a legenda
+      "dado real / exemplo" só aparece com o exemplo ligado.
+      O desenho (`.psv-ev-g`) é uma caixa de 220px: a linha é um <svg> esticado até as bordas
+      (`preserveAspectRatio="none"`, traço que não engrossa ao esticar) e os PONTOS são HTML
+      por cima, posicionados em % — assim continuam redondos. Cada ponto tem uma área de
+      24px para o mouse (`.psv-ev-h`), um anel da cor da folha e o NÚMERO em cima (todos os
+      pontos, a pedido do Diego), com fundo da cor da folha para a linha não passar por trás
+      das letras.
+      Ponto cheio = dado real · ponto VAZADO (`.ex`) = mês do exemplo: muda a forma, não a cor.
+      As linhas de apoio (0, metade e o teto) são fios claros; só a linha do dado tem cor.
+      Embaixo, duas réguas com as mesmas colunas dos pontos (`--psv-en` = quantos, vem do
+      .js): os MESES e, mais miúdos (`.p`), os PRODUTOS. ──────────────────────────────────── */
+.psv-ev .psv-r-cab{ align-items:flex-start; margin-bottom:0; }
+.psv-ev-g{ position:relative; height:220px; margin:40px 18px 0 46px;
+  border-bottom:1px solid var(--psv-fio); }
+.psv-ev-g::before, .psv-ev-g::after{ content:""; position:absolute; left:0; right:0; height:0;
+  border-top:1px dashed var(--psv-fio); }
+.psv-ev-g::before{ top:0; }
+.psv-ev-g::after{ top:50%; }
+.psv-ev-y{ position:absolute; right:calc(100% + 8px); font-size:11.5px; line-height:12px;
+  color:var(--psv-sub); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.psv-ev-y.t{ top:-6px; }
+.psv-ev-y.m{ top:calc(50% - 6px); }
+.psv-ev-y.b{ bottom:-6px; }
+.psv-ev-s{ position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; }
+.psv-ev-s polyline{ stroke:var(--psv-azul); stroke-width:2px; stroke-linejoin:round; stroke-linecap:round; }
+.psv-ev-h{ position:absolute; display:flex; align-items:center; justify-content:center;
+  width:24px; height:24px; margin:0 0 -12px -12px; }
+.psv-ev-p{ display:block; flex:none; width:10px; height:10px; border-radius:50%;
+  background:var(--psv-azul); box-shadow:0 0 0 2px var(--psv-sup); }
+.psv-ev-p.ex{ background:var(--psv-sup); border:2.5px solid var(--psv-azul); }
+.psv-ev-h b{ position:absolute; left:50%; bottom:calc(50% + 9px); transform:translateX(-50%);
+  padding:0 4px; border-radius:4px; background:var(--psv-sup); font-size:13px; line-height:16px;
+  font-weight:700; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums; }
+/* `.bx` = o ponto é um VALE da linha: o número vai embaixo dele (decidido no .js) */
+.psv-ev-h.bx b{ bottom:auto; top:calc(50% + 9px); }
+.psv-ev-x{ display:grid; grid-template-columns:repeat(var(--psv-en), minmax(0, 1fr));
+  margin:8px 18px 0 46px; font-size:12.5px; line-height:16px; font-weight:600; color:var(--text);
+  text-align:center; }
+.psv-ev-x span{ min-width:0; padding:0 2px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.psv-ev-x.p{ margin-top:1px; font-size:11.5px; line-height:14px; font-weight:400;
+  color:var(--psv-sub); align-items:start; }
+/* o PRODUTO: cada coluna é um contêiner, e é a largura DELA que decide. Coluna de 72px ou
+   mais: o nome quebra em até duas linhas, entre as palavras (antes era cortado com "…" logo
+   na primeira, mesmo sobrando lugar embaixo). Coluna mais estreita que isso (muitas campanhas
+   em tela pequena): continua numa linha só com "…" — quebrar ali partiria a palavra no meio.
+   O nome inteiro está sempre na dica do mouse. */
+.psv-ev-x.p span{ container-type:inline-size; }
+.psv-ev-x.p em{ display:block; font-style:normal; overflow:hidden; white-space:nowrap;
+  text-overflow:ellipsis; }
+@container (min-width:72px){
+  .psv-ev-x.p em{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+    white-space:normal; overflow-wrap:break-word; }
+}
+/* nenhuma campanha tem o número deste gráfico: uma linha dizendo isso, no lugar do desenho */
+.psv .psv-ev-vz{ margin:26px 0 10px; font-size:13px; color:var(--psv-sub); }
+
+/* ── 5 · a aba SKUs (par 23): duas folhas ──────────────────────────────────────────────────────
+      5a · VENDIDO POR SKU (`.psv-sk`): uma linha por SKU, na mesma cadência da lista de
+           representantes — nome · barra · kg · % do grupo · quantos venderam. Cinco colunas
+           FIXAS (menos a barra, que estica), com título em cima (`.psv-k-th`, a mesma letra
+           dos outros títulos de coluna).
+           A BARRA não tem trilho: ela compara os SKUs entre si (a maior é o SKU que mais
+           vendeu), não mede "quanto de um total" — um trilho diria que 100% é a largura toda.
+           Parte reta da esquerda (a base) e arredonda só na ponta. É azul, como tudo que é
+           "vendido" na tela; o verde continua reservado para "bateu a meta".
+           `.vz` = o grupo ainda não tem a venda por SKU: a linha traz só o nome e três "—".
+      5b · QUEM VENDEU CADA SKU (`.psv-x`): representante × SKU, em kg. Mora numa `.psv-hist`
+           (a moldura, o `.psv-rolo` que rola de lado e as letras `.psv-h-ch` / `.psv-h-n` /
+           `.psv-h-k` são os do Histórico). `--psv-nc` = quantos SKUs, vem do .js.
+           Célula com fundo azul-claro e o número = vendeu · "—" sem fundo = não vendeu. Quem
+           diz a diferença é o número × o traço; o fundo só ajuda a ver os buracos de longe
+           (é o mesmo `--psv-trk` dos medidores, sem contorno — não é marca de "bateu / não
+           bateu", que no Histórico tem contorno e cor cheia).
+           As colunas dos SKUs esticam por igual (mínimo de 60px: cabe "1.234" com folga); a
+           grade inteira tem um teto de largura para não ficar esparramada com poucos SKUs, e
+           um mínimo abaixo do qual rola de lado dentro da folha.
+           288px = o nome (116) + "SKUs" (72) + "Total" (84) + os dois vãos entre eles (16);
+           cada SKU soma a coluna mais um vão de 8 (60 + 8 = 68: com 8 SKUs a grade pede 832px
+           e cabe sem rolar no corpo de 905px de uma janela de 1200 com o menu aberto). ───── */
+.psv-sk{ padding:18px 26px 12px; }
+.psv-sk .psv-r-cab{ align-items:flex-start; margin-bottom:14px; }
+.psv-k{ display:grid; align-items:center; column-gap:16px; padding:10px 0;
+  grid-template-columns:minmax(0, 220px) minmax(0, 1fr) 88px 84px 124px;
+  border-top:1px solid var(--psv-fio); }
+/* (par 26) só o total do grupo por SKU, sem saber quem vendeu: sem a coluna "Representantes" */
+.psv-sk.sg .psv-k{ grid-template-columns:minmax(0, 220px) minmax(0, 1fr) 88px 84px; }
+/* (par 28) a coluna "Em caixas", logo depois do kg (só quando o grupo tem kg por caixa) */
+.psv-sk.cx .psv-k{ grid-template-columns:minmax(0, 220px) minmax(0, 1fr) 88px 100px 84px 124px; }
+.psv-sk.sg.cx .psv-k{ grid-template-columns:minmax(0, 220px) minmax(0, 1fr) 88px 100px 84px; }
+.psv-k-n{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px;
+  font-weight:600; color:var(--text); }
+.psv-k-bar{ display:block; height:10px; min-width:0; }
+.psv-k-bar i{ display:block; height:100%; min-width:3px; border-radius:0 4px 4px 0;
+  background:var(--psv-azul); }
+.psv-k-kg, .psv-k-cx, .psv-k-p{ text-align:right; white-space:nowrap; font-weight:700; color:var(--text);
+  font-variant-numeric:tabular-nums; }
+.psv-k-kg, .psv-k-cx{ font-size:13px; }
+.psv-k-p{ font-size:14px; }
+.psv-k-v{ text-align:right; font-size:13px; color:var(--psv-sub); white-space:nowrap;
+  font-variant-numeric:tabular-nums; }
+.psv-k-v b{ font-weight:700; color:var(--text); }
+/* " venderam": só aparece quando a linha perde o título das colunas (corpo estreito) */
+.psv-k-vs{ display:none; }
+.psv-k.vz .psv-k-kg, .psv-k.vz .psv-k-cx, .psv-k.vz .psv-k-p{ font-weight:600; color:var(--psv-sub); }
+.psv-k.psv-k-th{ padding:2px 0 8px; border-top:0; font-size:11.5px; font-weight:700;
+  letter-spacing:.04em; text-transform:uppercase; color:var(--psv-sub); white-space:nowrap; }
+.psv-k-th .r{ text-align:right; }
+.psv .psv-sk .psv-nv-v{ margin:12px 0 6px; padding-top:12px; border-top:1px solid var(--psv-fio); }
+
+.psv-x{ min-width:calc(288px + var(--psv-nc) * 68px); max-width:calc(288px + var(--psv-nc) * 128px); }
+.psv-x-l{ display:grid; align-items:center; column-gap:8px; padding:4px 0;
+  grid-template-columns:116px repeat(var(--psv-nc), minmax(60px, 1fr)) 72px 84px;
+  border-top:1px solid var(--psv-fio); }
+.psv-x .psv-x-cab{ align-items:end; padding:0 0 9px; border-top:0; }
+/* o nome curto do SKU: até duas linhas, quebrando entre as palavras ("Cebola e / Salsa 85g") */
+.psv-x-col{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; min-width:0;
+  overflow:hidden; overflow-wrap:break-word; text-align:center; font-size:12px; line-height:1.25;
+  font-weight:600; color:var(--text); }
+.psv-xc{ display:flex; align-items:center; justify-content:center; height:30px; border-radius:7px;
+  background:var(--psv-trk); color:var(--text); font-size:13px; font-weight:700;
+  font-variant-numeric:tabular-nums; }
+.psv-xc.vz{ background:transparent; color:var(--psv-sub); font-weight:600; }
+.psv-x .psv-x-pe{ padding:11px 0 2px; border-top:2px solid var(--psv-lin); }
+.psv-x-pe .psv-h-n{ font-size:13.5px; font-weight:700; }
+.psv-x-sw{ display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px;
+  border-radius:4px; background:var(--psv-trk); font-size:12px; line-height:1; font-weight:600;
+  color:var(--psv-sub); }
+.psv-x-sw.vz{ background:transparent; }
+
+/* cartão de semana estreito: as caixas descem para a linha de baixo (e o " · " some).
+   "Falta: 1.216 kg · 715 caixas" mede 162px; 185 deixa folga para números maiores. */
+@container psvsem (max-width:185px){
+  .psv-d-sep{ display:none; }
+  .psv-s-dif .psv-d-cx{ display:block; }
+}
+
+/* corpo estreito (menu aberto em tela pequena, celular) */
+/* a lista: cada representante vira três linhas — nome + semanas + percentual · barra · kg +
+   diferença. (Com as seis colunas lado a lado a barra ficaria com menos de 240px. Era 900px
+   até o par 7; subiu para 980 porque a coluna do nome alargou para caber as semanas.) */
+@container psvcorpo (max-width:980px){
+  .psv-r{ grid-template-columns:minmax(0, 1fr) auto 18px; row-gap:7px; }
+  .psv-r-nome{ grid-column:1; grid-row:1; }
+  .psv-r-nl{ justify-content:flex-start; gap:14px; }
+  .psv-r-pct{ grid-column:2; grid-row:1; }
+  .psv-r-chk{ grid-column:3; grid-row:1; }
+  .psv-r-bar{ grid-column:1 / -1; grid-row:2; }
+  .psv-r-kg{ grid-column:1; grid-row:3; text-align:left; }
+  .psv-r-dif{ grid-column:2 / -1; grid-row:3; justify-self:end; }
+  /* com três linhas por pessoa não há mais colunas para dar título */
+  .psv-r.psv-r-th{ display:none; }
+}
+/* o Resumo: abaixo de 980px de corpo o medidor das rotas ficaria com menos de 100px ao lado do
+   cartão do mês, então o mês sobe para uma linha só dele. Abaixo de 720 as cinco colunas da
+   rota não cabem: vira três linhas — nome + datas e o % · o medidor · "vendido de meta" e a
+   diferença (o mesmo arranjo da lista de representantes em corpo estreito). */
+/* a folha das rotas com menos de 730px por dentro (ao lado do mês com o menu lateral aberto,
+   ou sozinha em tela pequena): com as caixas na mesma linha o medidor ficaria com menos de
+   110px. A última coluna volta a 136px e as caixas descem para baixo do kg (o " · " some).
+   (par 25) Sem os kg a diferença é uma linha só e cabe nos 136px ("Faltou: 12.345 caixas"
+   mede 132); só o raro "menos de 1 caixa" não cabe, e aqui ele pode quebrar em duas linhas.
+   As duas regras de `.psv-d-sep`/`.psv-d-cx` ficam para o caso sem peso de caixa (kg).
+   ⚠️ Tem de vir ANTES da regra de 720px do corpo, que desfaz isto no arranjo de três linhas. */
+@container psvrotas (max-width:730px){
+  .psv-rt{ grid-template-columns:140px minmax(0, 1fr) 64px 152px 136px; }
+  .psv-rt .psv-d-sep{ display:none; }
+  .psv-rt .psv-d-cx{ display:block; white-space:normal; }
+}
+@container psvcorpo (max-width:980px){
+  .psv-res{ flex-direction:column; }
+  .psv-res > .psv-sem.mes{ flex:none; }
+}
+@container psvcorpo (max-width:720px){
+  .psv-rotas{ padding:4px 18px; }
+  .psv-rt{ grid-template-columns:minmax(0, 1fr) auto; row-gap:7px; padding:11px 0; }
+  .psv-rt-n{ grid-column:1; grid-row:1; }
+  .psv-rt-pct{ grid-column:2; grid-row:1; }
+  .psv-rt .psv-m{ grid-column:1 / -1; grid-row:2; }
+  .psv-rt-kg{ grid-column:1; grid-row:3; text-align:left; }
+  .psv-rt-dif{ grid-column:2; grid-row:3; }
+  /* aqui a diferença tem a linha quase toda: kg e caixas voltam a ficar lado a lado */
+  .psv-rt .psv-d-sep, .psv-rt .psv-d-cx{ display:inline; white-space:nowrap; }
+}
+/* (só a simulação do Ritmo) os cartões: cinco lado a lado só cabem com corpo largo. Abaixo
+   disso o do MÊS ocupa a linha inteira e as semanas ficam em 4 colunas; mais estreito, 2 × 2. */
+@container psvcorpo (max-width:940px){
+  .psv-sems{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
+  .psv-sem.mes{ grid-column:1 / -1; }
+}
+@container psvcorpo (max-width:760px){
+  .psv-sems{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+/* a saúde (a tira do Resumo): as três leituras, uma embaixo da outra (o fio passa de vertical
+   para horizontal) */
+@container psvcorpo (max-width:900px){
+  .psv-sd-g{ grid-template-columns:minmax(0, 1fr); }
+  .psv-sd-c, .psv-sd-c:last-child{ padding:18px 0 0; margin-top:18px; border-left:0;
+    border-top:1px solid var(--psv-fio); }
+  .psv-sd-c:first-child{ padding-top:0; margin-top:0; border-top:0; }
+  .psv-tp{ max-width:420px; }
+}
+/* a aba SKUs: com menos de 720px de corpo as cinco colunas não cabem (a barra ficaria com
+   menos de 90px). Cada SKU vira três linhas — nome e % · a barra · kg e "N de 14 venderam" —,
+   o mesmo arranjo da lista de representantes em corpo estreito; o título das colunas some. */
+@container psvcorpo (max-width:720px){
+  .psv-k, .psv-sk.sg .psv-k, .psv-sk.cx .psv-k, .psv-sk.sg.cx .psv-k{ grid-template-columns:minmax(0, 1fr) auto; row-gap:7px; }
+  .psv-k-n{ grid-column:1; grid-row:1; }
+  .psv-k-p{ grid-column:2; grid-row:1; }
+  .psv-k-bar{ grid-column:1 / -1; grid-row:2; }
+  .psv-k-kg{ grid-column:1; grid-row:3; text-align:left; }
+  .psv-k-v{ grid-column:2; grid-row:3; }
+  /* (par 28) as caixas ficam ao lado do kg; com elas, o "N de 14 venderam" desce uma linha */
+  .psv-k-cx{ grid-column:2; grid-row:3; }
+  .psv-sk.cx .psv-k-v{ grid-column:1 / -1; grid-row:4; text-align:left; }
+  .psv-k-vs{ display:inline; }
+  .psv-k.psv-k-th{ display:none; }
+  /* sem a venda, a linha é só o nome: os três "—" somem */
+  .psv-k.vz{ row-gap:0; }
+  .psv-k.vz > :not(.psv-k-n){ display:none; }
+}
+@container psvcorpo (max-width:640px){
+  .psv-rank, .psv-sk{ padding:16px 18px 10px; }
+  .psv-sd, .psv-hist{ padding:16px 18px 14px; }
+  /* o gráfico: mais baixo e com menos margem à direita */
+  .psv-ev-g{ height:180px; margin-right:8px; }
+  .psv-ev-x{ margin-right:8px; }
+}
+/* muito estreito: a diferença ganha uma linha só dela, à esquerda */
+@container psvcorpo (max-width:460px){
+  .psv-r-kg{ grid-column:1 / -1; }
+  .psv-r-dif{ grid-column:1 / -1; grid-row:4; justify-self:start; text-align:left; }
+  .psv-rt-kg{ grid-column:1 / -1; }
+  .psv-rt-dif{ grid-column:1 / -1; grid-row:4; text-align:left; }
+}
+
+/* ── 6 · NOVA CAMPANHA (par 18) ──────────────────────────────────────────────────────────────
+      O botão "Nova campanha" é um `.psv-bt` comum. O que é novo:
+      · `.psv-mes` — a etiqueta do mês quando vira seletor (um <select> com a cara da etiqueta,
+        mas com a borda cheia dos botões, para se ler como coisa de clicar);
+      · `.psv-in` — campo de texto e seletor do formulário;
+      · `.psv-bt-p` — o botão principal: azul cheio com a letra na cor da folha (nunca só a
+        cor: é também o único com fundo). `.psv-bt-x` — excluir: contorno e letra em vermelho;
+      · `.psv-form` — o formulário, numa folha de largura contida (não estica na tela larga);
+      · `.psv-nova` — a folha da campanha criada: mês, produtos em linhas e o estado dela.
+      O seletor `#task-container .psv` entra na frente porque o app tem regras próprias para
+      <select>, <input> e <button> dentro de `#task-container`. ───────────────────────────── */
+.psv-bt .ti{ font-size:15px; }
+#task-container .psv .psv-bt.psv-bt-p{ background:var(--psv-azul); border-color:var(--psv-azul);
+  color:var(--psv-sup); }
+#task-container .psv .psv-bt.psv-bt-x{ border-color:var(--psv-verm-tx); color:var(--psv-verm-tx); }
+#task-container .psv select.psv-mes{ appearance:auto; height:34px; min-height:32px; padding:0 8px 0 11px;
+  border-radius:9px; background:var(--psv-sup); border:1px solid var(--psv-lin); color:var(--text);
+  font:inherit; font-size:13px; font-weight:600; cursor:pointer; width:auto; max-width:100%; }
+#task-container .psv .psv-in{ appearance:none; box-sizing:border-box; width:100%; height:36px;
+  padding:0 11px; border-radius:9px; background:var(--psv-sup); color:var(--text);
+  border:1px solid var(--psv-lin); font:inherit; font-size:14px; font-weight:500; box-shadow:none; }
+#task-container .psv select.psv-in{ appearance:auto; cursor:pointer; }
+#task-container .psv .psv-in::placeholder{ color:var(--psv-sub); opacity:1; }
+#task-container .psv .psv-in:focus-visible,
+#task-container .psv select.psv-mes:focus-visible{ outline:2px solid var(--psv-azul); outline-offset:1px; }
+.psv-form{ width:100%; max-width:560px; padding:20px 22px 18px; }
+.psv-f-l{ display:grid; grid-template-columns:120px minmax(0, 1fr); gap:8px 16px; align-items:start;
+  margin-top:16px; }
+.psv-f-r{ padding-top:9px; font-size:13px; font-weight:700; color:var(--text); }
+.psv-f-ps{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
+.psv-f-p{ display:flex; gap:8px; width:100%; }
+.psv-f-p .psv-in{ flex:1 1 auto; min-width:0; }
+.psv-f-p .psv-bt{ flex:0 0 36px; width:36px; min-height:36px; }
+.psv-f-erro{ margin:14px 0 0; font-size:13px; font-weight:700; color:var(--psv-verm-tx); }
+.psv-f-fim{ display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:20px;
+  padding-top:16px; border-top:1px solid var(--psv-fio); }
+.psv-nova{ padding:20px 22px 18px; }
+.psv-nv-cab{ display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+  gap:12px 16px; }
+.psv-nv-ac{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.psv-nv-q{ font-size:13px; font-weight:700; color:var(--text); }
+.psv-nv-ps{ list-style:none; margin:16px 0 0; padding:0; border-top:1px solid var(--psv-fio); }
+.psv-nv-ps li{ padding:11px 0; border-bottom:1px solid var(--psv-fio); font-size:14px; font-weight:600;
+  color:var(--text); }
+.psv-nv-v{ margin:14px 0 0; font-size:13px; color:var(--psv-sub); }
+/* O CABEÇALHO é do app (hubHead, no index.html): uma linha só, com os botões da direita sem
+   encolher. Com "Nova campanha" + "Simular" + o mês eram ~370px de botões: no corpo de 320px
+   eles passavam da borda da página e o título ficava com largura zero, por baixo deles.
+   (O "Simular" saiu no par 19; a regra fica — o seletor do mês com nome comprido ainda pede.)
+   Daqui dá para consertar sem mexer no app, porque o estilo em linha de lá não fala de
+   `flex-wrap` nem de `max-width`: a linha do título passa a quebrar (os botões descem para a
+   linha de baixo quando não cabem ao lado do título) e os botões quebram entre si. */
+.psv div:has(> div > h2 > .psv-camp){ flex-wrap:wrap; }
+.psv div:has(> div > h2 > .psv-camp) > div + div{ flex-wrap:wrap; max-width:100%; }
+/* corpo estreito: o nome do campo sobe para cima dele */
+@container psvcorpo (max-width:520px){
+  .psv-f-l{ grid-template-columns:minmax(0, 1fr); gap:6px; }
+  .psv-f-r{ padding-top:0; }
+  .psv-form, .psv-nova{ padding:16px 18px 14px; }
+}
+
+/* ── (par 29) a COR DO CHECK, escolhida por cada pessoa (ver CORES_CK no .js) ─────────────────
+      `.ckc-<cor>` troca `--psv-ck` (o fundo do check) e `--psv-ck-tx` (o ✓ em cima). Vale na
+      RAIZ (`.psv.ckc-azul`: a tela toda) e em cada amostra da paleta (`.psv .ckc-rosa`), que se
+      pinta com a própria cor. Cada par fundo/✓ tem contraste ≥ 4,5 no claro e no escuro. */
+.psv.ckc-verde, .psv .ckc-verde{ --psv-ck:#17663a; --psv-ck-tx:#fff; }
+.psv.ckc-azul, .psv .ckc-azul{ --psv-ck:#1f5fa8; --psv-ck-tx:#fff; }
+.psv.ckc-rosa, .psv .ckc-rosa{ --psv-ck:#b8336a; --psv-ck-tx:#fff; }
+.psv.ckc-laranja, .psv .ckc-laranja{ --psv-ck:#b45309; --psv-ck-tx:#fff; }
+.psv.ckc-cinza, .psv .ckc-cinza{ --psv-ck:#4b5563; --psv-ck-tx:#fff; }
+body.dark .psv.ckc-verde, body.dark .psv .ckc-verde{ --psv-ck:#4ade80; --psv-ck-tx:#06280f; }
+body.dark .psv.ckc-azul, body.dark .psv .ckc-azul{ --psv-ck:#7aa7ee; --psv-ck-tx:#0b1f3d; }
+body.dark .psv.ckc-rosa, body.dark .psv .ckc-rosa{ --psv-ck:#f48fb1; --psv-ck-tx:#3a0a1e; }
+body.dark .psv.ckc-laranja, body.dark .psv .ckc-laranja{ --psv-ck:#fdba74; --psv-ck-tx:#3a1a02; }
+body.dark .psv.ckc-cinza, body.dark .psv .ckc-cinza{ --psv-ck:#cbd5e1; --psv-ck-tx:#111827; }
+/* o botão (ícone de paleta) e a grade que abre embaixo dele, encostada à direita */
+.psv-ckw{ position:relative; display:inline-flex; }
+.psv-ckb[aria-expanded="true"]{ border-color:var(--psv-azul); }
+.psv-ckp{ position:absolute; top:calc(100% + 6px); right:0; z-index:30; display:flex; flex-direction:column;
+  gap:8px; padding:10px 12px 12px; border-radius:12px; background:var(--psv-sup);
+  border:1px solid var(--psv-lin); box-shadow:0 8px 24px rgba(0,0,0,.16); }
+.psv-ckp-t{ font-size:12px; font-weight:700; color:var(--psv-sub); white-space:nowrap; }
+.psv-ckp-g{ display:grid; grid-template-columns:repeat(5, 30px); gap:8px; }
+/* cada amostra é um check de verdade, na cor dela; a escolhida ganha um anel em volta */
+#task-container .psv-ckc{ appearance:none; display:inline-flex; align-items:center; justify-content:center;
+  width:30px; height:30px; padding:0; border:0; border-radius:8px; cursor:pointer;
+  background:var(--psv-ck); color:var(--psv-ck-tx); font-size:17px; }
+#task-container .psv-ckc[aria-pressed="true"]{ box-shadow:0 0 0 2px var(--psv-sup), 0 0 0 4px var(--text); }
+#task-container .psv-ckc:focus-visible{ outline:2px solid var(--psv-azul); outline-offset:3px; }
+
+/* ── (par 30) o PRÊMIO da campanha (ver PREMIO no .js) ────────────────────────────────────────
+      Verde = ganhou · vermelho = deixou de ganhar, sempre com a palavra e o valor junto.
+   a) a faixa do RESUMO (`.psv-pr`): três cartões da equipe e, embaixo, um bloco por produto
+      com uma linha por rota. */
+.psv-pr{ padding:18px 26px 20px; }
+.psv-pr .psv-r-cab{ margin-bottom:14px; }
+.psv-pr-cs{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
+.psv-pr-c{ display:flex; flex-direction:column; gap:6px; padding:15px 18px; border-radius:12px;
+  border:1px solid var(--psv-fio); }
+.psv-pr-c.g{ background:color-mix(in srgb, var(--psv-verde) 12%, var(--psv-sup));
+  border-color:color-mix(in srgb, var(--psv-verde) 40%, var(--psv-sup)); }
+.psv-pr-c.p{ background:color-mix(in srgb, var(--psv-verm-tx) 10%, var(--psv-sup));
+  border-color:color-mix(in srgb, var(--psv-verm-tx) 35%, var(--psv-sup)); }
+.psv-pr-l{ font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--psv-sub); }
+.psv-pr-c.g .psv-pr-l, .psv-pr-c.g .psv-pr-v, .psv-pr b.g{ color:var(--psv-verde-tx); }
+.psv-pr-c.p .psv-pr-l, .psv-pr-c.p .psv-pr-v, .psv-pr b.p{ color:var(--psv-verm-tx); }
+.psv-pr-v{ font-size:30px; font-weight:800; line-height:1.1; color:var(--text); font-variant-numeric:tabular-nums; }
+.psv-pr-s{ font-size:12.5px; color:var(--psv-sub); }
+.psv-pr-s b{ font-weight:700; color:var(--text); }
+.psv-pr-m{ display:block; height:10px; border-radius:5px; overflow:hidden;
+  background:color-mix(in srgb, var(--psv-verm-tx) 22%, var(--psv-sup)); }
+.psv-pr-m i{ display:block; height:100%; background:var(--psv-verde); }
+.psv-pr-gs{ display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:14px; margin-top:14px; }
+.psv-pr-g{ display:flex; flex-direction:column; gap:9px; padding:14px 18px; border-radius:12px;
+  border:1px solid var(--psv-fio); }
+.psv-pr-gc{ display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 12px;
+  font-size:12.5px; color:var(--psv-sub); }
+.psv-pr-gc > b{ font-size:14px; font-weight:700; color:var(--text); }
+.psv-pr-r{ display:grid; grid-template-columns:56px minmax(0, 1fr) 150px; gap:12px; align-items:center; font-size:13px; }
+.psv-pr-n{ font-weight:600; color:var(--text); white-space:nowrap; }
+.psv-pr-b{ display:block; height:8px; border-radius:4px; overflow:hidden; background:var(--psv-trk-n); }
+.psv-pr-b i{ display:block; height:100%; background:var(--psv-verde); }
+.psv-pr-q{ text-align:right; white-space:nowrap; color:var(--psv-sub); font-variant-numeric:tabular-nums; }
+.psv-pr-q b{ font-weight:700; color:var(--text); }
+.psv-pr-q b.g{ color:var(--psv-verde-tx); }
+@container psvcorpo (max-width:720px){
+  .psv-pr{ padding:16px 16px 16px; }
+  .psv-pr-cs{ grid-template-columns:minmax(0, 1fr); }
+  .psv-pr-gs{ grid-template-columns:minmax(0, 1fr); }
+  .psv-pr-r{ grid-template-columns:52px minmax(0, 1fr) auto; }
+}
+/* b) as duas colunas da LISTA de representantes (`.psv-r.pm`): "Ganhou" e "Deixou de ganhar",
+      depois do ✓ do mês. Valor zerado (`.z`) fica apagado. Em corpo estreito (as três linhas
+      por pessoa) viram uma quarta linha, cada valor com a palavra na frente (`.psv-r-pl`). */
+.psv-r.pm{ column-gap:12px; grid-template-columns:176px minmax(0, 1fr) 150px 150px 52px 18px 72px 78px; }
+/* o título "Deixou de ganhar" quebra em duas linhas para a coluna poder ser estreita */
+.psv-r-th.pm > .r:last-child{ white-space:normal; line-height:1.2; }
+.psv-r.psv-r-th.pm{ align-items:end; }
+/* "% da meta" ia até o fim da grade (5 / -1); com o prêmio para nas colunas do % e do ✓ */
+.psv-r-th.pm .u{ grid-column:5 / 7; }
+.psv-r-pg, .psv-r-pp{ text-align:right; white-space:nowrap; font-size:13px; font-weight:700;
+  font-variant-numeric:tabular-nums; }
+.psv-r-pg{ color:var(--psv-verde-tx); }
+.psv-r-pp{ color:var(--psv-verm-tx); }
+.psv-r-pg.z, .psv-r-pp.z{ color:var(--psv-sub); font-weight:600; }
+.psv-r-pl{ display:none; font-weight:600; color:var(--psv-sub); }
+/* com as duas colunas a mais a barra aperta antes: as colunas apertam (vão de 12px, kg e diferença com 150px) para a barra
+   ainda ter ~150px no corpo de 985px (janela de 1280 com o menu aberto); as três linhas começam nos mesmos 980px
+   da lista sem prêmio */
+@container psvcorpo (max-width:980px){
+  .psv-r.pm{ grid-template-columns:minmax(0, 1fr) auto 18px; row-gap:7px; }
+  .psv-r.pm .psv-r-nome{ grid-column:1; grid-row:1; }
+  .psv-r.pm .psv-r-nl{ justify-content:flex-start; gap:14px; }
+  .psv-r.pm .psv-r-pct{ grid-column:2; grid-row:1; }
+  .psv-r.pm .psv-r-chk{ grid-column:3; grid-row:1; }
+  .psv-r.pm .psv-r-bar{ grid-column:1 / -1; grid-row:2; }
+  .psv-r.pm .psv-r-kg{ grid-column:1; grid-row:3; text-align:left; }
+  .psv-r.pm .psv-r-dif{ grid-column:2 / -1; grid-row:3; justify-self:end; }
+  .psv-r.pm .psv-r-pg{ grid-column:1; grid-row:4; text-align:left; }
+  .psv-r.pm .psv-r-pp{ grid-column:2 / -1; grid-row:4; justify-self:end; }
+  .psv-r.pm .psv-r-pl{ display:inline; }
+  .psv-r.pm.psv-r-th{ display:none; }
+}
