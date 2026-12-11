@@ -422,6 +422,16 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (ac) — PC da Empresa — Campanha: **botão Hoje** (par 55)
+"coloca um botao, um icone, HOJE, onde a ideia, é que quando apertar nele, tudo volta ao normal,
+ou seja, pro mes atual, sem filtro de mes e nem representante". Botão `.psv-hoje` (`data-hoje`) no
+cabeçalho, depois do seletor de período, nas duas campanhas: limpa `S.per`, `S.rep` e `S.ver`; a
+campanha e a aba ficam. Testado: Fernando + Todo o período no Histórico → Hoje → Novembro, Todos,
+16 linhas; em 1280 fica na mesma linha; console limpo.
+PENDENTE: aba GERAL (Foco + Atendimento). 5 mockups mostrados na conversa (1 mês a mês lado a
+lado · 2 duas linhas · 3 quadro rep × mês · 4 ficha única · 5 ranking somado); recomendei 1 + 4.
+O Diego ainda vai olhar e escolher — NÃO construir antes.
+
 ### 2026-12-11 (ab) — PC da Empresa — Campanha: **prêmio volta aos três cartões coloridos** (par 54)
 "poderiamos voltar aquele primeiro formato que voce criou, onde tinha os card com cor. Porém
 primeiro coloca o que estava em jogo e depois ganharam e deixaram de ganhar". premioHTML(): sai
