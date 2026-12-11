@@ -422,6 +422,22 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (i) — PC da Empresa — Campanha: **SKUs com acumulado** e **prêmio numa linha** (par 35)
+"Pode fazer o 1 e tbm esse da print, to cahando grande de mais, deuxa para uma linha só e não
+duas como tem ali" (o 1 = formato 1 dos 5 mockups da aba SKUs,
+claude.ai/artifact/2CFm18nwQRh1LA1kREXKe5; a print = a faixa "Prêmio da campanha").
+`index.html` aponta para `hub-positivacao35`.
+- **SKUs:** coluna "Acumulado" no fim (`.psv-sk.ac`, `.psv-k-ac`) e a frase "3 dos 6 SKUs fazem
+  76% do vendido. Os outros 3 somam 24%." (`.psv-k-fr`). `nTop` = quantos SKUs bastam para
+  passar de 75%; os demais ficam com a barra mais clara (`.psv-k.me`). A frase só aparece com
+  3 SKUs ou mais. Em corpo estreito a coluna some e a frase fica.
+- **Prêmio da campanha (Resumo):** uma linha de 4 quadros baixos — Ganharam · Deixaram de
+  ganhar · Estava em jogo · "Bateram por rota" (tabelinha produto × rota, `.psv-pr-t`). As
+  barras por rota do par 30 saíram; o R$ de cada rota ficou na dica do mouse da célula. Abaixo
+  de 900px de corpo vira 2 × 2. As regras `.psv-pr-g*` / `.psv-pr-r` ficaram sem uso no CSS.
+- Testado: Batata e Massa nos SKUs, Resumo em "Todos", 1280 e 760 sem vazar, console limpo.
+  Escuro não testado.
+
 ### 2026-12-11 (h) — PC da Empresa — Campanha: **Gráficos gerais, um ponto por mês** (par 34)
 "Aqui os indicadores, não serão por produtos, e sim, um geral, ou seja, de forma geral, como
 estamos indo mes a mesa" (vendo um ponto da Batata e outro da Massa em novembro).
