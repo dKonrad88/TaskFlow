@@ -422,6 +422,31 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (v) — PC da Empresa — Campanha › Foco: **julho a outubro de verdade + filtro de período** (par 48)
+"Agora vou trazer aqui, informações da campanha foco [...] de forma real. E dai pode tirar o simular
+e exemplo. E com isso, no filtro periodo, ja pode trazer os periodos [...] o mes a ser considerado,
+é o mes que tiver mais data dentro". Prints do Power BI. `index.html` → `hub-positivacao48`.
+- POSITIVACOES ganhou jul (Alfajor, Pipoca), ago (Massa, Paçoca — 5 rotas, `rota:[3,4,1,2,3]`),
+  set (Batata, Diversos) e out (Extrusados, Food Varejo). Sem kgPorCaixa (só Batata 1,7 e Massa
+  8,08): diferença em kg. Sem SKUs → a aba SKUs só aparece em novembro.
+- ⚠️ Agosto: o Regional não aparece nos prints (pulou do 571 para o 661) — ficou de fora. Perguntado.
+- ⚠️ PRÊMIO R$ 500: a "Bonificação" paga R$ 500 a quem tem meta de ATENDIMENTO ≤ 55 no mês (bate em
+  todos os casos visíveis; também confirma o corte "até 55" do Atendimento). Campo `meio` por
+  entrada; premioDe(P, m, nome). Novembro ganhou `meio:['Everson','José']` — o prêmio de novembro
+  no Resumo foi de R$ 19.000/56.000 (Batata) para R$ 18.500/52.000. Quem nunca ganhou foi deduzido
+  pela meta de atendimento (lista no comentário dos dados). A lista (Volume) também passou a usar
+  ganho/jogo em vez de rotas × PREMIO.
+- O mês do cabeçalho virou FILTRO DE PERÍODO (`S.per`, `<select data-mes>` com "p<mês>"), no Foco e
+  no Atendimento, e vale para os dois (doMes respeita). Aba "Resumo (mês atual)" → "Resumo".
+- Saíram os "Ver exemplo" (Histórico/Gráficos e SKUs): exBtHTML() devolve false e o de SKUs ficou
+  `(false)`. O código do exemplo e da simulação continua no arquivo, sem botão (o "Simular" já não
+  aparecia desde o par 19).
+- Histórico do Foco: 10 colunas (5 meses × 2 produtos) → a tabela ROLA para o lado em 1280
+  (`.psv-rolo`); Bateu/Acerto/Tendência ficam à direita.
+- Testado: os 5 períodos (Resumo, abas, prêmio conferido com os prints: out Extrusados R$ 26.000 /
+  31 rotas; jul Alfajor R$ 10.000 / 12), Valores, ficha (Fernando 5 meses), Atendimento com o
+  seletor, console limpo.
+
 ### 2026-12-11 (u) — PC da Empresa — Campanha: **ficha do representante** (par 47)
 "E se criasemos na aba representante, alguma analise, detalhada e especifica, por representante
 [...] num dia que ele vier, pode mostrar pra ele. [...] colocar um filtro junto com o filtro de
