@@ -422,6 +422,20 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (c) — PC da Empresa — Campanha: **cada pessoa escolhe a cor do check** (par 29)
+"Quero deixar um icone, com uma grade de cores ja pré selecionadas, que seria, o verde, azul, rosa,
+laranja, cinza. Onde a pessoa pudesse personalizar, qual cor, ela prefere ver os check".
+`index.html` aponta para `hub-positivacao29`.
+- Botão de paleta (`ti-palette`, `.psv-ckb`) na barra das abas **Representantes** e **Histórico**
+  (onde há check). Abre uma grade de 5 checks de amostra (`.psv-ckp`); a escolhida tem um anel.
+  Fecha ao escolher, no Esc, ao clicar fora (um ouvinte só, `ckFora()`) e ao trocar de aba.
+- A cor vira a classe `ckc-<cor>` na raiz `.psv`, que troca `--psv-ck`/`--psv-ck-tx` (claro e
+  escuro, contraste ≥ 4,5). Padrão: azul (o do par 27).
+- ⚠️ **Exceção ao "sem localStorage" desta tela:** a escolha fica em `localStorage['psv_cor_check']`
+  (gosto pessoal, por aparelho; não vai para a nuvem).
+- Testado: clique real no Rosa (rotas e Histórico pintam), lembra depois do F5, Esc, clicar fora,
+  foco volta ao botão, escuro, 600px sem vazar, console limpo.
+
 ### 2026-12-11 (b) — PC da Empresa — Campanha: **caixas na aba SKUs** (par 28)
 "Em Sku's, traga em caixas tbm, o vendido". `index.html` aponta para `hub-positivacao28`.
 - Coluna "Em caixas" depois do kg (`.psv-sk.cx` / `.psv-k-cx`) e o total no cabeçalho
