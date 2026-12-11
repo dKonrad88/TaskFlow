@@ -422,6 +422,17 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (k) — PC da Empresa — Campanha: prêmio **sem contorno** e Acerto de metas **em barras** (par 37)
+Dois pedidos do Diego sobre o par 36, no Resumo. `index.html` aponta para `hub-positivacao37`.
+- "Nao quero o contorno, faz igual no saude da campanha, coloca o divider só": no prêmio, o card
+  (`.psv-pu`) e os quadros dos produtos (`.psv-pg`) perderam borda e respiro; entre eles só um
+  fio vertical (deitado quando empilham, abaixo de 900 / 620px de corpo). Só CSS, no fim do arquivo.
+- "Esse traz em um formato diferente, ou seja, não em quadradinhos, talvez em barra lateral
+  tbm" (Acerto de metas): cada rota virou rota · barra (`.psv-wf-b`) · "6 de 28". Foi ELE quem
+  pediu a troca de formato. `C.nq`, `.psv-wf-q` e `.psv-q` ficaram sem uso.
+- Testado: Batata (5/7/5/2 de 14) e "Todos" (6/7/6/2 de 28) em 1280; 760 no escuro sem vazar;
+  console limpo.
+
 ### 2026-12-11 (j) — PC da Empresa — Campanha: **prêmio em um card + barras por rota** (par 36)
 Sobre o par 35 (tudo numa linha, com tabelinha de números): "Melhore aqui, quero manter a ideia
 do rota como era antes, com valor"; de 5 mockups (claude.ai/artifact/RyDXndUScASUwwKaPznydU)
