@@ -422,6 +422,11 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (p) — PC da Empresa — Campanha › Atendimento: meta da campanha em **65%** (par 42)
+"Coloca a meta de 65% no atendimento" (o Diego). Só o dado: `alvo:100` → `alvo:65` em ATEND.
+`index.html` aponta para `hub-positivacao42`. Testado: mês 73% verde, com "meta 65%" e o risco
+no medidor; Rota 1 (64%) vermelha, rotas 2, 3 e 4 verdes; console limpo.
+
 ### 2026-12-11 (o) — PC da Empresa — Campanha: a aba **ATENDIMENTO** ganhou conteúdo (par 41)
 O Diego: "Temos então a outra campanha, que é de atendimento, onde quero seguir a mesma ideia do
 FOCO, olhar item a item [...] o representante tenha um numero X de atendimentos [...] por rota,
