@@ -422,6 +422,21 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (j) — PC da Empresa — Campanha: **prêmio em um card + barras por rota** (par 36)
+Sobre o par 35 (tudo numa linha, com tabelinha de números): "Melhore aqui, quero manter a ideia
+do rota como era antes, com valor"; de 5 mockups (claude.ai/artifact/RyDXndUScASUwwKaPznydU)
+pediu uma 6ª — "coloca um card, com o estava em jogo, ganharam e deixaram de ganhar" — e depois
+"nesse formato de barras laterais, como foi a primeira versao". Aprovou: "Ótimo, essa opção
+mesmo". `index.html` aponta para `hub-positivacao36`.
+- `premioHTML`: à esquerda UM card (`.psv-pu`) — em jogo em cima, com a barra do que foi ganho;
+  embaixo Ganharam e Deixaram de ganhar. À direita um quadro por produto (`.psv-pg`), da mesma
+  altura, com uma linha por rota: barra · "5 de 14" · R$. Em "Todos", Batata e Massa lado a lado.
+- Abaixo de 900px de corpo o card sobe para uma linha só dele; abaixo de 620 os produtos
+  empilham. `.psv-pr-cs` / `.psv-pr-c` / `.psv-pr-t*` (par 35) e `.psv-pr-g*` (par 30) ficaram
+  sem uso no CSS.
+- Testado: Batata e "Todos" em 1280 (sem texto cortado, os três quadros com a mesma altura),
+  760 no escuro sem vazar, console limpo.
+
 ### 2026-12-11 (i) — PC da Empresa — Campanha: **SKUs com acumulado** e **prêmio numa linha** (par 35)
 "Pode fazer o 1 e tbm esse da print, to cahando grande de mais, deuxa para uma linha só e não
 duas como tem ali" (o 1 = formato 1 dos 5 mockups da aba SKUs,
