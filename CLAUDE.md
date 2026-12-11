@@ -422,6 +422,17 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (ae) — PC da Empresa — Campanha: **Resumo mais junto na tela larga** (par 57, só .css)
+O Diego, com 3 prints do Resumo em 1900px: "Quero tudo numa linha só, porém diminui os cards. E o
+card das rotas ali, tbm pode juntar um pouco mais a informações, ta tudo muito largo e desparelho.
+E o da saude tbm [...] nao precisam estar tao perto do divider". O .js 57 é o 56 (só o cabeçalho).
+- Prêmio (corpo ≥ 1300px, e só na folha que tem `.psv-pgs`): cartões de 200px e as rotas dos
+  grupos à direita deles, na mesma linha. O Geral continua com os cartões grandes.
+- Rotas (folha ≥ 1000px): colunas justas `150 · 1fr · 52 · 158 · 138`, vão de 22px (as do par 52
+  eram largas e deixavam vãos desiguais).
+- Saúde (corpo ≥ 1300px): `padding:0 44px` em cada coluna.
+Testado em 1900 (Batata, Todos, Todo o período, Atendimento, Geral) e 1280 (igual a antes); console limpo.
+
 ### 2026-12-11 (ad) — PC da Empresa — Campanha: **opção GERAL (Foco + Atendimento, mês a mês)** (par 56)
 O Diego escolheu o mockup 1 dos 5: "Pode ser esse mes a mesa, lado a lado, a opcao 01. Porém quero
 tbm mostrar, o quanto deixaram de ganhar. Pode consutrir". (A pendência do registro (ac) acabou.)
