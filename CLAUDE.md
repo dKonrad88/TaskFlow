@@ -422,6 +422,17 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (y) — PC da Empresa — Campanha: **toda a largura + representante em todas as abas** (par 51)
+"Aproveita toda a largura disponivel na tela, até perto do icone da FAB, que tem o K. Isso no
+atendimento e no foco. E no FOCO, tbm podemos colocar o filtro representante".
+- `.psv{ max-width:none }` (era 1280px) e, a partir de 1100px de janela, `padding-right:64px` — o
+  respiro do botão K (`#fab-create`, fixo). Em 1900px o conteúdo termina em 1796 e o K começa em
+  1807; o Histórico do Foco (10 colunas) cabe sem rolar.
+- O seletor de representante já existia no Foco, mas só na aba Representantes. Agora aparece em
+  todas as abas, nas duas campanhas; escolher um nome de outra aba leva para a ficha. Fora da aba
+  Representantes ele mostra "Todos os representantes".
+- `index.html` → `hub-positivacao51`. Testado em 1900, 1280 e 760; console limpo.
+
 ### 2026-12-11 (x) — PC da Empresa — Campanha › Atendimento: **julho** (par 50)
 "Julho" + 3 prints. Entrada nova em ATEND (`mes:'Julho 2026'`, `ate:55`, `rota:[3, 4, 1, 2]`);
 Regional sem válidos em 27/07 a 02/08 → 0. Confirma o `meio` (R$ 500) do Foco de julho, que eu
