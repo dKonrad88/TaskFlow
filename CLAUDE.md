@@ -422,6 +422,12 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (q) — PC da Empresa — Campanha: saiu a linha **"Equipe"** da lista de Valores (par 43)
+O Diego: "Essa parte em valores, onde tem la no final, equipe, essa linha pode tirar fora.
+Tanto em Atendimento como foco". valoresHTML() não desenha mais o total (o total segue no card
+do prêmio, no Resumo). `.psv-v-tot` ficou sem uso no CSS. `index.html` aponta para
+`hub-positivacao43`. Testado nas duas campanhas (última linha = uma pessoa); console limpo.
+
 ### 2026-12-11 (p) — PC da Empresa — Campanha › Atendimento: meta da campanha em **65%** (par 42)
 "Coloca a meta de 65% no atendimento" (o Diego). Só o dado: `alvo:100` → `alvo:65` em ATEND.
 `index.html` aponta para `hub-positivacao42`. Testado: mês 73% verde, com "meta 65%" e o risco
