@@ -422,6 +422,16 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (ah) — PC da Empresa — Campanha: **menos cor no Resumo** (par 60, só .css)
+"Aqui nao precisa de card, deixa somente o texto, e um divider, entre esses 3 e as rota do lado. E
+cor de fundo nao precisa, somente o valor dexa em verde e vermelho. Aqui em cima [as rotas], tbm
+nao precisa tanta cor, deixa algo mais leve." O .js 60 é o 59 (só o cabeçalho).
+- Prêmio: `.psv-pr-cs.c3 .psv-pr-c` sem fundo, borda e caixa; rótulo cinza, só o valor verde/vermelho;
+  na tela larga, `.psv-pgs` ganha `border-left` (o traço entre os três e as rotas). Vale no Geral também.
+- Rotas do Resumo: trilho da barra cinza neutro (`--psv-trk-n`, era rosa / verde-claro) e barra de 6px.
+  O cartão do mês (à esquerda) continua com o fundo de cor — ele não pediu para mexer.
+Testado em 1900 e 1280 (Todos e Batata); console limpo.
+
 ### 2026-12-11 (ag) — PC da Empresa — Campanha: **filtros dentro de um ícone; Nova campanha só no Geral** (par 59)
 "A parte de nova campanhar, deixa ele somente no geral. E temos que montar essa tela ainda, de como
 vai ser. Mas isso deixamos para logo, agora só poem o botao la. E tbm, tanto atedimento, quanto
