@@ -422,6 +422,23 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (z) — PC da Empresa — Campanha: **representante em todas as abas, Todo o período, tela larga, meses no Histórico** (par 52)
+Quatro mensagens seguidas do Diego, vendo o par 51:
+- "o filtro representante, precisa pegar todas as abas, resumo, tbm": `fonte()` agora filtra
+  (fora da aba Representantes) cada campanha para a linha da pessoa; `fonteToda()` = sem filtro
+  (seletor de pessoas e de período). O "pular para a ficha" do par 51 saiu: o nome fica na aba.
+- "Pode ter filtro de todo o periodo tbm": opção "Todo o período" (`S.per='todo'`) no seletor.
+  `periodo(lista)` monta UM grupo em que cada MÊS é uma "rota" (vendido e meta do mês somados);
+  o que é de rota (bateram, ganho, em jogo) vem pronto de calc() das campanhas reais (`_x`),
+  e `_fim` responde encerrou(). Foco: R$ 132.500 de R$ 447.000, 156 de 596 rotas (= Histórico).
+  Atendimento: R$ 154.500, 129 de 385. Ficha: "Rotas batidas 25 de 42 em 5 meses" (Fernando).
+- "agora que alargou, espichou tudo e ficou horrível": rotas do Resumo com colunas/vãos maiores
+  a partir de 1000px de folha; prêmio com UM grupo em duas colunas (≥1300px de corpo); lista de
+  Representantes com colunas maiores (≥1300px). Rótulo das linhas de mês 66px ("Novembro").
+- Histórico: "Entre os meses... um divider, ou cada mes uma cor (porem uma cor leve)" → um mês sim,
+  outro não, fundo leve (`.alt`, `::before` cortado pela linha). Uma cor só (cor por mês seria legenda).
+Testado em 1900, 1280 (nada rola) e no escuro; console limpo.
+
 ### 2026-12-11 (y) — PC da Empresa — Campanha: **toda a largura + representante em todas as abas** (par 51)
 "Aproveita toda a largura disponivel na tela, até perto do icone da FAB, que tem o K. Isso no
 atendimento e no foco. E no FOCO, tbm podemos colocar o filtro representante".
