@@ -422,6 +422,18 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (ad) — PC da Empresa — Campanha: **opção GERAL (Foco + Atendimento, mês a mês)** (par 56)
+O Diego escolheu o mockup 1 dos 5: "Pode ser esse mes a mesa, lado a lado, a opcao 01. Porém quero
+tbm mostrar, o quanto deixaram de ganhar. Pode consutrir". (A pendência do registro (ac) acabou.)
+- `CAMP` ganhou `['geral','Geral']`; `GE()`; em desenhar() o Geral vem antes dos outros ramos e
+  desenha só `geralHTML()` (sem abas). Cabeçalho: representante + Hoje (sem período: são todos os meses).
+- `geralDados()` soma, por mês, calc() de POSITIVACOES e de ATEND (bat, met, gan, jog), filtrando
+  pelo `repAtivo()`. Em cima, os três cartões do prêmio das duas juntas; embaixo, uma linha por mês:
+  Mês · Foco · Atendimento (barra de rotas batidas, %, "N de M rotas · R$") · Ganharam · Deixaram de
+  ganhar. Junho só tem Atendimento ("—" no Foco). `repsTodos()` no Geral = a união das duas listas.
+- Conferido: R$ 287.000 ganhos de R$ 855.000 (= 132.500 + 154.500), 285 de 981 rotas. Fernando:
+  R$ 38.500 de R$ 81.000. O filtro atravessa Foco ↔ Geral; Hoje limpa. 1900, 1280, 760 e escuro; console limpo.
+
 ### 2026-12-11 (ac) — PC da Empresa — Campanha: **botão Hoje** (par 55)
 "coloca um botao, um icone, HOJE, onde a ideia, é que quando apertar nele, tudo volta ao normal,
 ou seja, pro mes atual, sem filtro de mes e nem representante". Botão `.psv-hoje` (`data-hoje`) no
