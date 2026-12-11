@@ -422,6 +422,14 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (t) — PC da Empresa — Campanha › Atendimento: **agosto** (par 46)
+"Agosto" + 4 prints. Nova primeira entrada em ATEND (`mes:'Agosto 2026'`, `ate:55`).
+⚠️ Agosto tem CINCO rotas e a Rota 3 aparece duas vezes (03 a 09/08 e 31/08 a 06/09):
+`rota:[3, 4, 1, 2, 3]`, as duas ficaram, cada uma com a sua data. Linha 31 do relatório fora;
+Regional sem válidos em 24 a 30/08 → 0. `index.html` aponta para `hub-positivacao46`.
+Testado: Histórico Ago/Set/Out/Nov sem rolar em 1280 (9 de 60 no mês; 83 de 254 nas rotas),
+Patrick 3 de 5 em agosto; Gráficos 31% → 27% → 36% → 38%; console limpo.
+
 ### 2026-12-11 (s) — PC da Empresa — Campanha › Atendimento: **setembro** (par 45)
 "Setembro. Onde diz semana, é rota" + 3 prints. Nova primeira entrada em ATEND (`mes:'Setembro
 2026'`, corte do prêmio `ate:55`, como outubro). "Set. Sem 1 (4)" = a 4ª rota (mesmo
