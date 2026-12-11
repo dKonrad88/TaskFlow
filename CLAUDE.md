@@ -422,6 +422,16 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (ak) — PC da Empresa — Campanha: **Geral em cartões soltos; ordem Geral · Atendimento · Foco** (par 63)
+- Vendo o par 61 e mostrando os números do topo da tela Pedidos: "Em vez de deixar tudo dentro do
+  card e por um divider, faz diferente, deixa cada um num card diferente, e nao precisa outro card
+  no fundo deles." → a seção do prêmio do Geral ganhou a classe `.psv-pr-ge`: folha transparente,
+  título escondido (fica no aria-label), três cartões de ~225px lado a lado (quebram de linha se
+  faltar largura). As regras do par 61 (`:not(:has(.psv-pgs))`) seguem valendo para tamanho de letra.
+- "Coloca geral primeiro, dai atendimento e dai foco" → só a ORDEM em `CAMP`; a opção que abre
+  marcada não mudou (Foco).
+Testado em 1900 e 760; console limpo.
+
 ### 2026-12-11 (aj) — PC da Empresa — Campanha: **o botão dos filtros mostra o mês atual** (par 62)
 "Quando o filtro ta em hoje, pode aparecer o mes atual tbm" (o botão ficava só com o funil).
 acaoHTML(): `rot` = os filtros ativos + o mês à vista quando não há período escolhido; o botão
