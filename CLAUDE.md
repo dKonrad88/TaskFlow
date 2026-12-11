@@ -422,6 +422,30 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (o) — PC da Empresa — Campanha: a aba **ATENDIMENTO** ganhou conteúdo (par 41)
+O Diego: "Temos então a outra campanha, que é de atendimento, onde quero seguir a mesma ideia do
+FOCO, olhar item a item [...] o representante tenha um numero X de atendimentos [...] por rota,
+se ele atingir, ele ganha. quando a meta dele é até 50 e ele atinge, ele ganha 750 reais por
+rota, quando a meta dele fica entre 50 a 100, e ele passa, a meta é 1.500 por rota" + 3 prints
+do Power BI de novembro. `index.html` aponta para `hub-positivacao41`.
+- É a MESMA tela do Foco com outra lista: `ATEND` (mesmo formato de POSITIVACOES, 15 pessoas,
+  4 rotas). `fonte()` devolve ATEND quando `S.camp==='atend'` (`AT()`). Sem aba SKUs, sem "Nova
+  campanha", sem "Ver exemplo", sem o filtro de produto.
+- O "vendido" são os atendimentos VÁLIDOS (conferido no print: válidos ≥ meta ⇒ prêmio). A
+  coluna "Atendimentos" (todos) NÃO entrou — perguntado ao Diego se quer ver.
+- Unidade: `kg()` não escreve "kg" no atendimento; `suf()` põe "atendimentos" depois da meta;
+  dif() escreve "atend."; dica() diz "Atendimentos válidos".
+- PRÊMIO: `premioDe(P, m)` — fixo (PREMIO) no Foco; no atendimento `P.premio` ({ate:50,
+  menor:750, maior:1500}) pela meta da pessoa na rota. calc() agora soma `ganho` / `jogo` por
+  pessoa e por rota; premioMapa / premioHTML / valoresHTML usam esses valores (nada mais
+  multiplica rotas × PREMIO, fora o trecho `pm` do rankHTML, que ninguém chama).
+- `alvo:100` no atendimento (decisão minha): cartão e rotas verdes só com a meta batida; com
+  alvo ≥ 100 o cartão não escreve "meta 100%" nem desenha o risco.
+- Só primeiro nome, sem código e sem cidade ("Regional" = a linha 651 do relatório).
+- Testado: R$ 31.500 ganhos de R$ 81.000 (23 de 60 rotas, 9 de 15 pessoas), batendo com a
+  soma dos prints; lista Volume e Valores; Histórico e Gráficos abrem; Foco sem mudança
+  (R$ 19.000 / 21.000); 760 no escuro; console limpo.
+
 ### 2026-12-11 (n) — PC da Empresa — Campanha › Histórico: **tendência em etiqueta** e também em "Meta do mês" (par 40)
 `index.html` aponta para `hub-positivacao40`.
 - O Diego perguntou se fundo vermelho no "caindo" e verde no "subindo" ficaria muito; de um
