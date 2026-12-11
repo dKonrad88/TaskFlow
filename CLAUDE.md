@@ -422,6 +422,13 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (aj) — PC da Empresa — Campanha: **o botão dos filtros mostra o mês atual** (par 62)
+"Quando o filtro ta em hoje, pode aparecer o mes atual tbm" (o botão ficava só com o funil).
+acaoHTML(): `rot` = os filtros ativos + o mês à vista quando não há período escolhido; o botão
+escreve `rot`, mas `.on` (azul) continua dependendo só de `ativos`. Foco/Atendimento sem filtro:
+"Novembro 2026" em cinza; com representante: "Fernando · Novembro 2026" em azul. O Geral não tem
+mês: sem filtro, só o funil. Testado nas três opções, com rep, Todo o período e Hoje; console limpo.
+
 ### 2026-12-11 (ai) — PC da Empresa — Campanha › Geral: **prêmio menor e com divisores** (par 61, só .css)
 Vendo o prêmio do Geral depois do par 60 (três blocos espalhados na largura toda): "Diminui esse
 card, e coloca o divider". Regras em `.psv-pr:not(:has(.psv-pgs))` (a folha do prêmio SEM rotas ao
