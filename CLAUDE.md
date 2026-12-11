@@ -422,6 +422,25 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (e) — PC da Empresa — Campanha: **lista em Volume | Valores** e **"Todos" no Resumo** (par 31)
+"Pra não ficar algo tão poluido, e com tanta informação, traz um formato de ver, volumes e outro
+para ver valores" (vendo a lista do par 30) e "Nessa tela de resumo, tbm coloca o filtro, Todos,
+Batata e massa". `index.html` aponta para `hub-positivacao31`.
+- **Representantes:** seletor "Volume | Valores" na barra da aba (`S.modo`, `modoHTML`,
+  `PSV.modo()`; abre em Volume, só na memória). **Volume** = a lista de antes do par 30, sem as
+  colunas do prêmio (`.psv-r.pm` e o `pm` do rankHTML ficaram sem uso). **Valores** =
+  `valoresHTML` (`.psv-v*`): os quadrados das rotas de cada produto (em "Todos", Batata e Massa
+  lado a lado — o que faltava do mockup 2), barra ganhou × podia, "N de M", Ganhou, Deixou de
+  ganhar e a linha da Equipe. Ordem: quem ganhou mais primeiro.
+- **Resumo:** o filtro ganhou "Todos" (é o mesmo `S.item` das outras abas). Em "Todos" os
+  cartões e a Saúde usam a soma dos grupos (o `R` da lista) e o prêmio mostra todos; num grupo
+  só, o prêmio é só o dele (Batata R$ 19.000 de 56.000; Massa R$ 2.000 de 56.000).
+- ⚠️ Em "Todos" a diferença sai em kg (os grupos têm caixa de peso diferente) e o "Acerto de
+  metas" da Saúde dá 0 de 56, porque compara a soma dos kg com a soma das metas — não é a conta
+  do prêmio (21 de 112). Avisado ao Diego.
+- Testado: clique real nos dois seletores, valores conferidos, 1280, 760 escuro sem vazar,
+  demais abas abrem, console limpo. Mês aberto ("Ainda em jogo") continua sem teste.
+
 ### 2026-12-11 (d) — PC da Empresa — Campanha: **o prêmio em R$** (par 30)
 "cada representante, ganha 1.000 reais por rota por produto, ou seja, massa e batata, cada rota
 que ele atingiu, ele ganha 1.000 reais. Quero trazer essa informação, do que ele atingiu, e o
