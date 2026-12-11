@@ -422,6 +422,22 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (u) — PC da Empresa — Campanha: **ficha do representante** (par 47)
+"E se criasemos na aba representante, alguma analise, detalhada e especifica, por representante
+[...] num dia que ele vier, pode mostrar pra ele. [...] colocar um filtro junto com o filtro de
+periodo". Mockup inline aprovado ("Pode construir"). `index.html` aponta para `hub-positivacao47`.
+- Seletor `.psv-rep` (`S.rep`) no cabeçalho, ao lado do mês, SÓ na aba Representantes. "Todos os
+  representantes" = a lista de antes. Com um nome, a aba vira fichaHTML(): 4 números (meta do
+  mês · rotas batidas · ganhou/deixou · posição na equipe), rotas do mês, mês a mês (todas as
+  campanhas da fonte), "Nos N meses" (prêmio, rotas, melhor mês, tendência) e "Comparado com a
+  equipe". Volume/Valores e a paleta somem enquanto a ficha está aberta. Hook: `PSV.rep(nome|'')`.
+- Verde/vermelho do mês = a meta da campanha (`alvo`, 65% Atendimento / 51% Foco), igual ao cartão
+  do Resumo; linha tracejada no mês a mês. Rotas: verde = bateu.
+- ⚠️ Foco em "Todos": rotas e prêmio contam PRODUTO A PRODUTO (agg()), como se paga; só o % do mês
+  soma. A 1ª versão usava juntar() e dava 0 rotas ao Fernando — corrigido antes de publicar.
+- Testado: Atendimento (Fernando 88%, 2 de 4, R$ 3.000, 5º de 15; 4 meses R$ 7.500 de 25.500),
+  Foco Batata/Massa/Todos, Joel, volta para "Todos", 760 escuro sem estouro, console limpo.
+
 ### 2026-12-11 (t) — PC da Empresa — Campanha › Atendimento: **agosto** (par 46)
 "Agosto" + 4 prints. Nova primeira entrada em ATEND (`mes:'Agosto 2026'`, `ate:55`).
 ⚠️ Agosto tem CINCO rotas e a Rota 3 aparece duas vezes (03 a 09/08 e 31/08 a 06/09):
