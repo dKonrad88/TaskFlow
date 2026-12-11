@@ -422,6 +422,13 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (x) — PC da Empresa — Campanha › Atendimento: **julho** (par 50)
+"Julho" + 3 prints. Entrada nova em ATEND (`mes:'Julho 2026'`, `ate:55`, `rota:[3, 4, 1, 2]`);
+Regional sem válidos em 27/07 a 02/08 → 0. Confirma o `meio` (R$ 500) do Foco de julho, que eu
+tinha deduzido por agosto: quem tem meta ≤ 55 aqui é exatamente a lista. `index.html` →
+`hub-positivacao50`. Testado: julho 74% (meta 65%), prêmio R$ 26.250 em 21 de 60 rotas (bate com
+os prints), Histórico Jun–Nov (6 meses) sem rolar em 1280; console limpo.
+
 ### 2026-12-11 (w) — PC da Empresa — Campanha › Atendimento: **junho** (par 49)
 "Atendimento - Junho" + 4 prints. Nova primeira entrada em ATEND (`mes:'Junho 2026'`, `ate:55`),
 cinco rotas com a Rota 2 duas vezes: `rota:[2, 3, 4, 1, 2]`. Regional e Everson só têm as três
