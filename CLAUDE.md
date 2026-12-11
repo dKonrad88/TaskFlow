@@ -422,6 +422,15 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (w) — PC da Empresa — Campanha › Atendimento: **junho** (par 49)
+"Atendimento - Junho" + 4 prints. Nova primeira entrada em ATEND (`mes:'Junho 2026'`, `ate:55`),
+cinco rotas com a Rota 2 duas vezes: `rota:[2, 3, 4, 1, 2]`. Regional e Everson só têm as três
+últimas rotas → meta 0 nas duas primeiras. Linha 31 fora. O CORTE "até 55" ficou CONFIRMADO:
+Matheus, meta 55, ganhou R$ 750. Julho não veio (o Histórico pula de Jun para Ago).
+`index.html` → `hub-positivacao49`. Testado: período Junho no seletor, 78% (meta 65%), prêmio
+R$ 22.500 em 25 de 71 rotas (bate com os prints), ficha do Regional, Histórico/Gráficos com 5
+meses sem rolar; console limpo.
+
 ### 2026-12-11 (v) — PC da Empresa — Campanha › Foco: **julho a outubro de verdade + filtro de período** (par 48)
 "Agora vou trazer aqui, informações da campanha foco [...] de forma real. E dai pode tirar o simular
 e exemplo. E com isso, no filtro periodo, ja pode trazer os periodos [...] o mes a ser considerado,
