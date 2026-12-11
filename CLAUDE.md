@@ -422,6 +422,14 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-11 (ai) — PC da Empresa — Campanha › Geral: **prêmio menor e com divisores** (par 61, só .css)
+Vendo o prêmio do Geral depois do par 60 (três blocos espalhados na largura toda): "Diminui esse
+card, e coloca o divider". Regras em `.psv-pr:not(:has(.psv-pgs))` (a folha do prêmio SEM rotas ao
+lado = o Geral): blocos de 240px encostados à esquerda, valor de 22px (era 30), traço vertical
+entre eles, folha mais baixa (122px). Abaixo de 760px empilham e o traço some. O prêmio do
+Foco/Atendimento não muda (valor continua 30px). O .js 61 é o 60 (só o cabeçalho).
+Testado em 1900 e 760; console limpo.
+
 ### 2026-12-11 (ah) — PC da Empresa — Campanha: **menos cor no Resumo** (par 60, só .css)
 "Aqui nao precisa de card, deixa somente o texto, e um divider, entre esses 3 e as rota do lado. E
 cor de fundo nao precisa, somente o valor dexa em verde e vermelho. Aqui em cima [as rotas], tbm
