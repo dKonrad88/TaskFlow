@@ -422,6 +422,11 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (l) — PC da Empresa — Campanha: **dicas do (i) sem "Como ler"** (par 79)
+"Essa parte das informações, de como ler, pode tirar" → as 5 dicas do (i) (mês, rotas, prêmio, saúde,
+gráfico) ficam com dois tópicos: De onde vem · Para que serve. Testado em 1900 (Foco e
+Atendimento); console limpo.
+
 ### 2026-12-12 (k) — PC da Empresa — Campanha: **dicas do (i) brancas e curtas** (par 78)
 1. "Quando aperto no i, aparece as informações do indicador, pode tirar fora" → o cartão do mês não
    tem mais `title` (a dica do navegador abria por cima da do (i)); os cartões das rotas mantêm.
