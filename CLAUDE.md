@@ -422,6 +422,12 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (f) — PC da Empresa — Campanha › Resumo › Saúde: **"representantes" nas barras** (par 73)
+"escreve representantes atras de cada linha ali" (o "4 de 15" das barras do Acerto de metas).
+saudeHTML(): o `<b>` de cada `.psv-wf-l` agora é "4 de 15 <span class=psv-wf-u>representantes</span>"
+(singular quando o total é 1); `.psv-wf-u` em peso normal e cinza. Testado em Foco e Atendimento
+(1900), sem texto cortado; console limpo.
+
 ### 2026-12-12 (e) — PC da Empresa — Campanha › Representantes: **"Volume" vira "Atendimento" no Atendimento** (par 72)
 "Aqui em atendimento, o nome não é volume e sim atendimento". modoHTML(): o botão `data-modo="vol"`
 escreve "Atendimento" quando AT(); no Foco continua "Volume". Só o rótulo: `S.modo` continua 'vol'.
