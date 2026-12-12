@@ -422,6 +422,13 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (a) — PC da Empresa — Campanha › Histórico: **só por Rotas** (par 68)
+"Pode tirar o Meta do mes, e deixa somente Rotas, tanto foco como atendimento". `S.hist` nasce em
+'sem'; HIST = só ['sem','Rotas']; ctlHistHTML() perdeu o seletor (sobram os botões do exemplo e da
+cor do check, quando existem). O desenho "Meta do mês" segue em histHTML(), sem botão que leve até
+ele (PSV.hist('mes') já não aceita, porque 'mes' saiu de HIST). Testado: Foco (142 grupos de checks)
+e Atendimento (90); console limpo.
+
 ### 2026-12-11 (ao) — PC da Empresa — Campanha › Gráficos: **mais vida** (par 67)
 "De uma vida para os gráficos. estao apagados" (vendo os três lado a lado do par 64). Mesmo formato,
 mais acabamento em graficoHTML(): `.psv-ev-k` = o número do ÚLTIMO mês grande e azul entre o título
