@@ -422,6 +422,19 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (j) — PC da Empresa — Campanha: **filtro de representante sem ficha; Mês a mês no Resumo** (par 77)
+1. "Em representantes, quando Eu escolher um representante, não quero que aparece mas esses dados, e
+   sim, deixe os dados originais, porém só do representante filtrado." → fonte() filtra também a aba
+   Representantes; ela é a lista de sempre (Volume/Valores, ck) só com ele. fichaHTML() não é mais
+   chamada (ficou no código; o gráfico dela virou mesAMesGraf(P, nome, M)).
+2. "quando aplicar o filtro de representante, quero trazer esse gráfico de mes a mes no resumo tbm"
+   → `.psv-mm`, largura toda, embaixo da linha Prêmio/Saúde/Acerto, só com representante escolhido.
+3. "Apareceu um divider em cima da rota 1, tira" → o (i) das rotas (par 76) é o 1º filho da folha;
+   `.psv-rts-inf + .psv-rt{border-top:0}`.
+4. "Esse card [do mês] ... desproporcionais dentro, deixe melhor distribuido" → (i) colado no nome do
+   mês (o space-between o jogava para o meio), grupo à direita, respiro 8/10/12px entre as linhas.
+Testado em 1900 (Foco e Atendimento, com e sem Fernando); console limpo.
+
 ### 2026-12-12 (i) — PC da Empresa — Campanha › Resumo: **(i) explicativo em todos os cartões** (par 76)
 "Quero que coloque em todos os cards, um icone de informação, explicando, de onde vem os numeros,
 para que serve, como ler eles, e assim por diante. Isso no Atendimento e foco". infoBoxHTML(id,
