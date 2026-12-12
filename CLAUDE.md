@@ -422,6 +422,18 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (p) — PC da Empresa — Campanha: **Resumo em duas linhas; lista própria no filtro; nome da rota cortado** (par 83)
+1. "Quero tudo em duas linhas somente" → linha 1 = mês · Saúde · rotas (cartoesHTML ganhou o 5º
+   parâmetro `meio`; Saúde com clamp(220px, 18%, 260px)); linha 2 = `.psv-lin2` Prêmio · gráfico do
+   Acerto, meio a meio (gráfico 100px; o conteúdo do Prêmio centrado na altura). `.psv-lin3` sem uso.
+2. "Deixe essa parte do seletor, tbm mais moderna" → ddHTML(tipo, rótulo, ops) substitui os <select>
+   do filtro (representante e período): botão com setinha, lista `.psv-dd-l` com cantos, sombra, hover
+   azul claro e ✓ na escolhida; abre sem redesenhar (`.ab`), Esc fecha, setas andam. escolher(tipo, v)
+   faz a conta dos antigos onchange (que ficaram no ligar(), sem elemento).
+3. "Deu BUG em outubro, ou seja, a barra ficou por cima do nome" (Todo o período: "Outubro Extrusados e
+   Food Varejo") → `.psv-rt-n` overflow hidden e os produtos com "…" (texto inteiro no title).
+Testado em 1900 (Foco: mês, Todo o período, Fernando, X); console limpo.
+
 ### 2026-12-12 (o) — PC da Empresa — Campanha: **Resumo reorganizado; bolinhas por tendência; X no filtro** (par 82)
 1. "Tira essa parte do indicador [barras das rotas da Saúde], e vamos deixar só essa parte do %" +
    "o i de informação, deveria estar igual como os demais, ao lado do titulo" → saudeHTML(): só o
