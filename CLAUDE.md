@@ -422,6 +422,14 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (b) — PC da Empresa — Campanha › Resumo: **mais enxuto** (par 69)
+Apontando "Metade da equipe" + "Dependência" (Saúde) e as rotas de cada produto embaixo do Prêmio:
+"Tira fora da tela de resumo". saudeHTML() devolve só o Acerto de metas (`.psv-sd-g.so`, uma
+coluna de até 560px); `b` e `c` seguem montados, sem uso — os dois números continuam na aba
+Gráficos. premioHTML(): o bloco `.psv-pgs` ficou dentro de `(false ? ... : '')`, guardado para
+voltar fácil; o prêmio do Resumo agora é só os três valores (125px de altura).
+Testado: Batata, Todos, Atendimento, 1900 e 1280; console limpo.
+
 ### 2026-12-12 (a) — PC da Empresa — Campanha › Histórico: **só por Rotas** (par 68)
 "Pode tirar o Meta do mes, e deixa somente Rotas, tanto foco como atendimento". `S.hist` nasce em
 'sem'; HIST = só ['sem','Rotas']; ctlHistHTML() perdeu o seletor (sobram os botões do exemplo e da
