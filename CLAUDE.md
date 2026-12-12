@@ -422,6 +422,21 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (g) — PC da Empresa — Campanha: **prêmio do Atendimento "até 60"; regra no ícone; linha Total** (par 74)
+1. "Aqui a meta não é até 50 e sim 60" (Atendimento de novembro) → `ate:60`. ⚠️ MUDA OS VALORES:
+   novembro tem metas de 60, que passam a pagar R$ 750 por rota (antes R$ 1.500). Atendimento
+   novembro: em jogo 81.000 → 60.000, ganharam 31.500 → 27.000, deixaram 49.500 → 33.000 (o Geral
+   cai junto). Os meses de jun–out seguem com `ate:55`, que é o que o export mostrou; em outubro
+   uma meta 60 pagou R$ 1.500 (Geferson) — se a regra "até 60" valer para todos os meses, o dado
+   de outubro contradiz. Avisado.
+2. "E coloca esse texto dentro de um icone do lado do titulo premio da campanha" → a frase da regra
+   saiu da direita do cabeçalho do Prêmio e virou a dica de um (i) ao lado do título (`#psv-inf-pr`,
+   o mesmo desenho dos (i) da Saúde; dica de até 340px). Vale no Foco também.
+3. "Coloque um totalizador nessa coluna" (Representantes › coluna Atendimentos / Vendido) → linha
+   `.psv-r.tot` "Total" no fim de rankHTML(), só com essa coluna (Atendimento nov 2.825 de 3.880;
+   Foco Batata 3.719 kg de 6.402 kg). Não aparece no modo Valores.
+Testado em 1900; console limpo.
+
 ### 2026-12-12 (f) — PC da Empresa — Campanha › Resumo › Saúde: **"representantes" nas barras** (par 73)
 "escreve representantes atras de cada linha ali" (o "4 de 15" das barras do Acerto de metas).
 saudeHTML(): o `<b>` de cada `.psv-wf-l` agora é "4 de 15 <span class=psv-wf-u>representantes</span>"
