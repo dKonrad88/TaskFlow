@@ -422,6 +422,18 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (m) — PC da Empresa — Campanha: **(i) em todos os cartões; Prêmio por representante sem legenda** (par 80)
+1. "Essa ideia da informação, pode fazer em todos os cards, de toda a campanha" → infoBoxHTML()
+   também em: Geral (Estava em jogo `ge-jg`, Ganharam `ge-gn`, Deixaram de ganhar `ge-dx`, Mês a
+   mês `ge-mm`), Representantes (Por representante `rk`, Prêmio por representante `rkv`), Histórico
+   (`hist`) e o Mês a mês do representante no Resumo (`mm`). Dois tópicos, como no par 79.
+2. "esse 750 e 1500 na explicacao, sai por vai estar nas informações, e o check de bateu a meta, tbm
+   pode tirar" → a legenda à direita do Prêmio por representante saiu; a regra (premioTxt) abre o
+   "De onde vem" da dica `rkv`.
+3. "Essa informação esta muito colada, o titulo, com a parte de cima" → `.psv-rank` padding-top 26px
+   e 14px entre o título e o cabeçalho das colunas.
+Testado em 1900; console limpo.
+
 ### 2026-12-12 (l) — PC da Empresa — Campanha: **dicas do (i) sem "Como ler"** (par 79)
 "Essa parte das informações, de como ler, pode tirar" → as 5 dicas do (i) (mês, rotas, prêmio, saúde,
 gráfico) ficam com dois tópicos: De onde vem · Para que serve. Testado em 1900 (Foco e
