@@ -422,6 +422,17 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (k) — PC da Empresa — Campanha: **dicas do (i) brancas e curtas** (par 78)
+1. "Quando aperto no i, aparece as informações do indicador, pode tirar fora" → o cartão do mês não
+   tem mais `title` (a dica do navegador abria por cima da do (i)); os cartões das rotas mantêm.
+2. "nao quero o modal que aparece preto, e sim, branco, porém o incio [...] em azul e o restante da
+   explicacao preta" → `.psv .psv-dica-b` fundo `--psv-sup`, borda, sombra, texto `--text`; o título
+   de cada tópico (`.psv-dica-p b`) em `--psv-azul`, na própria linha. Vale para todas as dicas.
+3. "Achei as explicacoes muito grande, quero algo em tópico como fez, porém mais leve de ler, mais
+   curto" → 3 tópicos de uma frase (De onde vem · Para que serve · Como ler; "Como funciona" saiu)
+   nas 5 dicas; dica com 270px.
+Testado em 1900 (Atendimento); console limpo.
+
 ### 2026-12-12 (j) — PC da Empresa — Campanha: **filtro de representante sem ficha; Mês a mês no Resumo** (par 77)
 1. "Em representantes, quando Eu escolher um representante, não quero que aparece mas esses dados, e
    sim, deixe os dados originais, porém só do representante filtrado." → fonte() filtra também a aba
