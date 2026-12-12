@@ -422,6 +422,15 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (h) — PC da Empresa — Campanha › Resumo: **(i) no cartão do mês** (par 75)
+"Quero que coloque um icone de informação, e explique, que os 3.880 é a soma de todos os
+atendimentos dos representantes, e na frente o que de fato fizeram [...] de onde vem e como funciona
+e para que serve esse indicador." + "E explique como fazer uma leitura dele". infoMesHTML(o): (i) ao
+lado do nome do mês (`#psv-inf-mes`), dica de 340px com quatro partes — De onde vem / Como funciona /
+Para que serve / Como ler — usando os números do próprio cartão; texto do Foco fala em "metas de
+venda" e kg, o do Atendimento em "metas de atendimento" e atendimentos válidos.
+Testado: Atendimento e Foco, hover mostra a dica por cima das rotas; console limpo.
+
 ### 2026-12-12 (g) — PC da Empresa — Campanha: **prêmio do Atendimento "até 60"; regra no ícone; linha Total** (par 74)
 1. "Aqui a meta não é até 50 e sim 60" (Atendimento de novembro) → `ate:60`. ⚠️ MUDA OS VALORES:
    novembro tem metas de 60, que passam a pagar R$ 750 por rota (antes R$ 1.500). Atendimento
