@@ -422,6 +422,21 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (t) — PC da Empresa — Comercial › Rupturas: **totais, (i) e cartões no desenho da Campanha** (par `hub-rupturas2`)
+1. "Coloca um totalizador emabxio" (Representantes) + "Coloque um totalizador tbm" (Histórico) → linha
+   **Total** (`.rup-rl-tot`; no Histórico um `<tfoot>` `.rup-h-tot`, "Total · 12 meses"). Os % do total
+   saem das somas (não da média). ⚠️ O gerador inventado dos representantes NÃO fechava "com corte"
+   com o mês (1.042 × 905 em nov): `reps()` agora reparte `M.comCorte` (maiores restos) e fecha nos 12 meses.
+2. "segue a mesma ideia que em campanha, deixe os cards mais modernos, e coloca o icone de explicação"
+   → `infoHTML`/`tituloHTML` (o (i) + dica branca com títulos azuis, Esc/segundo clique fecha, igual
+   ao `infoBoxHTML` da Campanha) em: cartão do mês, os 4 indicadores, gráfico, Onde cortou, os 3
+   blocos da Saúde, Representantes e Histórico (10 no Resumo). Indicadores: título 14px (sem
+   maiúsculas) · linha cinza com o mês · número. A dica do navegador (title) saiu do cartão do mês;
+   na Saúde ficou só no número. Produtos ficou sem (i) (as linhas são lista, e o rolo corta a dica).
+3. "Esses dois percentuais são iguais?" (2,6% × 2,64%) → não: um é em UNIDADES, o outro em R$. O
+   cartão do mês passou a se chamar "Ruptura em unidades" e a mostrar 2 casas (2,60%), como o de R$.
+Testado em 1900 e 1280; console limpo.
+
 ### 2026-12-12 (s) — PC da Empresa — Campanha › Resumo: **Prêmio ocupando o cartão** (par 86)
 "premio da campanha, o carda esta vazio na direita. distribua melhor" → no Resumo as três colunas do
 Prêmio dividem o cartão inteiro (1fr cada; eram até 240px), número 30px. Em 1280: valor 22px e sem
