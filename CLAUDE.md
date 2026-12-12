@@ -422,6 +422,14 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (u) — PC da Empresa — Comercial › Rupturas: **limpeza** (par `hub-rupturas3`)
+- "Tira essa coluna" (print das etiquetas "±x p.p." do Histórico) → saem as etiquetas da última
+  coluna (linhas e Total); fica o % do mesmo mês do ano anterior. ⚠️ Se ele quis a coluna inteira,
+  é só tirar o `<th>` e o `<td>` de "% com corte, ano anterior" no histHTML.
+- "tira" (print) → sai o subtítulo "R$ cortado por linha" do Onde cortou e "12 meses · % dos
+  pedidos" do gráfico (o (i) explica os dois).
+Testado em 1900; console limpo.
+
 ### 2026-12-12 (t) — PC da Empresa — Comercial › Rupturas: **totais, (i) e cartões no desenho da Campanha** (par `hub-rupturas2`)
 1. "Coloca um totalizador emabxio" (Representantes) + "Coloque um totalizador tbm" (Histórico) → linha
    **Total** (`.rup-rl-tot`; no Histórico um `<tfoot>` `.rup-h-tot`, "Total · 12 meses"). Os % do total
