@@ -422,6 +422,19 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (q) — PC da Empresa — Campanha: **título no cartão do mês; filtro com várias escolhas** (par 84)
+1. "Coloca um titulo aqui, porém um titulo intuitivo [...]" (cartão do mês) → `.psv-sem-t` "Meta de
+   venda da equipe" (Foco) / "Meta de atendimento da equipe" (Atendimento), com o (i); embaixo, em
+   cinza, o período (Novembro / Todo o período / Out + Nov 2026) e o grupo.
+2. "No filtro tanto periodo como representante, quero poder ter a opcao de escolher mais que um tbm"
+   → `S.rep` = null | nome | [nomes]; repsAtivos() (lista) e repAtivo() (só quando há UM: Mês a mês
+   do representante, textos no singular). `S.per` = null | 'todo' | mês | [meses]; doMes() com 2+
+   meses usa periodo() da lista recortada e chama de perRot() ("Set + Out + Nov 2026"). ddHTML(…,
+   multi, txt): quadradinhos, a 1ª linha (Todos / Todo o período) separada; a lista fica aberta entre
+   cliques (`S.ddAb`). Sem período escolhido, marcar outro mês SOMA ao mês à vista. Geral filtra pelos
+   representantes escolhidos.
+Testado em 1900 (Foco, Atendimento, Geral; Resumo, Representantes, Histórico); console limpo.
+
 ### 2026-12-12 (p) — PC da Empresa — Campanha: **Resumo em duas linhas; lista própria no filtro; nome da rota cortado** (par 83)
 1. "Quero tudo em duas linhas somente" → linha 1 = mês · Saúde · rotas (cartoesHTML ganhou o 5º
    parâmetro `meio`; Saúde com clamp(220px, 18%, 260px)); linha 2 = `.psv-lin2` Prêmio · gráfico do
