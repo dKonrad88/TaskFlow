@@ -422,6 +422,9 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (n) — PC da Empresa — Campanha: **Saúde sem "representantes"** (par 81)
+"Tira representante" → as barras da Saúde voltam a "4 de 15" (desfaz o par 73). Testado; console limpo.
+
 ### 2026-12-12 (m) — PC da Empresa — Campanha: **(i) em todos os cartões; Prêmio por representante sem legenda** (par 80)
 1. "Essa ideia da informação, pode fazer em todos os cards, de toda a campanha" → infoBoxHTML()
    também em: Geral (Estava em jogo `ge-jg`, Ganharam `ge-gn`, Deixaram de ganhar `ge-dx`, Mês a
