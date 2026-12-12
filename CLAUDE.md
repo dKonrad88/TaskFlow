@@ -422,6 +422,11 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (e) — PC da Empresa — Campanha › Representantes: **"Volume" vira "Atendimento" no Atendimento** (par 72)
+"Aqui em atendimento, o nome não é volume e sim atendimento". modoHTML(): o botão `data-modo="vol"`
+escreve "Atendimento" quando AT(); no Foco continua "Volume". Só o rótulo: `S.modo` continua 'vol'.
+Testado: Foco "Volume | Valores", Atendimento "Atendimento | Valores", troca ida e volta; console limpo.
+
 ### 2026-12-12 (d) — PC da Empresa — Campanha: **Resumo redistribuído com o gráfico; aba Gráficos saiu; Geral com Atendimento primeiro** (par 71)
 Três pedidos seguidos:
 1. "Agora deixe tudo isso em uma linha" (Prêmio e Saúde, um embaixo do outro no par 70).
