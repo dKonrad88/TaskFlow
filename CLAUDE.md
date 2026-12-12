@@ -422,6 +422,20 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (o) — PC da Empresa — Campanha: **Resumo reorganizado; bolinhas por tendência; X no filtro** (par 82)
+1. "Tira essa parte do indicador [barras das rotas da Saúde], e vamos deixar só essa parte do %" +
+   "o i de informação, deveria estar igual como os demais, ao lado do titulo" → saudeHTML(): só o
+   Acerto (número + "X de Y metas de rota batidas"); o (i) `sd` foi para o título "Saúde da campanha".
+2. "E reorganiza novamente os cards" → `.psv-lin2` = Saúde (largura do cartão do mês) + Prêmio numa
+   linha, espelhando a linha de cima; `.psv-lin3` = gráfico do Acerto, largura toda. `.psv-lin` /
+   `.psv-lin-e` ficaram sem uso. Abaixo de 860px a linha 2 empilha.
+3. "as bolinhas mudem de cor, azul se manteve, vermelho se caiu e verde se subiu, mas mudar só a cor
+   da bolinha" → graficoHTML(): `.psv-ev-h.su` / `.cai` contra o mês anterior (o 1º fica azul);
+   só o fundo do `.psv-ev-p` (e o halo do último) muda. O Mês a mês do representante não mudou.
+4. "tire o HOJE de dentro, e [...] crie um X [...] que basicamente, seria o HOJE" → o botão Hoje
+   saiu da caixinha; `.psv-fz` (X, `data-hoje`) na ponta do botão do funil, só com filtro valendo.
+Testado em 1900 e 1280 (Atendimento, Foco, com e sem Adelmo); console limpo.
+
 ### 2026-12-12 (n) — PC da Empresa — Campanha: **Saúde sem "representantes"** (par 81)
 "Tira representante" → as barras da Saúde voltam a "4 de 15" (desfaz o par 73). Testado; console limpo.
 
