@@ -422,6 +422,16 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (i) — PC da Empresa — Campanha › Resumo: **(i) explicativo em todos os cartões** (par 76)
+"Quero que coloque em todos os cards, um icone de informação, explicando, de onde vem os numeros,
+para que serve, como ler eles, e assim por diante. Isso no Atendimento e foco". infoBoxHTML(id,
+partes, rótulo) = (i) + dica `.psv-dica-x` (340px) em parágrafos De onde vem / Como funciona / Para
+que serve / Como ler, com os números do próprio cartão. Agora com (i): cartão do mês (par 75),
+folha das rotas (`.psv-rts-inf`, canto de cima à direita, dica abre para a esquerda; a folha ganhou
+padding-right 44px), Prêmio (a regra do par 74 virou o "De onde vem"), Saúde › Acerto de metas
+(substitui o INFO 'a' curto) e o gráfico do Acerto de metas. Textos distintos Foco/Atendimento.
+Testado: Foco e Atendimento, as 5 dicas abrem; console limpo.
+
 ### 2026-12-12 (h) — PC da Empresa — Campanha › Resumo: **(i) no cartão do mês** (par 75)
 "Quero que coloque um icone de informação, e explique, que os 3.880 é a soma de todos os
 atendimentos dos representantes, e na frente o que de fato fizeram [...] de onde vem e como funciona
