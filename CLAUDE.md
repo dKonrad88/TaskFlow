@@ -422,6 +422,18 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (r) — PC da Empresa — Campanha › Resumo: **mês · Acerto · Prêmio em cima; rotas · gráfico embaixo** (par 85)
+1. "Olha como esta desparelho, deixe os cards, na mesma disposicao de layout" → cartão do mês e o da
+   Saúde com o mesmo desenho e as mesmas medidas: título (14px) · linha cinza (12,5px) · número
+   (34px) · texto, tudo começando no topo; conferido: as quatro linhas na mesma altura.
+2. "Precio da campanha joga pra rota e joga pra baixo" → linha 1 = mês · Saúde · Prêmio (`.psv-res`,
+   montado no painelHTML com cartoesLista); linha 2 = rotas · gráfico do Acerto (`.psv-lin2`).
+3. "E colcoa titulo nas rotas. Tudo precisa titulo" → `.psv-rts-cab` "Venda por rota" / "Atendimentos
+   por rota" (em período: "… por mês"), com o (i) ao lado (saiu do canto).
+4. "Em saude da campanha, tira esse titulo, e deixa o titulo acerto de metas" → o cartão se chama
+   "Acerto de metas" (com o (i)); a linha cinza é o período, como no cartão do mês.
+Testado em 1900 (Foco e Atendimento); console limpo.
+
 ### 2026-12-12 (q) — PC da Empresa — Campanha: **título no cartão do mês; filtro com várias escolhas** (par 84)
 1. "Coloca um titulo aqui, porém um titulo intuitivo [...]" (cartão do mês) → `.psv-sem-t` "Meta de
    venda da equipe" (Foco) / "Meta de atendimento da equipe" (Atendimento), com o (i); embaixo, em
