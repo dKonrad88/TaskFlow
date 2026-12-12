@@ -422,6 +422,20 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (d) — PC da Empresa — Campanha: **Resumo redistribuído com o gráfico; aba Gráficos saiu; Geral com Atendimento primeiro** (par 71)
+Três pedidos seguidos:
+1. "Agora deixe tudo isso em uma linha" (Prêmio e Saúde, um embaixo do outro no par 70).
+2. "Gráficos tira fora, e deixa somente o grafico acerto de metas, no resumo junto, dai pode
+   redistribuir de novo com o gráfico." → a aba Gráficos saiu de ABAS (com Metade da equipe e
+   Dependência; graficosHTML/ctlGrafHTML ficaram sem uso; irAba('graf') vira Resumo). No Resumo,
+   `.psv-lin` = duas colunas da mesma altura: à esquerda `.psv-lin-e` (Prêmio em cima da Saúde, o
+   Acerto em duas colunas: número | barras das rotas), à direita graficoHTML(H, 'a'). Por isso o
+   `historico()` agora também roda na aba Resumo. Abaixo de 1100px de corpo tudo empilha (em 1280
+   de janela já empilha).
+3. "Nas barras, traga primeiro atendimento e dai foco" (Geral › Mês a mês) → barra e linha de rotas
+   do Atendimento antes das do Foco.
+Testado: Batata, Todos, Atendimento, Geral, 1900 e 1280; console limpo.
+
 ### 2026-12-12 (c) — PC da Empresa — Campanha: **sem a meta da campanha; cartão do mês azul fraco** (par 70)
 "Meta tbm não terei mais, e nao iremos mais ter a funcao de ficar verde ou vermelho o card. Deixa
 em um azul fraco" (apontando o "meta 51%" e o cartão do mês verde). alvoCls() agora devolve sempre
