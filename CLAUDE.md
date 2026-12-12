@@ -422,6 +422,13 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (s) — PC da Empresa — Campanha › Resumo: **Prêmio ocupando o cartão** (par 86)
+"premio da campanha, o carda esta vazio na direita. distribua melhor" → no Resumo as três colunas do
+Prêmio dividem o cartão inteiro (1fr cada; eram até 240px), número 30px. Em 1280: valor 22px e sem
+quebra (`white-space:nowrap`); as rotas, agora na metade da linha 2, passam ao arranjo de três linhas
+por rota quando a folha tem ≤620px (`@container psvrotas`) — antes o "Faltou" vazava para o gráfico.
+Testado em 1900 e 1280 (Atendimento); console limpo.
+
 ### 2026-12-12 (r) — PC da Empresa — Campanha › Resumo: **mês · Acerto · Prêmio em cima; rotas · gráfico embaixo** (par 85)
 1. "Olha como esta desparelho, deixe os cards, na mesma disposicao de layout" → cartão do mês e o da
    Saúde com o mesmo desenho e as mesmas medidas: título (14px) · linha cinza (12,5px) · número
