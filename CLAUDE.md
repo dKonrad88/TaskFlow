@@ -422,6 +422,15 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (c) — PC da Empresa — Campanha: **sem a meta da campanha; cartão do mês azul fraco** (par 70)
+"Meta tbm não terei mais, e nao iremos mais ter a funcao de ficar verde ou vermelho o card. Deixa
+em um azul fraco" (apontando o "meta 51%" e o cartão do mês verde). alvoCls() agora devolve sempre
+'' (o corpo antigo ficou abaixo do `return`): somem o "meta 51%", o risco no medidor e o
+verde/vermelho do cartão e das rotas — rota batida (100%) continua verde pela regra antiga do `.ok`.
+CSS: `.psv-sem.mes` com fundo azul 7% e borda azul 28%, número e medidor sempre azuis. O "Faltou"
+continua vermelho. ⚠️ O campo de meta (%) do formulário de Nova campanha continua no código.
+Testado: claro e escuro; console limpo.
+
 ### 2026-12-12 (b) — PC da Empresa — Campanha › Resumo: **mais enxuto** (par 69)
 Apontando "Metade da equipe" + "Dependência" (Saúde) e as rotas de cada produto embaixo do Prêmio:
 "Tira fora da tela de resumo". saudeHTML() devolve só o Acerto de metas (`.psv-sd-g.so`, uma
