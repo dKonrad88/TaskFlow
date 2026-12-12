@@ -422,6 +422,11 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-12 (w) — PC da Empresa — Comercial › Rupturas: Histórico sem a coluna do ano anterior (par `hub-rupturas5`)
+"Tira toda coluna" → sai a coluna "% com corte, ano anterior" do Histórico (título, linhas e Total); o
+(i) do Histórico foi reescrito. O mesmo mês do ano passado continua só no bloco da Saúde do Resumo.
+Testado em 1900; console limpo.
+
 ### 2026-12-12 (v) — PC da Empresa — Comercial › Rupturas: sem o subtítulo do Histórico (par `hub-rupturas4`)
 "tira o (do mais recente para o mais antigo)" → saiu o subtítulo do "Mês a mês". Ele não respondeu se
 a coluna "% com corte, ano anterior" fica (ficou, só com o número). Testado em 1900; console limpo.
