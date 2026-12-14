@@ -422,6 +422,30 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (b) — PC da Empresa — Financeiro › Contas a receber: **PMR, PMA, juros** + colunas que **ordenam e mudam de lugar** (a pagar e a receber)
+"No contas a receber tbm, quero o indicador de prazo médio de recebimento, tbm o PMA (prazo médio de
+atraso), indicador de juros pagos, e uma coluna tbm, de juros e multa pago, tbm quero uma coluna do formato
+de escolha de pagamento, e qual parcela […] Titulo/Parcela. Tanto contas a pagar e a receber, quero poder
+ordenar cada coluna e mover as colunas".
+- **Dado (fictício) `_FIN_RC`:** campo 4 = parcela `"k/n"`, campo 10 = condição, campo 11 = juros+multa;
+  emissão refeita como no a pagar (RC-PARC-70 = acordo em 4x emitido em 14/09; RC-2029, o do ano errado,
+  ficou como estava). Baixa parcial com juros em RC-2002 (R$ 18,60), RC-2003 (9,80) e RC-2004 (24,30) —
+  saldo recalculado. Os agregados `_FIN_*M/RCC/RCV` não são usados por nenhuma tela (conferido) e não mudaram.
+- **Cartões novos (a receber):** Prazo médio de recebimento (emissão→vencimento, pesado pelo valor; sem o
+  título > 540 dias do aviso) · Prazo médio de atraso (vencidos em aberto, dias de atraso pesados pelo
+  saldo, em vermelho) · Juros e multa pagos (soma + nº de títulos). Em tela ≥ 1500px os cartões do
+  Financeiro cabem numa linha (`#fin-kpis`, flex 1 1 0); abaixo quebram como antes.
+- **Tabelas:** `_finCols(aba)` = lista de colunas [chave, título, campo de ordenação, numérica, célula];
+  `_finTabelaHTML` monta por ela. Toda coluna ordena (Situação ordena por dias, Título/Parcela por
+  `parK`). **Arrastar o título** muda a coluna de lugar (`_finColDrag*`, classes `.tt-th-draggable` /
+  `.tt-col-dragover` das Tarefas); a ordem fica em `localStorage` `fin_cols_pagar`/`fin_cols_receber`
+  (preferência de tela, não sincroniza). O Total junta as colunas de texto até a 1ª numérica e soma
+  cada numérica onde ela estiver. "Parcela" do a pagar virou **"Título/Parcela"**; a receber ganhou
+  Título/Parcela, Condição e **Juros e multa**.
+- Testado em 1900/1280: ordenar (Situação, Juros), arrastar Juros para a 3ª coluna (ordem salva, total
+  acompanha), a pagar intacto; console limpo. O prazo médio de pagamento (105 dias, puxado pelos
+  parcelamentos longos) segue sem resposta do Diego sobre tirar os acordos.
+
 ### 2026-12-14 (a) — PC da Empresa — Financeiro › Contas a pagar: **Parcela, Condição e Prazo médio de pagamento**
 "quero trazer o formato de pagamento, ou seja, se pagamos em 28 dias, 18/35/42 […] a parcela que pagamos,
 qual é, ou seja, 1/3 […] la em cima, o indicador, do nosso prazo médio de pagamento".
