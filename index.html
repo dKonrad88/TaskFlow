@@ -20254,12 +20254,24 @@ function _sensRespostasSeed(){
   return [
     {id:'hedonica',        nome:'Aceitação (gostei/desgostei)', tipo:'nota',   opcoes:['Gostei muito','Gostei','Indiferente','Desgostei','Desgostei muito']},
     {id:'intencao_compra', nome:'Intenção de compra',           tipo:'nota',   opcoes:['Certamente compraria','Provavelmente compraria','Talvez comprasse/talvez não','Provavelmente não compraria','Certamente não compraria']},
+    {id:'compra_simnao',   nome:'Compraria? (Sim/Não)',         tipo:'simnao', opcoes:['Sim','Não']},
     {id:'jar_dulcor',      nome:'Dulçor (ponto ideal)',         tipo:'opcoes', opcoes:['Extremamente doce','Doce','Na medida certa','Pouco doce','Nada doce']},
     {id:'textura_desc',    nome:'Descrição da textura',         tipo:'opcoes', opcoes:['Derrete fácil na boca','Derretimento intermediário na boca','Não derrete na boca com facilidade']},
     {id:'comentario',      nome:'Comentário (texto livre)',     tipo:'texto',  opcoes:[]},
   ];
 }
-function _sensRespostasLoad(){ if(sensRespostas===null){ const v=safeJSON(LS_SENS_RESPOSTAS, null); sensRespostas=(Array.isArray(v)&&v.length)?v:_sensRespostasSeed(); } return sensRespostas; }
+// ⭐ (14/12/2026) "Você compraria esse produto?" passa a ser só SIM e NÃO (pedido do Diego). Tipo
+//    próprio 'simnao': no resultado vira "% que disse Sim" e NÃO entra na aceitação geral (1–5).
+//    A 'intencao_compra' (5 opções) fica para os testes que já têm avaliação com ela.
+//    Biblioteca já gravada sem a 'compra_simnao': entra aqui, na memória.
+function _sensRespostasLoad(){ if(sensRespostas===null){ const v=safeJSON(LS_SENS_RESPOSTAS, null); sensRespostas=(Array.isArray(v)&&v.length)?v:_sensRespostasSeed(); if(!sensRespostas.some(r=>r&&r.id==='compra_simnao')) sensRespostas.push({id:'compra_simnao', nome:'Compraria? (Sim/Não)', tipo:'simnao', opcoes:['Sim','Não']}); } return sensRespostas; }
+// Teste ainda SEM nenhuma avaliação que usa a compra antiga (5 opções) passa para Sim/Não.
+function _sensMigraCompra(t){
+  if(!t || (t.respostas||[]).length || t.status==='encerrado') return;
+  let mudou=false;
+  (t.perguntas||[]).forEach(p=>{ if(p && p.escala==='intencao_compra'){ p.escala='compra_simnao'; mudou=true; } });
+  if(mudou) saveSensorial_db();
+}
 function _sensRespostasSave(){ safeSetItem(LS_SENS_RESPOSTAS, JSON.stringify(sensRespostas||[])); }
 function _sensRespById(id){ return _sensRespostasLoad().find(r=>r.id===id)||null; }
 function _sensRespNovoId(){ return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
@@ -20269,6 +20281,7 @@ const SENS_ESCALAS_LEGADO = {
   jar_dulcor:{nome:'Dulçor (ponto ideal)',tipo:'opcoes',opcoes:['Extremamente doce','Doce','Na medida certa','Pouco doce','Nada doce']},
   textura_desc:{nome:'Descrição da textura',tipo:'opcoes',opcoes:['Derrete fácil na boca','Derretimento intermediário na boca','Não derrete na boca com facilidade']},
   intencao_compra:{nome:'Intenção de compra',tipo:'nota',opcoes:['Certamente compraria','Provavelmente compraria','Talvez comprasse/talvez não','Provavelmente não compraria','Certamente não compraria']},
+  compra_simnao:{nome:'Compraria? (Sim/Não)',tipo:'simnao',opcoes:['Sim','Não']},
   comentario:{nome:'Comentário (texto livre)',tipo:'texto',opcoes:[]},
 };
 // Resolve a "resposta" de uma pergunta → {id,nome,tipo,opcoes}.
@@ -20318,7 +20331,7 @@ function _sensPerguntasPadrao(){
     {id:_sensId(), texto:'Dulçor',                       escala:'jar_dulcor',      obrigatoria:true},
     {id:_sensId(), texto:'Aceitação da textura',         escala:'hedonica',        obrigatoria:true},
     {id:_sensId(), texto:'Descrição da textura',         escala:'textura_desc',    obrigatoria:true},
-    {id:_sensId(), texto:'Você compraria esse produto?', escala:'intencao_compra', obrigatoria:true},
+    {id:_sensId(), texto:'Você compraria esse produto?', escala:'compra_simnao',   obrigatoria:true},
     {id:_sensId(), texto:'Deixe um comentário',          escala:'comentario',      obrigatoria:true},
   ];
 }
@@ -20340,7 +20353,7 @@ function _sensSeed(){
         [p[2].id]: SENS_ESCALAS_LEGADO.jar_dulcor.opcoes[picks[i][2]],
         [p[3].id]: SENS_ESCALAS_LEGADO.hedonica.opcoes[picks[i][3]],
         [p[4].id]: SENS_ESCALAS_LEGADO.textura_desc.opcoes[picks[i][4]],
-        [p[5].id]: SENS_ESCALAS_LEGADO.intencao_compra.opcoes[picks[i][5]],
+        [p[5].id]: picks[i][5]<=1 ? 'Sim' : 'Não',
         [p[6].id]: coments[i],
       };
       return acc;
@@ -20543,6 +20556,8 @@ body.dark .sens-folha{ --sens-verm:#fb8a8a; }
 .sens-pills{ display:flex; flex-wrap:wrap; gap:8px; }
 .sens-pill{ display:inline-block; padding:9px 15px; border-radius:9px; font-family:inherit; font-size:13.5px; line-height:1.3; text-align:left; cursor:pointer; transition:all .12s; user-select:none; }
 .sens-rodape{ margin-top:8px; display:flex; justify-content:flex-end; }
+.sens-pills.sim2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:380px; }
+.sens-pills.sim2 .sens-pill{ display:flex; align-items:center; justify-content:center; text-align:center; font-size:16px; padding:14px 10px; }
 .sens-rodape.centro{ margin-top:24px; justify-content:center; }
 .sens-rodape button{ border:none; border-radius:10px; padding:13px 28px; background:var(--success); color:var(--bg); font:inherit; font-size:14.5px; font-weight:700; cursor:pointer; }
 @media (max-width:640px){
@@ -20559,6 +20574,11 @@ body.dark .sens-folha{ --sens-verm:#fb8a8a; }
   .sens-rodape, .sens-rodape.centro{ position:sticky; bottom:0; z-index:2; margin:18px -16px 0; padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); background:var(--sn-sup,var(--card)); border-top:1px solid var(--sn-fio,rgba(122,132,150,.38)); }
   .sens-rodape button{ width:100%; min-height:48px; font-size:15.5px; }
   .sens-bloco{ background:none; border:0; border-radius:0; box-shadow:none; padding:0; }
+  .sens-modo{ justify-content:stretch !important; margin-bottom:10px !important; }
+  .sens-modo > div{ display:flex !important; width:100%; }
+  .sens-modo > div > button{ flex:1; justify-content:center; }
+  .sens-gcab{ position:sticky; top:0; z-index:3; background:var(--sn-sup,var(--card)); padding-top:6px; }
+  .sens-glin .sens-cel{ min-height:42px !important; }
   .sens-rc{ min-width:130px; }
 }
 </style>`;
@@ -20581,6 +20601,7 @@ function renderTesteSensorial(){
   //    tinham a MESMA cor do fundo e sumiam ("não aparecem as opções para marcar").
   //    Aqui dentro: linha de controle = `--sn-lin`, fio decorativo = `--sn-fio`, texto
   //    secundário = `--sn-sub`. Cada `var()` leva reserva, para o caso de o .css não carregar.
+  _sensMigraCompra(t);
   const _eu = (t.respostas||[]).some(r=>r.avaliador===CURRENT_USER_ID);
   const _souDono = t.criadoPor===CURRENT_USER_ID;
   const _podeResponder = t.status!=='encerrado' && t.status!=='rascunho' && !_eu;
@@ -20663,29 +20684,34 @@ function _sensResponderHTML(t){
     return _aviso('lock','var(--text2)','Teste encerrado','Este teste não recebe mais avaliações.');
   // 2) responder — comparação (matriz) ou foco (amostra por amostra)
   const modoToggle = `<div style="display:inline-flex; background:var(--bg3); border:1px solid var(--sn-lin,#7a8496); border-radius:9px; padding:3px;">${[['comparacao','ti-columns-3','Comparação'],['foco','ti-focus-2','Foco']].map(m=>`<button onclick="setSensRespModo('${m[0]}')" style="background:${sensRespModo===m[0]?'var(--blue-mid)':'transparent'}; color:${sensRespModo===m[0]?'#fff':'var(--text2)'}; border:none; border-radius:7px; padding:6px 13px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px;"><i class="ti ${m[1]}"></i> ${m[2]}</button>`).join('')}</div>`;
-  // ⭐ No CELULAR só existe o Foco, e sem o seletor de modo: a matriz não cabe (ver _SENS_TELA_CSS)
-  const estreito=_sensEstreito();
-  const header = estreito ? '' : `<div style="display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-bottom:16px; flex-wrap:wrap;">${modoToggle}</div>`;
-  return header + `<div class="sens-bloco">${(estreito || sensRespModo==='foco') ? _sensFocoHTML(t) : _sensMatrizHTML(t)}</div>`;
+  // ⭐ (14/12/2026) O CELULAR também tem Comparação (pedido do Diego: "não trouxe a ideia de
+  //    responder no formato comparação"). Abre nela, como no computador; o seletor fica em cima,
+  //    largura toda. A grade fica mais justa lá (ver _sensMatrizHTML).
+  const header = `<div class="sens-modo" style="display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-bottom:16px; flex-wrap:wrap;">${modoToggle}</div>`;
+  return header + `<div class="sens-bloco">${sensRespModo==='foco' ? _sensFocoHTML(t) : _sensMatrizHTML(t)}</div>`;
 }
 // Comparação: matriz (atributos × códigos) numa tela só
+// Colunas da grade: no celular, rótulo mais estreito e 44px por código (4 códigos cabem em 375px).
+function _sensGradeCols(nCol){ return _sensEstreito() ? `minmax(88px,1fr) repeat(${nCol}, 44px)` : `minmax(150px,1.4fr) repeat(${nCol}, minmax(56px,1fr))`; }
 function _sensMatrizHTML(t){
-  const nCol = t.amostras.length;
+  const nCol = t.amostras.length, estreito=_sensEstreito();
   const colHead = t.amostras.map(a=>`<div style="text-align:center; font-size:13px; font-weight:800; color:var(--blue-mid); padding:6px 2px;">${escapeHTML(a.codigo)}</div>`).join('');
   const blocos = t.perguntas.map(p=>_sensPerguntaBlocoHTML(t,p,nCol)).join('');
+  // no celular, até 5 códigos, sem a rolagem de lado: assim a linha dos códigos fica PRESA em cima
+  // (um pai com overflow prenderia o sticky dentro dele)
+  const cabe = estreito && 88+nCol*44 <= 320;
+  const minW = estreito ? 88+nCol*44 : Math.max(320, 180+nCol*64);
   return `
-    <div style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
-      <div style="min-width:${Math.max(320, 180+nCol*64)}px;">
-        <div style="display:grid; grid-template-columns:minmax(150px,1.4fr) repeat(${nCol}, minmax(56px,1fr)); align-items:end; border-bottom:2px solid var(--sn-fio,rgba(122,132,150,.38)); padding-bottom:4px;">
+    <div ${cabe?'':'style="overflow-x:auto; -webkit-overflow-scrolling:touch;"'}>
+      <div style="min-width:${minW}px;">
+        <div class="sens-gcab" style="display:grid; grid-template-columns:${_sensGradeCols(nCol)}; align-items:end; border-bottom:2px solid var(--sn-fio,rgba(122,132,150,.38)); padding-bottom:4px;">
           <div style="font-size:11px; color:var(--sn-sub,var(--text2)); font-weight:700; text-transform:uppercase; letter-spacing:.5px;">Amostra ▸</div>
           ${colHead}
         </div>
         ${blocos}
       </div>
     </div>
-    <div style="margin-top:22px; display:flex; gap:10px; justify-content:flex-end;">
-      <button onclick="sensEnviarRespostas()" style="background:var(--success); color:#fff; border:none; border-radius:9px; padding:12px 26px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit;"><i class="ti ti-send"></i> Enviar avaliação</button>
-    </div>`;
+    <div class="sens-rodape" style="margin-top:22px;"><button type="button" onclick="sensEnviarRespostas()"><i class="ti ti-send"></i> Enviar avaliação</button></div>`;
 }
 // Modo Foco: tela de CÓDIGOS (embaralhados por pessoa) → escolhe um → responde todas as perguntas daquela amostra → volta.
 // Ordem embaralhada estável por (avaliador, teste) — cada pessoa recebe os códigos numa ordem própria.
@@ -20767,7 +20793,7 @@ function _sensFocoAmostraHTML(t, a){
       campo=`<textarea class="sens-ta" data-a="${a.id}" data-p="${p.id}" oninput="sensSetTexto(this)" rows="3" placeholder="Comentário…" aria-label="${escapeAttr(p.texto)}" style="width:100%; box-sizing:border-box; resize:vertical; background:var(--bg2); border:1px solid var(--sn-lin,#7a8496); border-radius:9px; padding:10px 12px; font-size:14px; color:var(--text); font-family:inherit;">${escapeHTML(cur||'')}</textarea>`;
     } else {
       // <button>, não <span>: dá para marcar pelo teclado, e no celular vira uma linha larga
-      campo=`<div class="sens-pills">${esc.opcoes.map(op=>{ const sel=cur===op; return `<button type="button" class="sens-pill" data-a="${a.id}" data-p="${p.id}" data-op="${escapeAttr(op)}" aria-pressed="${sel}" onclick="sensPickPill(this)" style="border:1.5px solid ${sel?'var(--blue-mid)':'var(--sn-lin,#7a8496)'}; background:${sel?'var(--blue-mid)':'var(--bg2)'}; color:${sel?'var(--bg)':'var(--text)'}; font-weight:${sel?'700':'500'};">${escapeHTML(op)}</button>`; }).join('')}</div>`;
+      campo=`<div class="sens-pills${esc.tipo==='simnao'?' sim2':''}">${esc.opcoes.map(op=>{ const sel=cur===op; return `<button type="button" class="sens-pill" data-a="${a.id}" data-p="${p.id}" data-op="${escapeAttr(op)}" aria-pressed="${sel}" onclick="sensPickPill(this)" style="border:1.5px solid ${sel?'var(--blue-mid)':'var(--sn-lin,#7a8496)'}; background:${sel?'var(--blue-mid)':'var(--bg2)'}; color:${sel?'var(--bg)':'var(--text)'}; font-weight:${sel?'700':'500'};">${escapeHTML(op)}</button>`; }).join('')}</div>`;
     }
     return `<div data-q="${p.id}" style="margin-bottom:22px;">${titulo}${campo}</div>`;
   }).join('');
@@ -20803,7 +20829,7 @@ function _sensPerguntaBlocoHTML(t, p, nCol){
       const v = (sensorialDraft[a.id]&&sensorialDraft[a.id][p.id])||'';
       return `<div style="padding:0 3px;"><div style="font-size:10.5px; font-weight:700; color:var(--blue-mid); text-align:center; margin-bottom:3px;">${escapeHTML(a.codigo)}</div><textarea data-a="${a.id}" data-p="${p.id}" oninput="sensSetTexto(this)" rows="2" placeholder="Comentário…" aria-label="Comentário, amostra ${escapeAttr(a.codigo)}" style="width:100%; box-sizing:border-box; resize:vertical; background:var(--sn-sup,var(--bg3)); border:1px solid var(--sn-lin,#7a8496); border-radius:7px; padding:6px 8px; font-size:12px; color:var(--text); font-family:inherit;">${escapeHTML(v)}</textarea></div>`;
     }).join('');
-    return `${titulo}<div style="display:grid; grid-template-columns:repeat(${nCol}, minmax(120px,1fr)); gap:8px;">${cels}</div>`;
+    return `${titulo}<div style="display:grid; grid-template-columns:${_sensEstreito()?'repeat(2, minmax(0,1fr))':`repeat(${nCol}, minmax(120px,1fr))`}; gap:8px;">${cels}</div>`;
   }
   // escala / jar / descritiva / intencao: rótulos à esquerda, uma bolinha por amostra.
   // ⭐ A CÉLULA inteira é o botão (não só os 20px da bolinha): mais fácil de acertar no celular
@@ -20813,11 +20839,76 @@ function _sensPerguntaBlocoHTML(t, p, nCol){
       const sel = (sensorialDraft[a.id]&&sensorialDraft[a.id][p.id])===op;
       return `<button type="button" class="sens-cel" data-a="${a.id}" data-p="${p.id}" data-op="${escapeAttr(op)}" onclick="sensPick(this)" aria-pressed="${sel}" aria-label="${escapeAttr(op)}, amostra ${escapeAttr(a.codigo)}" style="display:flex; justify-content:center; align-items:center; width:100%; min-height:34px; margin:0; padding:5px 2px; background:none; border:none; border-radius:8px; cursor:pointer; font:inherit;"><span class="sens-dot" style="display:block; flex:none; box-sizing:border-box; width:20px; height:20px; border-radius:50%; border:2px solid ${sel?'var(--blue-mid)':'var(--sn-lin,#7a8496)'}; background:${sel?'var(--blue-mid)':'transparent'}; box-shadow:${sel?'inset 0 0 0 3px var(--sn-sup,var(--card))':'none'}; transition:all .12s;"></span></button>`;
     }).join('');
-    return `<div style="display:grid; grid-template-columns:minmax(150px,1.4fr) repeat(${nCol}, minmax(56px,1fr)); align-items:center; border-bottom:1px solid var(--sn-fio,rgba(122,132,150,.38));"><div style="font-size:12.5px; color:var(--sn-sub,var(--text2)); padding:4px 0;">${escapeHTML(op)}</div>${dots}</div>`;
+    const sn = esc.tipo==='simnao';
+    return `<div class="sens-glin" style="display:grid; grid-template-columns:${_sensGradeCols(nCol)}; align-items:center; border-bottom:1px solid var(--sn-fio,rgba(122,132,150,.38));"><div style="font-size:${sn?'13.5px':'12.5px'}; color:${sn?'var(--text)':'var(--sn-sub,var(--text2))'}; font-weight:${sn?700:400}; padding:4px 4px 4px 0; line-height:1.25;">${escapeHTML(op)}</div>${dots}</div>`;
   }).join('');
   return `${titulo}<div>${linhas}</div>`;
 }
 function setSensRespModo(m){ sensRespModo=m; sensFocoAmostraId=null; renderTesteSensorial(); }
+// ⭐ (14/12/2026) "Celular": a tela da sensorial dentro de um celular, ao lado, para ver "na realidade
+//    como vai ser" — e para o Guilherme usar como base ("traz esse formato celular junto na aba
+//    análise sensorial"). Abre um iframe de 375px com ESTE app e, lá dentro, a tela do teste.
+// 🚨 Nada do que se marca no celular é gravado: dentro do iframe `saveSensorial_db` e
+//    `sensEnviarRespostas` viram nada, e o "Preencher" usa uma CÓPIA do teste em memória, sem as
+//    avaliações (senão quem já avaliou só veria "Você já avaliou").
+let _sensCel={ testeId:null, aba:'responder' };
+function sensVerCelular(){
+  _sensLoad();
+  const L=(sensorialTestes||[]).filter(t=>t && t.status!=='rascunho');
+  if(!L.length){ toast('Crie um teste para ver no celular'); return; }
+  if(!_sensCel.testeId || !L.some(t=>t.id===_sensCel.testeId)){ const ab=L.find(t=>t.status!=='encerrado'); _sensCel.testeId=(ab||L[0]).id; }
+  let ov=document.getElementById('sens-cel');
+  if(!ov){ ov=document.createElement('div'); ov.id='sens-cel'; document.body.appendChild(ov); }
+  const ops=L.map(t=>`<option value="${escapeAttr(t.id)}" ${t.id===_sensCel.testeId?'selected':''}>${escapeHTML(t.titulo||'Teste')}</option>`).join('');
+  const bt=(a,txt)=>`<button type="button" class="sens-cel-b${_sensCel.aba===a?' on':''}" data-aba="${a}" onclick="_sensCelAba('${a}')">${txt}</button>`;
+  ov.innerHTML=`<style>
+    #sens-cel{ position:fixed; inset:0; z-index:9000; background:rgba(15,20,28,.55); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:14px; box-sizing:border-box; }
+    #sens-cel .sens-cel-bar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; background:var(--sn-sup,var(--card)); border:1px solid var(--sn-lin,#7a8496); border-radius:12px; padding:7px; }
+    #sens-cel select.sens-cel-sel{ max-width:240px; height:34px; border:1px solid var(--sn-lin,#7a8496); border-radius:8px; background:var(--sn-sup,var(--card)); color:var(--text); font:inherit; font-size:13px; padding:0 8px; }
+    #sens-cel .sens-cel-b{ height:34px; border:1px solid var(--sn-lin,#7a8496); background:var(--sn-sup,var(--card)); color:var(--text); border-radius:8px; padding:0 14px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+    #sens-cel .sens-cel-b.on{ background:var(--blue-mid); border-color:var(--blue-mid); color:var(--bg); font-weight:700; }
+    #sens-cel .sens-cel-x{ width:34px; padding:0; font-size:17px; }
+    #sens-cel .sens-cel-fone{ width:375px; height:min(812px, calc(100vh - 110px)); border:12px solid #15181e; border-top-width:34px; border-radius:46px; overflow:hidden; background:#000; position:relative; box-shadow:0 24px 60px rgba(0,0,0,.35); flex:none; }
+    #sens-cel .sens-cel-fone:before{ content:""; position:absolute; top:-26px; left:50%; transform:translateX(-50%); width:96px; height:18px; border-radius:20px; background:#000; }
+    #sens-cel iframe{ display:block; width:100%; height:100%; border:0; background:#fff; }
+    #sens-cel .sens-cel-nota{ font-size:12px; color:#fff; opacity:.85; }
+  </style>
+  <div class="sens-cel-bar" onclick="event.stopPropagation()">
+    <select class="sens-cel-sel" aria-label="Teste" onchange="_sensCel.testeId=this.value; _sensCelAba(_sensCel.aba)">${ops}</select>
+    ${bt('responder','Preencher')}${bt('resultados','Resultado')}
+    <button type="button" class="sens-cel-b sens-cel-x" title="Fechar" aria-label="Fechar" onclick="sensFecharCelular()"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="sens-cel-fone"><iframe id="sens-cel-f" title="Prévia no celular" src="index.html"></iframe></div>
+  <div class="sens-cel-nota">Prévia: nada do que for marcado aqui é gravado.</div>`;
+  ov.onclick=(e)=>{ if(e.target===ov) sensFecharCelular(); };
+  document.getElementById('sens-cel-f').addEventListener('load', ()=>setTimeout(()=>_sensCelAba(_sensCel.aba), 600));
+  if(!window._sensCelEsc){ window._sensCelEsc=true; document.addEventListener('keydown', e=>{ if(e.key==='Escape' && document.getElementById('sens-cel')) sensFecharCelular(); }); }
+}
+function sensFecharCelular(){ const ov=document.getElementById('sens-cel'); if(ov) ov.remove(); }
+function _sensCelAba(aba){
+  _sensCel.aba=aba;
+  document.querySelectorAll('#sens-cel .sens-cel-b[data-aba]').forEach(b=>b.classList.toggle('on', b.getAttribute('data-aba')===aba));
+  const f=document.getElementById('sens-cel-f'); if(!f) return;
+  const w=f.contentWindow;
+  if(!w || typeof w.renderTesteSensorial!=='function'){ setTimeout(()=>_sensCelAba(aba), 400); return; }
+  try{
+    w.eval(`(function(id, aba){
+      saveSensorial_db=function(){};
+      sensEnviarRespostas=function(){ toast('Prévia: avaliação não gravada'); };
+      sensVerCelular=function(){};
+      setQualidadeView('sensorial'); _sensLoad();
+      const L=sensorialTestes||[]; const base=L.find(x=>x.id===id); if(!base) return;
+      let alvo=base.id;
+      if(aba==='responder'){
+        const cid='_previa_'+base.id;
+        let c=L.find(x=>x.id===cid);
+        if(!c){ c=JSON.parse(JSON.stringify(base)); c.id=cid; c.respostas=[]; c.criadoPor='_previa'; c.status='aberto'; L.push(c); }
+        alvo=cid; sensorialDraft={}; sensFocoAmostraId=null;
+      }
+      sensorialTesteId=alvo; sensorialTab=aba; renderTesteSensorial();
+    })(${JSON.stringify(_sensCel.testeId)}, ${JSON.stringify(aba)})`);
+  }catch(e){ console.warn('celular', e); }
+}
 function sensFocoAbrir(amostraId){ sensFocoAmostraId=amostraId; renderTesteSensorial(); }
 function sensFocoVoltar(){ sensFocoAmostraId=null; renderTesteSensorial(); }
 function sensPickPill(el){
@@ -20854,7 +20945,7 @@ function sensEnviarRespostas(){
       const v = sensorialDraft[a.id] && sensorialDraft[a.id][p.id];
       if(v===undefined || v===null || String(v).trim()===''){
         toast(`Falta responder "${p.texto}" na amostra ${a.codigo}`);
-        if(sensRespModo==='foco' || _sensEstreito()){ sensFocoAmostraId=a.id; renderTesteSensorial(); }
+        if(sensRespModo==='foco'){ sensFocoAmostraId=a.id; renderTesteSensorial(); }
         return;
       }
     }
@@ -20930,6 +21021,13 @@ function _sensResultadosHTML(t){
         const nums=notas.filter(v=>v!=null).map(Number), maior=nums.length?Math.max(...nums):null, menor=nums.length?Math.min(...nums):null;
         const cels=notas.map(v=>{ const n=v==null?null:+v; const cor=n==null?'var(--sn-sub,var(--text2))':maior===menor?'var(--text)':n===maior?'var(--sn-verde,var(--success))':n===menor?'var(--sens-verm,var(--danger))':'var(--text)'; const cl=(n==null||maior===menor)?'':n===maior?'alto':n===menor?'baixo':''; return v==null ? `<td style="text-align:center; color:${cor}; padding:9px 8px; font-size:13px;">—</td>` : `<td style="text-align:center; padding:7px 8px; font-size:13px;"><span class="sens-v ${cl}">${v.replace('.',',')}</span></td>`; }).join('');
         return `<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:7px 8px; color:var(--text); font-size:13px; font-weight:600;">${escapeHTML(p.texto)}</td>${cels}</tr>`;
+      }
+      if(esc.tipo==='simnao'){
+        // % que disse Sim; mesma regra de cor das notas (maior verde, menor vermelho, todas iguais sem cor)
+        const pcts=t.amostras.map(a=>{ const {out,n}=_sensDist(t,a.id,p.id); return n?Math.round((out[esc.opcoes[0]]||0)/n*100):null; });
+        const vs=pcts.filter(v=>v!=null), mx=vs.length?Math.max(...vs):null, mn=vs.length?Math.min(...vs):null;
+        const cels=pcts.map(v=>{ const cl=(v==null||mx===mn)?'':v===mx?'alto':v===mn?'baixo':''; return `<td style="text-align:center; padding:7px 8px; font-size:13px;">${v==null?'<span style="color:var(--sn-sub,var(--text2))">—</span>':`<span class="sens-v ${cl}">${v}%</span>`}</td>`; }).join('');
+        return `<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:7px 8px; color:var(--text); font-size:13px; font-weight:600;">${escapeHTML(p.texto)} <span style="font-size:10.5px; color:var(--sn-sub,var(--text2)); font-weight:500;">· % sim</span></td>${cels}</tr>`;
       }
       const head=`<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:8px 8px 2px; color:var(--text); font-size:12.5px; font-weight:600;">${escapeHTML(p.texto)} <span style="font-size:10px; color:var(--sn-sub,var(--text2)); font-weight:500;">· %</span></td>${t.amostras.map(()=>'<td></td>').join('')}</tr>`;
       const ops=esc.opcoes.map(op=>{ const cels=t.amostras.map(a=>{ const {out,n}=_sensDist(t,a.id,p.id); const c=out[op]||0; const pct=n?Math.round(c/n*100):0; return `<td style="text-align:center; padding:3px 8px; font-size:12px; color:${c?'var(--text)':'var(--sn-sub,var(--text2))'}; font-weight:${c?'600':'400'};">${c?pct+'%':'·'}</td>`; }).join(''); return `<tr><td style="padding:3px 8px 3px 20px; color:var(--text2); font-size:11.5px;">${escapeHTML(op)}</td>${cels}</tr>`; }).join('');
@@ -21032,7 +21130,7 @@ function sensEdDelAvaliar(i){ if(!sensEditorBuf.oQueAvaliar) return; sensEditorB
 // ── Biblioteca de Respostas: gerenciador (criar / editar / apagar). ──
 let _sensRespEdit=null; // resposta em edição (buffer) ou null = modo lista
 // 'opcoes' só existe em resposta antiga (ver o aviso junto de LS_SENS_RESPOSTAS): o rótulo diz isso
-const SENS_TIPO_LABEL={nota:'Nota (média / ranking)', opcoes:'Opções em % (tipo antigo)', texto:'Texto (comentário)'};
+const SENS_TIPO_LABEL={nota:'Nota (média / ranking)', opcoes:'Opções em % (tipo antigo)', texto:'Texto (comentário)', simnao:'Sim / Não (% que disse Sim)'};
 function _sensRespUsoCount(id){ let n=0; (sensorialTestes||[]).forEach(t=>(t.perguntas||[]).forEach(p=>{ if(p.escala===id) n++; })); return n; }
 function _sensAbrirGerenciarRespostas(){ _sensRespEdit=null; _sensRenderRespostasModal(); }
 function _sensRespNova(){ _sensRespEdit={ id:_sensRespNovoId(), nome:'', tipo:'nota', opcoes:['',''], _novo:true }; _sensRenderRespostasModal(); }
@@ -48877,8 +48975,8 @@ function importarDadosJSON(){
 <script src="hub-assets/hub-contagem-pcp1.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-organograma1.css">
 <script src="hub-assets/hub-organograma1.js"></script>
-<link rel="stylesheet" href="hub-assets/hub-sensorial7.css">
-<script src="hub-assets/hub-sensorial7.js"></script>
+<link rel="stylesheet" href="hub-assets/hub-sensorial8.css">
+<script src="hub-assets/hub-sensorial8.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-positivacao86.css">
 <script src="hub-assets/hub-positivacao86.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-loja3.css">

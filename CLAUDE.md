@@ -422,6 +422,31 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (s) — PC da Empresa — **Análise sensorial**: compra Sim/Não · Comparação no celular · botão "Celular"
+Pedidos: "Essa parte de você compraria esse produto, teria que ter somente a opção SIM e NÃO. E não
+trouxe a ideia de responder no formato comparação" (mockup de 4 celulares aprovado: "Pode construir") e
+"Traz esse formato celular, junto na aba análise sensorial, para que o Guilherme possa usar como base".
+- **Resposta nova `compra_simnao`** (tipo novo **`simnao`**, opções Sim/Não). Entra na biblioteca mesmo
+  quando ela já está gravada (`_sensRespostasLoad` acrescenta na memória) e no `SENS_ESCALAS_LEGADO`.
+  - Perguntas padrão de teste novo usam ela. `_sensMigraCompra(t)` (chamada no `renderTesteSensorial`)
+    troca `intencao_compra` → `compra_simnao` **só em teste aberto e sem NENHUMA avaliação** e grava.
+    Teste com avaliação na escala de 5 continua como estava (média 1–5).
+  - Resultado: linha "· % sim" (maior verde / menor vermelho). ⚠️ **Não entra na aceitação geral**: o
+    Geral e o ranking são só das perguntas 'nota'. Foco: dois botões grandes lado a lado (`.sens-pills.sim2`).
+- **Comparação no celular**: o seletor Comparação/Foco aparece também no celular (largura toda) e a tela
+  abre em Comparação. Grade justa no celular (`_sensGradeCols`: rótulo ≥ 88px + 44px por código); até 5
+  códigos sem rolar de lado, e então a linha dos códigos fica presa em cima (`.sens-gcab` sticky). Enviar
+  virou `.sens-rodape` (preso embaixo no celular). Comentário: 2 por linha no celular.
+- **Botão "Celular"** na tela inicial (par novo **`hub-sensorial8.js/.css`**, 7 fica; some em tela ≤ 640px)
+  → `sensVerCelular()` no index.html: véu escuro + celular de 375px com ESTE app num iframe, escolha do
+  teste, Preencher/Resultado, Esc/X fecha. 🚨 Dentro do iframe `saveSensorial_db`/`sensEnviarRespostas`
+  viram nada e o Preencher usa uma cópia `_previa_<id>` sem avaliações, só na memória: não grava.
+- Simulação: **`hub-sensorial-sim4.js`** (cópia da sim3 com a compra em Sim/Não).
+- Testado no local: Comparação e Foco no celular, linha % sim e Geral sem a compra, localStorage sem
+  sobras (`sens_demo_1` intacto, ainda `intencao_compra` porque tem avaliações). Não testei com os testes
+  reais da Tamires nem num celular de verdade.
+- Os temporários `_tmp-celular.html` e `_tmp-mockup.html` foram apagados.
+
 ### 2026-12-14 (r) — PC da Empresa — **Análise sensorial › Resultados mais leves** (substitui parte da (q))
 Pedido (print dos Resultados da (q)): "ta tudo muito gigante, chato de olhar, deixe mais leve. E nao tem
 porque ter aquelas barras embaixo da pontuacao e muito menos o fundo na pontuacao. Ta chamativo demais. E
