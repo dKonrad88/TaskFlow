@@ -1,0 +1,346 @@
+/* ══ Qualidade › Análise sensorial — tela inicial ════════════════════════════════════════════
+   Prefixo .sn- · par do hub-sensorial11.js (namespace SENS).
+
+   🚨 O fundo da página deste app NÃO é `--bg`: por cima vai o "véu" da Aparência, de cor
+      escolhida por cada pessoa (o padrão é um verde-água). Por isso, aqui:
+      · todo texto miúdo fica DENTRO de um cartão de cor conhecida (`--sn-sup`), e é contra ela
+        que as cores são medidas — a mesma solução do Organograma;
+      · direto sobre a página só vai o que o próprio app já põe ali (o título, em `--text`
+        cheio) e peças com fundo próprio (filtros, busca, botões).
+   🚨 Seletor de campo de formulário leva DUAS classes (`.sn .sn-busca`): o app tem uma regra
+      geral de `input` mais forte que uma classe sozinha (lição do Organograma, 01/12).
+   · `--sn-sub` é o texto secundário (80% do `--text` sobre a folha): ≥ 6,5 nos 9 temas.
+     ⚠️ Não use nada mais claro que isso em letra pequena — 62% dava 4,4 no tema claro.
+   ⚠️ As VARIÁVEIS `--sn-*` e o botão `.sn-bt` (com `.pri`) também são usados pelas telas de
+      dentro do teste, no index.html (Responder, Resultados): não renomear nem tirar daqui. */
+.sn{ --sn-lin:#7a8496;
+  --sn-sup:color-mix(in srgb, var(--bg) 45%, #fff);
+  --sn-fio:color-mix(in srgb, var(--sn-lin) 38%, transparent);
+  --sn-sub:color-mix(in srgb, var(--text) 80%, var(--sn-sup));
+  --sn-verde:#15803d; }
+body.dark .sn{ --sn-sup:color-mix(in srgb, var(--bg) 95%, #fff); --sn-verde:#4ade80; }
+
+/* a contagem do cabeçalho: pílula com fundo próprio, porque o subtítulo cai sobre o véu.
+   (04/12) DISCRETA — cor de folha e letra comum. Era azul cheio e disputava com a lista. */
+.sn-espera{ display:inline-block; padding:2px 11px; border-radius:999px; background:var(--sn-sup);
+  border:1px solid var(--sn-fio); color:var(--text); font-size:12px; font-weight:600; }
+
+/* ── botões ──────────────────────────────────────────────────────────────────────────────── */
+.sn-bt{ appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  min-height:36px; padding:0 14px; border-radius:9px; cursor:pointer; font:inherit; font-size:13px;
+  font-weight:600; background:var(--sn-sup); color:var(--text); border:1px solid var(--sn-lin); }
+.sn-bt:hover{ border-color:var(--blue-mid); }
+.sn-bt:focus-visible, .sn-fl:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:2px; }
+/* letra na cor do FUNDO, não branca: em tema escuro o "azul" do app é claro e o branco some */
+.sn-bt.pri{ min-height:40px; padding:0 18px; background:var(--blue-mid); border-color:var(--blue-mid);
+  color:var(--bg); font-size:13.5px; font-weight:700; }
+.sn-bt.pri:hover{ filter:brightness(1.08); }
+/* 🎭 "Simular" do cabeçalho (temporário): só acompanha a altura do "Novo teste" ao lado */
+.sn-bt.sn-simb{ min-height:40px; }
+/* (14/12/2026) "Novo teste" do cabeÃ§alho do MESMO tamanho dos outros botÃµes ao lado (pedido do Diego:
+   "estÃ¡ maior que os botÃµes demais, deixe tudo igual"). SÃ³ a cor continua a de destaque. */
+.sn-bt.pri[data-novo]{ padding:0 14px; font-size:13px; font-weight:600; }
+
+/* ── a lista ─────────────────────────────────────────────────────────────────────────────────
+   (04/12) UMA lista só. Saíram a seção "Para você avaliar" (linhas grandes com botão) e o
+   "Histórico" de cinco colunas: ver o topo do hub-sensorial7.js. */
+.sn-sec{ margin-top:22px; }
+/* filtros à esquerda, busca à direita */
+.sn-hcab{ display:flex; align-items:center; justify-content:space-between; gap:10px 12px; flex-wrap:wrap;
+  margin-bottom:11px; }
+.sn-chips{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.sn-fl{ appearance:none; min-height:30px; padding:0 12px; border-radius:999px; cursor:pointer; font:inherit;
+  font-size:12.5px; font-weight:600; background:var(--sn-sup); color:var(--text); border:1px solid var(--sn-lin); }
+.sn-fl:hover{ border-color:var(--blue-mid); }
+.sn-fl.on{ background:var(--blue-mid); border-color:var(--blue-mid); color:var(--bg); }
+.sn .sn-busca{ box-sizing:border-box; width:230px; max-width:100%; height:34px; padding:0 12px;
+  border:1px solid var(--sn-lin); border-radius:9px; background:var(--sn-sup); color:var(--text);
+  font:inherit; font-size:13px; outline:none; }
+.sn .sn-busca:focus{ border-color:var(--blue-mid); }
+
+/* as linhas ficam todas dentro de UMA folha: nenhuma linha fina é desenhada sobre a página.
+   ⚠️ A linha se adapta à largura da FOLHA, não à da janela (`@container`): a folha encolhe com o
+      menu do app aberto, e a janela não sabe disso. */
+.sn-tab{ border-radius:12px; background:var(--sn-sup); border:1px solid var(--sn-fio); overflow:hidden;
+  container-type:inline-size; }
+.sn-nada{ margin:0; padding:16px; font-size:13px; color:var(--sn-sub); }
+/* sem teste nenhum */
+.sn-vazio{ display:flex; align-items:center; gap:12px; padding:16px 18px; border-radius:14px;
+  background:var(--sn-sup); border:1px dashed var(--sn-lin); }
+.sn-vazio i{ flex:none; font-size:28px; color:var(--sn-verde); }
+.sn-vazio b{ display:block; font-size:14px; font-weight:700; color:var(--text); }
+.sn-vazio span{ display:block; margin-top:1px; font-size:12.5px; color:var(--sn-sub); }
+
+/* ── a linha ─────────────────────────────────────────────────────────────────────────────────
+   Uma linha de 40px por teste; a linha inteira é um <button>, por isso tudo dentro dela é <span>.
+   ⚠️ Seletor com DUAS classes (`.sn-tab .sn-el`): zera o estilo padrão de botão do app.
+   Três formas, pela largura da folha — colunas (folha larga), duas linhas (até 620px; no celular
+   com o menu recolhido a folha tem ~255px) e empilhada (até 180px; com o menu aberto sobram ~95px).
+   ⚠️ Era `flex-wrap`: no celular o ✓ ficava sozinho numa linha acima do título.
+   ⚠️ A coluna da data tem largura FIXA (cada linha é uma grade própria: com `auto` as colunas
+      não alinhariam entre as linhas). 84px é o que cabe "25 nov 2026" — a data ganha o ano
+      quando o teste é de outro ano, e em janeiro isso é quase a lista inteira. */
+.sn-tab .sn-el{ appearance:none; display:grid; grid-template-columns:16px minmax(0,1.15fr) minmax(0,1fr) 84px 15px;
+  align-items:center; gap:2px 14px; width:100%; box-sizing:border-box; min-height:40px; margin:0;
+  padding:8px 12px 8px 14px; border:0; border-top:1px solid var(--sn-fio); border-radius:0;
+  background:transparent; color:var(--text); font:inherit; font-size:13px; font-weight:400;
+  line-height:1.35; text-align:left; cursor:pointer; }
+.sn-tab .sn-el:first-child{ border-top:0; }
+.sn-tab .sn-el:hover{ background:color-mix(in srgb, var(--blue-mid) 7%, var(--sn-sup)); }
+.sn-tab .sn-el:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:-2px; }
+.sn-e0{ display:inline-flex; justify-content:center; font-size:15px; color:var(--sn-verde); }
+.sn-e1, .sn-e2{ min-width:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:1px 9px; }
+.sn-e2 .sn-chip{ align-self:center; }
+.sn-et{ font-weight:700; overflow-wrap:anywhere; }
+.sn-ep{ font-size:12px; color:var(--sn-sub); }
+.sn-e3{ text-align:right; font-size:12px; color:var(--sn-sub); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sn-e4{ font-size:15px; color:var(--sn-sub); }
+/* a situação se lê pela PALAVRA; a cor do fundo só ajuda. O texto é sempre `--text`. */
+.sn-chip{ display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700;
+  white-space:nowrap; color:var(--text); }
+.sn-chip.and{ background:color-mix(in srgb, var(--blue-mid) 18%, var(--sn-sup)); }
+.sn-chip.rasc{ background:color-mix(in srgb, #d97706 24%, var(--sn-sup)); }
+@container (max-width:620px){
+  /* duas linhas: ✓ + título + data em cima, resultado embaixo; a seta some */
+  .sn-tab .sn-el{ grid-template-columns:16px minmax(0,1fr) auto; column-gap:10px; }
+  .sn-e0{ grid-column:1; grid-row:1; }
+  .sn-e1{ grid-column:2; grid-row:1; }
+  .sn-e3{ grid-column:3; grid-row:1; }
+  .sn-e2{ grid-column:2 / -1; grid-row:2; }
+  .sn-e4{ display:none; }
+}
+@container (max-width:180px){
+  .sn-tab .sn-el{ grid-template-columns:minmax(0,1fr); }
+  .sn-e0, .sn-e1, .sn-e2, .sn-e3{ grid-column:1; grid-row:auto; }
+  .sn-e0{ justify-content:flex-start; }
+  .sn-e0:empty{ display:none; }
+  .sn-e3{ text-align:left; }
+  /* folha de ~95px: "Em andamento" numa linha só não cabe e saía cortado */
+  .sn-chip{ white-space:normal; }
+}
+/* texto só para leitor de tela */
+.sn-so{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* rodapé da folha: "Ver todos os N encerrados" */
+.sn-tab .sn-mais{ appearance:none; display:block; width:100%; box-sizing:border-box; min-height:38px; margin:0;
+  padding:0 16px; border:0; border-top:1px solid var(--sn-fio); border-radius:0; cursor:pointer;
+  background:color-mix(in srgb, var(--sn-lin) 10%, var(--sn-sup)); color:var(--text);
+  font:inherit; font-size:12.5px; font-weight:600; }
+.sn-tab .sn-mais:hover{ background:color-mix(in srgb, var(--blue-mid) 12%, var(--sn-sup)); }
+.sn-tab .sn-mais:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:-2px; }
+
+/* 🎭 simulação (botão "Simular" ou `?simular=sensorial`): aviso flutuante embaixo, FORA do fluxo,
+   para a tela ficar igual à do dia a dia. Cores invertidas (`--text` de fundo, `--bg` de letra):
+   leem em todo tema. */
+.sn-sim{ position:fixed; left:8px; right:8px; bottom:16px; width:fit-content; margin:0 auto; z-index:60; display:flex;
+  align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 14px; box-sizing:border-box;
+  padding:6px 7px 6px 16px; border-radius:20px; background:var(--text);
+  color:var(--bg); font-size:12.5px; font-weight:600; white-space:nowrap; box-shadow:0 6px 20px rgba(15,23,42,.28); }
+/* o aviso flutua sobre o fim da página: abre espaço para ele não tampar a última linha
+   (`!important` porque o espaçamento da tela vem em linha, no .js) */
+.sn:has(.sn-sim){ padding-bottom:88px !important; }
+/* o "Sair" do aviso: vazado */
+.sn-sim .sn-sg{ appearance:none; min-height:28px; padding:0 12px; border-radius:999px; cursor:pointer;
+  font:inherit; font-size:12.5px; font-weight:600; background:transparent; color:var(--bg);
+  border:1px solid color-mix(in srgb, var(--bg) 55%, var(--text)); }
+.sn-sim .sn-sg:hover{ border-color:var(--bg); }
+.sn-sim .sn-sg:focus-visible{ outline:2px solid var(--bg); outline-offset:2px; }
+
+@media (max-width:640px){
+  /* no celular o aviso encosta à esquerda e para antes do botão flutuante do app (`#fab-create`,
+     58px no canto de baixo à direita) — centralizado, o "Sair" ficava atrás dele */
+  .sn-sim{ right:86px; margin:0; justify-content:flex-start; }
+}
+@media (max-width:820px){
+  .sn .sn-busca{ width:100%; }
+}
+
+/* ── "Sensorial de hoje" (14/12/2026): painel do botão Apresentar ─────────────────────────── */
+.sn-pv{ position:fixed; inset:0; z-index:9000; background:rgba(15,20,28,.38); }
+.sn-pp{ position:fixed; top:0; right:0; bottom:0; z-index:9001; width:min(470px, 100vw); display:flex; flex-direction:column;
+  background:var(--sn-sup); color:var(--text); box-shadow:-10px 0 30px rgba(15,23,42,.22); }
+.sn-ph{ padding:22px 22px 12px; display:flex; flex-direction:column; gap:3px; }
+.sn-ph b{ font-size:18px; }
+.sn-ph span{ font-size:12.5px; color:var(--sn-sub); }
+.sn-pc{ flex:1; overflow:auto; padding:6px 22px 12px; }
+.sn-pz{ font-size:13px; color:var(--sn-sub); margin:6px 0 4px; }
+.sn-ps{ font-size:11px; font-weight:700; color:var(--sn-sub); text-transform:uppercase; letter-spacing:.05em; margin:16px 0 8px; }
+.sn-pi{ display:flex; align-items:center; gap:10px; width:100%; box-sizing:border-box; margin:0 0 8px; padding:9px 10px 9px 12px;
+  background:var(--card); border:1px solid var(--sn-lin); border-radius:10px; font:inherit; font-size:13.5px; color:var(--text); text-align:left; }
+.sn-pi.fora{ background:transparent; border-style:dashed; cursor:pointer; }
+.sn-pi.fora:hover{ border-color:var(--blue-mid); border-style:solid; }
+.sn-pi.fora:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:2px; }
+.sn-pi.arr{ opacity:.45; }
+.sn-pi.alvo{ border-color:var(--blue-mid); box-shadow:inset 0 2px 0 var(--blue-mid); }
+.sn-pn{ flex:none; width:26px; height:26px; border-radius:8px; background:var(--blue-mid); color:#fff; font-weight:800; font-size:13px;
+  display:grid; place-items:center; }
+.sn-pi.fora .sn-pn{ background:transparent; border:1.5px solid var(--sn-lin); }
+.sn-pt{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.sn-pt b{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sn-pt span{ font-size:11.5px; color:var(--sn-sub); }
+.sn-pa{ color:var(--blue-mid); font-size:17px; }
+.sn-po{ display:flex; flex-direction:column; }
+.sn-po button, .sn-px{ appearance:none; background:none; border:0; padding:0 4px; color:var(--sn-sub); cursor:pointer; font-size:15px; line-height:14px; }
+.sn-po button:disabled{ opacity:.3; cursor:default; }
+.sn-po button:not(:disabled):hover, .sn-px:hover{ color:var(--blue-mid); }
+.sn-px{ font-size:15px; line-height:1; }
+.sn-pg{ color:var(--sn-sub); font-size:17px; cursor:grab; }
+.sn-pf{ border-top:1px solid var(--sn-fio); padding:14px 22px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  font-size:12.5px; color:var(--sn-sub); }
+.sn-pb{ display:flex; gap:8px; }
+.sn-pf .sn-bt{ min-height:40px; }
+.sn-bt.pri:disabled{ opacity:.45; cursor:default; filter:none; }
+
+
+/* ── o painel (14/12/2026, par 9) ─────────────────────────────────────────────────────────────
+   Duas colunas no jeito do painel de Projetos: coluna = caixa clara com cabeçalho (ícone, nome,
+   contagem) e cartões dentro. Coluna e cartão têm fundo próprio, então nada de letra miúda
+   cai sobre o véu. */
+.sn-quadro{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; align-items:start; }
+.sn-col{ background:color-mix(in srgb, var(--blue-mid) 4%, var(--sn-sup)); border:1px solid var(--sn-fio);
+  border-radius:12px; padding:11px 11px 12px; box-shadow:0 1px 2px rgba(15,23,42,.05); }
+.sn-colh{ display:flex; align-items:center; gap:7px; margin:2px 4px 10px; font-size:13.5px; font-weight:700; color:var(--text); }
+.sn-colh i{ font-size:16px; }
+.sn-coln{ font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:999px; color:var(--sn-sub);
+  background:color-mix(in srgb, var(--text) 8%, transparent); }
+.sn-colc{ display:flex; flex-direction:column; gap:9px; }
+.sn-col .sn-nada{ padding:14px 6px; text-align:center; }
+/* ⚠️ DUAS classes (`.sn-col .sn-card`): zera o estilo padrão de botão do app */
+.sn-col .sn-card{ appearance:none; display:block; width:100%; box-sizing:border-box; text-align:left; cursor:pointer;
+  font:inherit; color:var(--text); background:var(--sn-sup); border:1px solid var(--sn-fio); border-radius:10px;
+  padding:11px 13px 10px; margin:0; transition:border-color .12s, box-shadow .12s; }
+.sn-col .sn-card:hover{ border-color:var(--blue-mid); box-shadow:0 2px 8px rgba(15,23,42,.08); }
+.sn-col .sn-card:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:2px; }
+.sn-ch1{ display:flex; align-items:center; gap:10px; }
+.sn-cic{ flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:15px;
+  color:var(--blue-mid); background:color-mix(in srgb, var(--blue-mid) 12%, var(--sn-sup)); }
+.sn-ctt{ min-width:0; display:block; }
+.sn-ctt b{ display:block; font-size:14px; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+.sn-ctt .sn-ep{ display:block; margin-top:1px; }
+.sn-cl2{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; margin-top:9px; font-size:12.5px; }
+.sn-cl2 .sn-chip{ align-self:center; }
+.sn-cm{ display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:7px; font-size:12px; color:var(--sn-sub); }
+.sn-cm span{ display:inline-flex; align-items:center; gap:4px; }
+.sn-cok{ color:var(--sn-verde); font-weight:600; }
+.sn-cvez{ color:var(--blue-mid); font-weight:700; }
+.sn-col .sn-mais{ appearance:none; display:block; width:100%; margin:9px 0 0; min-height:34px; border:0; border-radius:8px;
+  background:none; color:var(--blue-mid); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; }
+.sn-col .sn-mais:hover{ background:color-mix(in srgb, var(--blue-mid) 10%, transparent); }
+@media (max-width:760px){ .sn-quadro{ grid-template-columns:minmax(0,1fr); } }
+
+
+/* ── abas + lista (14/12/2026, par 10) ────────────────────────────────────────────────────────
+   O painel de colunas (par 9) saiu: duas abas no jeito das do Financeiro (`.fin-abas4`), a lista
+   no formato da tabela da Cobertura, e o funil com a caixinha da Campanha (`.psv-fp`/`.psv-dd`).
+   ⚠️ Botão e campo levam DUAS classes (`.sn .sn-…`): o app tem regra geral para eles.
+   ⚠️ `th` com !important: uma regra global de tabela do app ganhava na cor (mesmo caso do
+      Por atributo). Etiqueta de motivo SEM cor ("não quero isso colorido demais"). */
+.sn-topo{ display:flex; align-items:flex-end; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; margin-top:18px; }
+.sn-abas{ display:flex; gap:4px; padding-left:6px; }
+/* (par 11) abas e tabela com os MESMOS valores do Contas a receber (`.fin-abas4`, `.cp-card`, `.cp-tbl`
+   e `.fin-mes-ano` no index.html): "usa exatamente o mesmo formato que tem em contas a receber"
+   O th NÃO tem fundo/cor próprios: vale a mesma regra geral do app que pinta o cabeçalho do Financeiro. */
+.sn .sn-aba{ appearance:none; margin:0; font:inherit; font-size:12.5px; font-weight:600; padding:7px 15px; cursor:pointer;
+  border:1px solid var(--border); border-bottom:0; border-radius:9px 9px 0 0;
+  background:color-mix(in srgb, var(--text) 4%, var(--card)); color:var(--text3); }
+.sn .sn-aba:hover{ color:var(--text); }
+.sn .sn-aba.on{ background:var(--card); color:var(--blue-mid); box-shadow:inset 0 2px 0 var(--blue-mid); }
+.sn .sn-aba:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:-2px; }
+.sn-an{ margin-left:6px; font-size:10.5px; font-weight:700; color:var(--text3); }
+.sn-ferr{ display:flex; align-items:center; gap:8px; padding-bottom:8px; }
+
+/* funil: azul e escrevendo o que filtra quando há filtro; o X é irmão do botão (botão dentro de
+   botão não pode) e fica por cima da ponta dele */
+.sn-fw{ position:relative; display:inline-flex; }
+.sn .sn-fb{ appearance:none; margin:0; display:inline-flex; align-items:center; gap:7px; height:34px; padding:0 10px;
+  border-radius:9px; border:1px solid var(--sn-lin); background:var(--sn-sup); color:var(--text); font:inherit;
+  font-size:13px; font-weight:600; cursor:pointer; }
+.sn .sn-fb i{ font-size:16px; }
+.sn .sn-fb:hover{ border-color:var(--blue-mid); }
+.sn .sn-fb:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:2px; }
+.sn .sn-fb.on{ border-color:var(--blue-mid); color:var(--blue-mid); padding-right:32px;
+  background:color-mix(in srgb, var(--blue-mid) 10%, var(--sn-sup)); }
+.sn .sn-fb span:not(.sn-so){ max-width:260px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.sn .sn-fz{ position:absolute; right:5px; top:17px; transform:translateY(-50%); width:22px; height:22px; margin:0; padding:0;
+  display:grid; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--blue-mid); cursor:pointer; font-size:14px; }
+.sn .sn-fz:hover, .sn .sn-fz:focus-visible{ background:color-mix(in srgb, var(--blue-mid) 14%, transparent); outline:none; }
+.sn-fp{ position:absolute; z-index:30; right:0; top:calc(100% + 6px); width:280px; display:flex; flex-direction:column; gap:6px;
+  padding:12px; border-radius:12px; background:var(--sn-sup); border:1px solid var(--sn-lin); box-shadow:0 8px 24px rgba(0,0,0,.14); }
+.sn-flb{ font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--sn-sub); margin:2px 2px 0; }
+.sn-seg{ display:flex; border:1px solid var(--sn-lin); border-radius:9px; overflow:hidden; }
+.sn .sn-ag{ flex:1; appearance:none; margin:0; border:0; border-left:1px solid var(--sn-lin); border-radius:0; padding:7px 6px;
+  background:var(--sn-sup); color:var(--text); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; }
+.sn .sn-ag:first-child{ border-left:0; }
+.sn .sn-ag:hover{ background:color-mix(in srgb, var(--blue-mid) 9%, var(--sn-sup)); }
+/* letra na cor do FUNDO, não branca: em tema escuro o "azul" do app é claro */
+.sn .sn-ag.on{ background:var(--blue-mid); color:var(--bg); }
+.sn .sn-ag:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:-2px; }
+.sn-fsep{ margin:6px 0 2px !important; }
+.sn-dd{ position:relative; display:flex; flex-direction:column; gap:6px; }
+.sn .sn-dd-b{ appearance:none; margin:0; width:100%; height:36px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:0 10px 0 12px; border-radius:10px; border:1px solid var(--sn-lin); background:var(--sn-sup); color:var(--text);
+  font:inherit; font-size:13px; font-weight:600; cursor:pointer; text-align:left; }
+.sn .sn-dd-b span{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.sn .sn-dd-b i{ font-size:15px; color:var(--sn-sub); transition:transform .15s; }
+.sn .sn-dd-b:hover{ border-color:var(--blue-mid); }
+.sn-dd.ab .sn-dd-b{ border-color:var(--blue-mid); box-shadow:0 0 0 3px color-mix(in srgb, var(--blue-mid) 16%, transparent); }
+.sn-dd.ab .sn-dd-b i{ transform:rotate(180deg); }
+.sn-dd-l{ position:absolute; z-index:40; left:0; right:0; top:calc(100% + 6px); max-height:260px; overflow:auto; padding:5px;
+  border-radius:12px; background:var(--sn-sup); border:1px solid var(--sn-lin); box-shadow:0 12px 32px rgba(0,0,0,.16); }
+.sn .sn-dd-o{ appearance:none; margin:0; width:100%; display:flex; align-items:center; gap:8px; padding:7px 10px; border:0; border-radius:8px;
+  background:transparent; color:var(--text); font:inherit; font-size:13px; font-weight:500; text-align:left; cursor:pointer; }
+.sn .sn-dd-o > span:last-child{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.sn .sn-dd-o:hover{ background:color-mix(in srgb, var(--blue-mid) 9%, transparent); }
+.sn .sn-dd-o.on{ color:var(--blue-mid); font-weight:700; }
+.sn-dd-c{ flex:none; width:16px; height:16px; display:grid; place-items:center; border-radius:4px; border:1.5px solid var(--sn-lin); color:var(--bg); }
+.sn-dd-c i{ font-size:12px; }
+.sn-dd-o.on .sn-dd-c{ background:var(--blue-mid); border-color:var(--blue-mid); }
+.sn-dd-sep{ height:1px; margin:4px 6px; background:var(--sn-lin); }
+
+/* a lista */
+.sn-tw{ border:1px solid var(--border); border-radius:12px; border-top-left-radius:0; background:var(--card); overflow:hidden; }
+.sn-tb{ width:100%; border-collapse:collapse; font-size:13px; }
+.sn .sn-tb th{ text-align:left; font-size:10.5px; font-weight:700;
+  text-transform:uppercase; letter-spacing:.05em; padding:9px 12px; white-space:nowrap; border:0; border-bottom:1px solid var(--border); }
+.sn .sn-tb td{ padding:9px 12px; border:0; border-bottom:1px solid var(--border); vertical-align:middle; color:var(--text); }
+.sn .sn-tb tbody tr:last-child td{ border-bottom:0; }
+.sn .sn-tb .num{ text-align:right; font-variant-numeric:tabular-nums; }
+.sn-tr{ cursor:pointer; }
+.sn-tr:hover td{ background:var(--bg2); }
+.sn-tr:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:-2px; }
+.sn-tt b{ font-weight:600; overflow-wrap:anywhere; }
+.sn-tt .sn-ep{ display:block; margin-top:1px; }
+.sn-tsub{ display:none; }
+.sn .sn-tb .sn-dt{ white-space:nowrap; color:var(--sn-sub); }
+.sn-tag{ display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:99px; white-space:nowrap;
+  background:color-mix(in srgb, var(--text) 8%, var(--sn-sup)); color:var(--text); }
+.sn-vez{ color:var(--blue-mid); font-weight:700; white-space:nowrap; }
+.sn-ok{ color:var(--sn-verde); font-weight:600; white-space:nowrap; }
+.sn-vez i, .sn-ok i{ margin-right:4px; }
+/* linhas de grupo (motivo/produto · ano · mês): a linha inteira é um botão que recolhe */
+.sn .sn-tb .sn-g td{ padding:0; background:var(--bg2); }
+.sn .sn-tb .sn-g.n1 td{ background:color-mix(in srgb, var(--text) 5%, var(--bg2)); }
+.sn .sn-gb{ appearance:none; margin:0; width:100%; display:flex; align-items:center; gap:7px; padding:8px 12px; border:0; border-radius:0;
+  background:transparent; color:var(--text); font:inherit; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.04em;
+  cursor:pointer; text-align:left; }
+.sn .sn-g.n1 .sn-gb{ font-size:13.5px; letter-spacing:0; }
+.sn .sn-g.n2 .sn-gb{ padding-left:14px; }
+.sn .sn-g.n1 ~ .sn-g.n2 .sn-gb{ padding-left:30px; }
+.sn .sn-gb:hover{ background:color-mix(in srgb, var(--blue-mid) 7%, transparent); }
+.sn .sn-gb:focus-visible{ outline:2px solid var(--blue-mid); outline-offset:-2px; }
+.sn-gb i{ color:var(--sn-sub); font-size:14px; }
+.sn-n{ font-size:11px; font-weight:700; padding:1px 8px; border-radius:99px; text-transform:none; letter-spacing:0;
+  background:color-mix(in srgb, var(--text) 9%, transparent); color:var(--sn-sub); }
+.sn-gx{ margin-left:auto; font-size:12px; font-weight:600; color:var(--sn-sub); text-transform:none; letter-spacing:0; }
+.sn-tw .sn-nada{ padding:16px; }
+
+/* celular: a busca e o funil vão para cima das abas (as abas encostam na lista); somem as
+   colunas `.m-o` e produto · motivo aparecem embaixo do título */
+@media (max-width:640px){
+  .sn-ferr{ order:-1; width:100%; padding-bottom:4px; }
+  .sn-ferr .sn-busca{ flex:1; width:auto; }
+  .sn-fp{ right:auto; left:0; width:min(290px, calc(100vw - 48px)); }
+  .sn-tb .m-o{ display:none; }
+  .sn-tsub{ display:block; margin-top:2px; font-size:12px; color:var(--sn-sub); }
+  .sn-gx{ display:none; }
+  .sn .sn-aba{ padding:8px 12px; }
+}

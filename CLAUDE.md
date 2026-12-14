@@ -422,6 +422,19 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (x) — PC da Empresa — Sensorial: **abas e lista IGUAIS ao Contas a receber** (par `hub-sensorial11`) + Financeiro sem barrinhas
+1. "O layout em si tá legal, mas o modelo não, usa exatamente o mesmo formato que tem em contas a receber" (print
+   das abas Geral/Recebido/A receber/Atrasado) → `.sn-aba`, `.sn-tw` e `.sn-tb` com os mesmos valores de
+   `.fin-abas4`, `.cp-card`/`.fin-cli-card` e `.cp-tbl` (bordas `--border`, fundo `--card`, linha `--bg2` no hover,
+   grupo de ano/mês `--bg2` como `.fin-mes-ano`). ⚠️ O `th` da sensorial NÃO tem mais fundo/cor próprios: vale a
+   regra geral do app (`html[data-bs-theme] #task-container table:not(.tk-table) th`), a mesma que pinta o
+   Financeiro — medido lado a lado, cabeçalho, abas, células e caixa saíram idênticos. A etiqueta de motivo
+   continua a pÃ­lula cinza (sem cor).
+2. Mid-turn: "Pode tirar fora essas duas colunas" (print das barrinhas verde e vermelha) → Contas a receber › Por
+   cliente: `bar()` de `_finClientesHTML` agora devolve só o número (Recebido e Atrasado sem barra). A barra da
+   visão por mês (`_finMesesHTML`, coluna de % atrasado) NÃO foi mexida.
+Testado em 1280 (lista real e simulação; Por cliente sem `.fin-bar`); console limpo.
+
 ### 2026-12-14 (w) — PC da Empresa — **Análise sensorial › abas com lista + MOTIVO obrigatório** (par `hub-sensorial10`, `sim5`)
 Depois de 10 mockups de categorização, o Diego pediu: "tornar obrigatório uma etiqueta, para falar qual o objetivo
 principal do teste […] encerrados por mês, com a opção de recolher, mas também recolher por ano. E também poder
