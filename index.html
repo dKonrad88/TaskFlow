@@ -8865,7 +8865,13 @@ function _cpCSS(){ return `<style>
   /* o cartão A VENCER com os mini botões de período (Diego, 14/12) */
   .fin-prox{min-width:230px}
   @media (min-width:1500px){ #fin-kpis .fin-prox{flex:1.4 1 0;min-width:230px} }
-  .fin-seg{display:flex;gap:3px;margin:5px 0 3px}
+  .fin-seg{display:flex;gap:3px;margin:6px 0 0}
+  /* (14/12) "Ta um carnaval esses indicadores. cores, tamanhos, textos grandes": no Financeiro o subtítulo tem o
+     mesmo tamanho e cor em todos os cartões (o cartão-botão herdava 13px e o cartão-div 15px) e fica numa linha. */
+  .fin-graf{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden}
+  .fin-graf-head{display:flex;align-items:center;gap:9px;padding:10px 14px;font-size:11.5px;color:var(--text2);cursor:pointer;background:var(--bg2);border-bottom:1px solid var(--border)}
+  .fin-graf-head:hover{background:color-mix(in srgb,var(--blue-mid) 9%,var(--bg2))}
+  #fin-kpis .cp-ind .sub{font-size:11.5px;line-height:1.35;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .fin-seg button{font:inherit;font-size:10px;font-weight:700;line-height:1.5;padding:0 7px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;white-space:nowrap}
   .fin-seg button:hover{color:var(--text);border-color:var(--text3)}
   .fin-seg button.on{background:var(--blue-mid);border-color:var(--blue-mid);color:#fff}
@@ -16795,8 +16801,8 @@ function _finKPIsHTML(aba){
     cards.push(`<div class="cp-ind clic fin-prox${st.faixa===cur[0]?' on':''}" role="button" tabindex="0" onclick="_finSetFaixa('${cur[0]}')"`
       +` onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();_finSetFaixa('${cur[0]}')}"`
       +` title="${escapeAttr(cur[1]+' — '+_finRS(v)+' em '+_cpNum(sub.length,0)+' título(s) '+qual+'. Clique para ver só estes.')}">`
-      +`<span class="lab">${cur[1]}</span><span class="fin-seg">${seg}</span>`
-      +`<span class="val"${cur[3]?` style="color:${cur[3]}"`:''}>${_finAb(v)}</span><span class="sub">${_cpNum(sub.length,0)+(sub.length===1?' título':' títulos')}</span></div>`);
+      +`<span class="lab">${cur[1]}</span>`
+      +`<span class="val">${_finAb(v)}</span><span class="sub">${_cpNum(sub.length,0)+(sub.length===1?' título':' títulos')}</span><span class="fin-seg">${seg}</span></div>`);
   }
   cards.push(_cpKPI('Total em aberto', _finAb(tot), '', {
     sub:_cpNum(L.length,0)+(L.length===1?' título':' títulos'),
@@ -16806,8 +16812,8 @@ function _finKPIsHTML(aba){
   if(aba==='receber'){
     const CL=_finClientes(), nI=CL.filter(o=>o.atr>0).length, em=CL.reduce((a,o)=>a+o.emit,0), at=CL.reduce((a,o)=>a+o.atr,0);
     const pc=CL.length?nI/CL.length*100:0, pv=em>0?at/em*100:0;
-    cards.push(_cpKPI('Inadimplência', CL.length?_cpNum(pc,1)+'% dos clientes':'—', nI?'var(--danger)':'', {
-      sub:_cpNum(nI,0)+' de '+_cpNum(CL.length,0)+' · '+_cpNum(pv,2)+'% do valor',
+    cards.push(_cpKPI('Inadimplência', CL.length?_cpNum(pc,1)+'%':'—', '', {
+      sub:_cpNum(nI,0)+' de '+_cpNum(CL.length,0)+' clientes · '+_cpNum(pv,2)+'% do R$',
       info:_finInfo('inad', [['Clientes', 'Inadimplente é o cliente com pelo menos um título vencido em aberto. Divide pelo total de clientes com título (em aberto ou já recebido).'],
         ['Valor', 'O valor atrasado dividido por tudo o que foi emitido para esses clientes.'],
         ['Exemplo', '200 clientes com título, 8 com atraso → <b>4,0% dos clientes</b>. Emitido R$ 1.000.000, atrasado R$ 5.000 → <b>0,50% do valor</b>.']])}));
@@ -16831,7 +16837,7 @@ function _finKPIsHTML(aba){
         ['Exemplo', '3 títulos: R$ 10.000 em 7 dias, R$ 1.000 em 30 e R$ 1.000 em 60 → (7 + 30 + 60) ÷ 3 = <b>32 dias</b>.'],
         ['Fora da conta', 'Parcelamentos e acordos'+(nF?' ('+nF+(nF===1?' parcela hoje)':' parcelas hoje)'):'')+': são financiamento, não o prazo da compra.']])}));
     cards.push(_cpKPI('Prazo médio pelo valor', Q.length ? _cpNum(peso,0)+' dias' : '—', (Q.length && peso<simples)?'var(--amber)':'', {
-      sub:'pesado pelo R$ de cada título',
+      sub:'pesado pelo valor',
       info:_finInfo('pv', [['Como é feito', 'Cada prazo pesa o valor do título: soma (valor × prazo) de todos e divide pela soma dos valores.'],
         ['Exemplo', 'Os mesmos 3 títulos: (10.000 × 7 + 1.000 × 30 + 1.000 × 60) ÷ 12.000 = <b>13 dias</b>. O prazo médio dá 32, mas o grosso do dinheiro sai em 7.'],
         ['Para que serve', 'Ver em que prazo sai o maior volume. Em amarelo quando fica abaixo do prazo médio: o dinheiro grande sai antes.']])}));
@@ -16852,13 +16858,13 @@ function _finKPIsHTML(aba){
         ['Exemplo', '3 títulos: R$ 10.000 em 90 dias, R$ 1.000 em 28 e R$ 1.000 em 14 → (90 + 28 + 14) ÷ 3 = <b>44 dias</b>.'],
         ['Fora da conta', 'Parcelamentos, acordos e o título com o ano provavelmente errado'+(nF?' ('+nF+(nF===1?' título hoje)':' títulos hoje)'):'')+'.']])}));
     cards.push(_cpKPI('Prazo médio pelo valor', Q.length ? _cpNum(peso,0)+' dias' : '—', (Q.length && peso>simples)?'var(--amber)':'', {
-      sub:'pesado pelo R$ de cada título',
+      sub:'pesado pelo valor',
       info:_finInfo('pvr', [['Como é feito', 'Cada prazo pesa o valor do título: soma (valor × prazo) de todos e divide pela soma dos valores.'],
         ['Exemplo', 'Os mesmos 3 títulos: (10.000 × 90 + 1.000 × 28 + 1.000 × 14) ÷ 12.000 = <b>79 dias</b>. O prazo médio dá 44, mas o grosso do dinheiro só entra em 90.'],
         ['Para que serve', 'Ver em que prazo entra o maior volume. Em amarelo quando fica acima do prazo médio: o dinheiro grande demora mais para entrar.']])}));
     const V=L.filter(t=>t.dias<0), vs=_finSoma(V), pma=vs>0 ? V.reduce((a,t)=>a+t.sd*(-t.dias),0)/vs : 0;
-    cards.push(_cpKPI('Prazo médio de atraso', V.length ? _cpNum(pma,0)+' dias' : '—', V.length?'var(--danger)':'', {
-      sub:_cpNum(V.length,0)+(V.length===1?' título vencido':' títulos vencidos'),
+    cards.push(_cpKPI('Prazo médio de atraso', V.length ? _cpNum(pma,0)+' dias' : '—', '', {
+      sub:_cpNum(V.length,0)+(V.length===1?' vencido':' vencidos'),
       info:_finInfo('pma', [['Como é feito', 'Só os títulos vencidos e ainda em aberto: os dias de atraso de cada um, pesados pelo saldo.'],
         ['Exemplo', 'R$ 2.000 com 10 dias de atraso e R$ 500 com 40 → (2.000 × 10 + 500 × 40) ÷ 2.500 = <b>16 dias</b>.'],
         ['Para que serve', 'Medir quanto os clientes estão atrasando.']])}));
@@ -16900,16 +16906,27 @@ function _finCurvaHTML(aba){
   const notas=[];
   if(antes>0) notas.push(`<b>${_finAb(antes)}</b> vencido antes de ${_finMesLbl(ini)} (${_cpNum(antesQ,0)} mês(es))`);
   if(depois>0) notas.push(`<b>${_finAb(depois)}</b> depois de ${_finMesLbl(fim)} (${_cpNum(depoisQ,0)} mês(es))${aba==='pagar'?', parcelamento longo':''}`);
-  return `<div class="cp-card" style="padding:12px 14px 6px;margin-bottom:14px">
-    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px">
-      <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text3)">Quando vence</span>
-      <span style="font-size:11.5px;color:var(--text3)">clique num mês para ver só ele</span>
-      ${st.mes?`<button onclick="_finSetMes('${st.mes}')" style="background:none;border:none;color:var(--blue-mid);cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:600;padding:0">limpar o mês</button>`:''}
-    </div>
+  // ⭐ (14/12) "Gráfico faz naquele formato igual na aba cobertura, ou seja, ele poder recolher e expandir":
+  // a mesma faixa do "Gráfico de vendas" da Cobertura (.fin-graf = cópia de .ddv-graf, cujo CSS só carrega na
+  // Cobertura). Clicar na
+  // faixa abre e recolhe; a escolha fica no navegador (`fin_graf_<aba>`, '0' = recolhido; abre por padrão).
+  const aberto=_finGrafAberto(aba);
+  const limpar=st.mes?`<button onclick="event.stopPropagation();_finSetMes('${st.mes}')" style="background:none;border:none;color:var(--blue-mid);cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:600;padding:0">limpar ${_finMesLbl(st.mes)}</button>`:'';
+  const head=`<div class="fin-graf-head" onclick="_finGrafToggle()" title="${aberto?'Recolher':'Abrir'} o gráfico"${aberto?'':' style="border-bottom:0"'}>
+      <i class="ti ti-chevron-${aberto?'down':'right'}" style="font-size:14px;color:var(--text3)"></i>
+      <i class="ti ti-chart-bar" style="font-size:15px;color:${aberto?'var(--blue-mid)':'var(--text3)'}"></i>
+      <b style="font-weight:700;color:var(--text)">Quando vence</b>
+      <span style="color:var(--text3)">— ${aberto?'clique num mês para ver só ele':'abrir'}</span>${limpar}
+      <span style="margin-left:auto;color:var(--text3);font-size:10.5px">${aberto?'recolher':'recolhido'}</span></div>`;
+  if(!aberto) return `<div class="fin-graf">${head}</div>`;
+  return `<div class="fin-graf">${head}
+    <div style="padding:10px 14px 6px">
     ${_cpBarChart(serie,'v',v=>_finRS(v),null,v=>_finAb(v),84,null,{onClick:'_finSetMes', selYm:(st.mes||null)})}
     ${notas.length?`<div style="font-size:11.5px;color:var(--text3);padding:2px 0 6px">Fora do gráfico: ${notas.join(' · ')}.</div>`:''}
-  </div>`;
+  </div></div>`;
 }
+function _finGrafAberto(aba){ try{ return localStorage.getItem('fin_graf_'+aba)!=='0'; }catch(e){ return true; } }
+function _finGrafToggle(){ const aba=financeiroView; try{ localStorage.setItem('fin_graf_'+aba, _finGrafAberto(aba)?'0':'1'); }catch(e){} _finRefresh(); }
 
 // ───────────────────────── tabela ─────────────────────────
 const _FIN_TETO=300;

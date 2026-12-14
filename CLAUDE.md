@@ -422,6 +422,22 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (i) — PC da Empresa — Financeiro: **cartões sem "carnaval"** + gráfico **recolhe e expande**
+1. "Ta um carnaval esses indicadores. cores, tamanhos, textos grandes. Melhore" → mesmo formato, acabamento:
+   - subtítulo igual em todos (`#fin-kpis .cp-ind .sub`: 11,5px, cinza, uma linha). O cartão-botão
+     herdava 13px e o cartão-div 15px — era a diferença de tamanho que aparecia.
+   - cor só onde é alerta: **Vencido** (vermelho) e **Prazo médio pelo valor** (âmbar, a regra de antes).
+     Saíram o âmbar do A vencer e o vermelho da Inadimplência e do PMA.
+   - textos curtos: Inadimplência "25,0%" · "6 de 24 clientes · 1,02% do R$"; "pesado pelo valor";
+     PMA "6 vencidos".
+   - no A vencer os mini botões (7 dias · 8–30 · 31–90 · +90) foram para baixo do subtítulo, para o valor
+     ficar na mesma altura dos outros cartões.
+2. "Gráfico faz naquele formato igual na aba cobertura, ou seja, ele poder recolher e expandir" → o
+   "Quando vence" virou a faixa do "Gráfico de vendas" da Cobertura (`.fin-graf`/`.fin-graf-head`, cópia de
+   `.ddv-graf`, cujo CSS só carrega na Cobertura). Clique na faixa abre/recolhe; fica salvo por aba em
+   `fin_graf_pagar` / `fin_graf_receber` ('0' = recolhido; abre por padrão). "limpar <mês>" aparece na faixa.
+Testado a pagar e a receber em 1900 e 1280; nenhum subtítulo cortado; console limpo.
+
 ### 2026-12-14 (h) — PC da Empresa — Contas a receber: **Por cliente**, **Inadimplência** e as **4 abas** do BI
 Ele mostrou o BI de contas a receber (Power BI, dado REAL — nada dele entrou no repo) e pediu: "coloca
 valor atrasado tbm", "esses indicadores, que quero colocar" (Clientes títulos · Nº inadimplentes ·
