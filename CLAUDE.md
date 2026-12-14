@@ -422,6 +422,21 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (a) — PC da Empresa — Financeiro › Contas a pagar: **Parcela, Condição e Prazo médio de pagamento**
+"quero trazer o formato de pagamento, ou seja, se pagamos em 28 dias, 18/35/42 […] a parcela que pagamos,
+qual é, ou seja, 1/3 […] la em cima, o indicador, do nosso prazo médio de pagamento".
+- **Dado (fictício):** `_FIN_PG` ganhou o 12º campo `condição` ("28", "28/35/42", "30/60/90", "acordo em
+  6x", "12x de 30 dias"…) e o campo 4 virou a parcela `"k/n"`. A **emissão foi refeita** para bater:
+  emissão = vencimento − dias da parcela k (todas ≤ posição 28/09). Vencimentos, valores e os agregados
+  por mês NÃO mudaram. O DEMO-PARC-100 é um acordo em 6 parcelas emitido em 05/09.
+- **Tabela:** colunas **Parcela** e **Condição** depois de Documento (o "p. X" do documento saiu);
+  o title da condição diz os dias desta parcela. Total com `colspan` = nc−2 (a receber segue com 9).
+- **Cartão "Prazo médio de pagamento"** (só a pagar, depois do Total): dias da emissão ao vencimento,
+  **ponderado pelo valor**, sobre os títulos em aberto que passam pela busca/filtros. Na amostra dá
+  **105 dias** porque os parcelamentos longos (12x, 18x, acordo) pesam; sem eles (prazo ≤ 120) daria 47.
+  ⚠️ Perguntado ao Diego se o indicador deve tirar acordos/parcelamentos longos.
+- Em 1280 os 7 cartões quebram em duas linhas (5 + 2). Testado em 1900/1280; console limpo.
+
 ### 2026-12-12 (w) — PC da Empresa — Comercial › Rupturas: Histórico sem a coluna do ano anterior (par `hub-rupturas5`)
 "Tira toda coluna" → sai a coluna "% com corte, ano anterior" do Histórico (título, linhas e Total); o
 (i) do Histórico foi reescrito. O mesmo mês do ano passado continua só no bloco da Saúde do Resumo.
