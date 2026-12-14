@@ -422,6 +422,12 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (e) — PC da Empresa — Financeiro › Contas a pagar: amostra com **prazo pelo valor em 27 dias**
+"Simule um prazo médio pelo valor mais baixo, para que fique mais evidente a importancia, ou seja, deixe
+algo em 27 dias" → os 4 títulos de 7 dias (PG-1006/1007/1010/1011) passaram a R$ 12.800 · 9.500 · 4.100 ·
+6.800 (valor = saldo). Prazo médio 39 dias × **pelo valor 27 dias**. Total em aberto foi a R$ 90 mil
+(Vencido R$ 21 mil, 7 dias R$ 24 mil). Só dado fictício mudou. Testado em 1900; console limpo.
+
 ### 2026-12-14 (d) — PC da Empresa — Financeiro: **(i) com exemplo** nos cartões de prazo e juros
 "Como é feito esse calculo? Coloca um i de informações, e usa a mesma ideia que usamos nas campanhas.
 Porém aqui, use tbm um exemplo de valor para entender" → `_finInfo(id, partes)` + `opts.info` no
