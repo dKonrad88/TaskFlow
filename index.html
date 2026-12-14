@@ -16596,7 +16596,7 @@ function _finAba(v){ return FIN_MENU.find(x=>x[0]===v) || FIN_MENU[0]; }
 
 // Estado de TELA (a lente, nunca a conta): busca, faixa de vencimento, mês e filtros. Não grava nada.
 const _fin={
-  pagar:{busca:'', faixa:'todos', prox:'d7', mes:'', divs:[], nats:[], filtros:false, ddAb:''},
+  pagar:{busca:'', faixa:'todos', prox:'d7', mes:'', forns:[], prazos:[], nats:[], divs:[], filtros:false, ddAb:''},
   receber:{busca:'', faixa:'todos', prox:'d7', mes:'', vends:[], clis:[], cids:[], conds:[], pers:[], filtros:false, ddAb:'', visao:'titulo', aba4:'geral'},
 };
 // ⚠️ NÃO existe coluna de "conta de pagamento" (o banco/carteira) nestas tabelas de propósito: no export
@@ -16827,6 +16827,14 @@ function _finKPIsHTML(aba){
   cards.push(_cpKPI('Total em aberto', _finAb(tot), '', {
     sub:_cpNum(L.length,0)+(L.length===1?' título':' títulos'),
     tit:'Soma do saldo de todos os títulos em aberto que passam pelos filtros: '+_finRS(tot)+'. Não filtra — é a referência dos cartões ao lado.'}));
+  // ⭐ (14/12) "queria alguns indicadores a mais, como quantidade de fornecedores": quantos fornecedores têm
+  // título em aberto (com os filtros) e quantos deles já estão com algo vencido.
+  if(aba==='pagar'){
+    const F={}, FV={}; L.forEach(t=>{ F[t.cod]=1; if(t.dias<0) FV[t.cod]=1; });
+    const nF=Object.keys(F).length, nV=Object.keys(FV).length;
+    cards.push(_cpKPI('Fornecedores', _cpNum(nF,0), '', {sub: nV ? _cpNum(nV,0)+' com vencido' : 'nenhum com vencido',
+      tit:'Fornecedores com título em aberto que passam pelos filtros: '+nF+'. Com algum título vencido: '+nV+'.'}));
+  }
   // ⭐ (14/12) os 4 indicadores do BI (clientes com título · inadimplentes · % dos clientes · % do valor) num
   // cartão só, para a linha não passar de 8 cartões. Inadimplente = tem título vencido em aberto.
   if(aba==='receber'){
@@ -17089,9 +17097,12 @@ const _FIN_FDIM={
     {k:'conds', rot:'Condição de pagamento', todos:'Todas as condições', pl:'condições', pref:'Condição ', cod:t=>t.cond||'—', nome:t=>t.cond||'—', ordem:n=>(/x de |^acordo/i.test(n)?'b ':'a ')+n},
     {k:'pers',  rot:'Período', todos:'Todo o período', pl:'meses', cod:t=>t.emi.slice(0,7), nome:t=>_finMesLbl(t.emi.slice(0,7)), desc:1, curto:_finMesCurto},
   ],
+  // (14/12) "Tbm precisamos dos filtros, no mesmo formato. 1. Fornecedores 2. Prazos 3. Natureza 4. Divisao"
   pagar:[
-    {k:'divs', rot:'Divisão', todos:'Todas as divisões', pl:'divisões', cod:t=>t.divCod, nome:t=>_finNome(t.div)},
+    {k:'forns', rot:'Fornecedor', todos:'Todos os fornecedores', pl:'fornecedores', cod:t=>t.cod, nome:t=>t.nome},
+    {k:'prazos', rot:'Prazo', todos:'Todos os prazos', pl:'prazos', pref:'Prazo ', cod:t=>t.cond||'—', nome:t=>t.cond||'—', ordem:n=>(/x de |^acordo/i.test(n)?'b ':'a ')+n},
     {k:'nats', rot:'Natureza', todos:'Todas as naturezas', pl:'naturezas', cod:t=>t.natCod, nome:t=>_finNome(_finNat(t.nat))},
+    {k:'divs', rot:'Divisão', todos:'Todas as divisões', pl:'divisões', cod:t=>t.divCod, nome:t=>_finNome(t.div)},
   ],
 };
 // as opções de um filtro: [{cod, nome}] sem repetir, em ordem de nome (período: do mais novo para o mais velho)

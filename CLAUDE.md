@@ -422,6 +422,16 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (l) — PC da Empresa — Contas a pagar: filtros **Fornecedor · Prazo · Natureza · Divisão** + cartão **Fornecedores**
+"Tbm precisamos dos filtros, no mesmo formato. 1. Fornecedores 2. Prazos 3. Natureza 4. Divisao" → em
+`_FIN_FDIM.pagar`, nessa ordem: `forns` · `prazos` (a condição; prazos antes, parcelamento e acordo no fim;
+no funil "Prazo 7") · `nats` · `divs`. "Tbm queria alguns indicadores a mais, como quantidade de
+fornecedores. E outros que possa me sugerir" → cartão **Fornecedores** (depois do Total em aberto):
+quantos têm título em aberto com os filtros e "N com vencido". Hoje: 10 · 6 com vencido.
+- PENDENTE (decisão dele): os outros indicadores sugeridos na conversa — concentração nos 3 maiores
+  fornecedores, parcelamentos e acordos em aberto, prazo médio de atraso nos pagamentos, maior título.
+Testado em 1900 e 1280; console limpo.
+
 ### 2026-12-14 (k) — PC da Empresa — Financeiro: **caixinha de filtros igual à da Campanha**
 "Queria esse modelo que mandei acima, onde tem Adelmo ali. Precisamos trazer os filtros internos ali, que
 são, no contas a receber, Representante, cliente, cidade, condicao de pagamento, e periodo" → a caixinha do
