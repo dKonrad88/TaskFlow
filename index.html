@@ -20226,6 +20226,7 @@ function _projAddProcesso(projId, faseId, processoId){
 // SCHEMA (vira tabela no banco):
 //   TesteSensorial {
 //     id, titulo, data:'YYYY-MM-DD', produtoBase, tipoTeste, status,
+//     motivo,                              // id de SENS_MOTIVOS — obrigatório desde 14/12/2026
 //     revelado:bool,                       // resultados mostram identidade real?
 //     ideiaTeste, oQueMudou, atencao,      // contexto exibido no Modo Apresentação
 //     amostras:  [{ id, codigo, identidadeReal /*oculto até revelar*/ }],
@@ -20366,7 +20367,7 @@ function _sensSeed(){
   ];
   return [{
     id:'sens_demo_1', titulo:'Cobertura fracionada – teste de gordura',
-    data: today, produtoBase:'Cobertura fracionada', tipoTeste:'gordura',
+    data: today, produtoBase:'Cobertura fracionada', motivo:'ingrediente', tipoTeste:'gordura',
     status:'aberto', revelado:false,
     ideiaTeste:'Comparar 4 gorduras diferentes na MESMA receita de cobertura fracionada, para decidir se trocamos a gordura atual por uma alternativa de melhor custo sem perder qualidade.',
     oQueMudou:'Só muda a gordura — receita base idêntica em todas. A 456 é a fórmula atual (controle); 123, 654 e 862 são gorduras alternativas.',
@@ -20379,6 +20380,13 @@ function _sensLoad(){
   sensorialTestes = safeJSON(LS_SENSORIAL, null);
   if(!Array.isArray(sensorialTestes)){ sensorialTestes = _sensSeed(); saveSensorial_db(); }
 }
+// MOTIVO do teste (14/12/2026). Pedido do Diego: "tornar obrigatório uma etiqueta, para falar qual o
+// objetivo principal do teste, ou seja, novo produto, troca de fornecedor, troca de ingrediente…".
+// Obrigatório no "Salvar teste" do editor; teste antigo sem motivo aparece como "Sem motivo" na lista
+// (hub-sensorial10.js). ⚠️ O id fica gravado no teste: renomear o NOME pode, trocar o id não.
+const SENS_MOTIVOS=[['novo','Novo produto'],['fornecedor','Troca de fornecedor'],['ingrediente','Troca de ingrediente'],
+  ['formula','Ajuste de fórmula'],['processo','Processo'],['embalagem','Embalagem'],['concorrente','Concorrente']];
+function _sensMotivoNome(id){ const m=SENS_MOTIVOS.find(x=>x[0]===id); return m?m[1]:''; }
 function saveSensorial_db(){ safeSetItem(LS_SENSORIAL, JSON.stringify(sensorialTestes||[])); }
 function _sensTeste(id){ _sensLoad(); return (sensorialTestes||[]).find(t=>t.id===id); }
 function _sensPersonName(id){ const p=people.find(x=>x.id===id); return p?p.name:(id||'—'); }
@@ -20652,7 +20660,7 @@ function renderTesteSensorial(){
   // só as partes que existem: sem produto, a linha não começa com um "·" solto
   const _nR=(t.respostas||[]).length;
   const _ch=(ic,txt,cl)=>`<span class="sens-chip${cl?' '+cl:''}"><i class="ti ti-${ic}"></i>${txt}</span>`;
-  const _meta = [t.produtoBase ? _ch('package',escapeHTML(t.produtoBase)) : '', _ch('flask',`${(t.amostras||[]).length} amostras`), _ch('users',`${_nR} ${_nR===1?'avaliação':'avaliações'}`), _ch('calendar',formatDate(t.data)), _eu ? _ch('check','você já avaliou','ok') : ''].filter(Boolean).join('');
+  const _meta = [t.produtoBase ? _ch('package',escapeHTML(t.produtoBase)) : '', _sensMotivoNome(t.motivo) ? _ch('tag',escapeHTML(_sensMotivoNome(t.motivo))) : '', _ch('flask',`${(t.amostras||[]).length} amostras`), _ch('users',`${_nR} ${_nR===1?'avaliação':'avaliações'}`), _ch('calendar',formatDate(t.data)), _eu ? _ch('check','você já avaliou','ok') : ''].filter(Boolean).join('');
   main.innerHTML = `${_SENS_TELA_CSS}
     <div class="sn" style="padding:20px 4px 60px; max-width:1180px;">
       ${hubBreadcrumb([{label:'Qualidade', onclick:"setQualidadeView('sensorial')"},{label:'Análise sensorial', onclick:"sensVoltarLista()"},{label:t.titulo||'Teste'}])}
@@ -21105,7 +21113,7 @@ let sensEditorBuf = null;
 function novoTesteSensorial(){
   // Sugere automaticamente uma reunião "Sensorial" agendada para hoje (vínculo do mesmo dia).
   const _autoMtg = (meetings||[]).find(m=>m.date===today && /sensor/i.test(((m.title||'')+' '+(m.tipo||'')+' '+(m.pautaPrincipal||''))));
-  sensEditorBuf = { id:_sensId(), titulo:'', data:today, produtoBase:'', tipoTeste:'gordura', status:'aberto', revelado:false, meetingId:(_autoMtg?_autoMtg.id:''),
+  sensEditorBuf = { id:_sensId(), titulo:'', data:today, produtoBase:'', motivo:'', tipoTeste:'gordura', status:'aberto', revelado:false, meetingId:(_autoMtg?_autoMtg.id:''),
     ideiaTeste:'', oQueMudou:'', atencao:'',
     amostras:[{id:_sensId(),codigo:'',identidadeReal:''},{id:_sensId(),codigo:'',identidadeReal:''}],
     perguntas:_sensPerguntasPadrao(), respostas:[], createdAt:today, criadoPor:CURRENT_USER_ID, _novo:true };
@@ -21130,6 +21138,7 @@ function editarTesteSensorial(id){ const t=_sensTeste(id); if(!t) return; sensEd
 function sensEdAddAmostra(){ sensEditorBuf.amostras.push({id:_sensId(),codigo:'',identidadeReal:''}); renderSensorialEditor(); }
 function sensEdDelAmostra(i){ if(sensEditorBuf.amostras.length<=2){ toast('Mínimo 2 amostras'); return; } sensEditorBuf.amostras.splice(i,1); renderSensorialEditor(); }
 function sensEdSet(campo,val){ sensEditorBuf[campo]=val; }
+function sensEdMotivo(id){ if(!sensEditorBuf) return; sensEditorBuf.motivo=id; renderSensorialEditor(); }
 function sensEdSetAmostra(i,campo,val){ sensEditorBuf.amostras[i][campo]=val; }
 function sensEdTogglePergunta(id){ const p=sensEditorBuf.perguntas.find(x=>x.id===id); if(p) p._off=!p._off; renderSensorialEditor(); }
 function sensEdAddAvaliar(){
@@ -21265,6 +21274,9 @@ function sensEdDelPergunta(id){ sensEditorBuf.perguntas=sensEditorBuf.perguntas.
 function sensSalvarEditor(){
   const b=sensEditorBuf;
   if(!b.titulo.trim()){ toast('Dê um título ao teste'); return; }
+  if(!_sensMotivoNome(b.motivo)){ b._motErr=true; renderSensorialEditor(); toast('Escolha o motivo do teste');
+    document.getElementById('sens-ed-motivo')?.scrollIntoView({block:'center'}); return; }
+  delete b._motErr;
   if(b.amostras.some(a=>!String(a.codigo).trim())){ toast('Toda amostra precisa de um código'); return; }
   b.oQueAvaliar=(b.oQueAvaliar||[]).map(s=>String(s).trim()).filter(Boolean); // limpa tópicos vazios
   b.perguntas = b.perguntas.filter(p=>!p._off);
@@ -21333,6 +21345,11 @@ function renderSensorialEditor(){
 
       <div style="display:flex; flex-direction:column; gap:14px;">
         <div><label style="font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; display:block; margin-bottom:5px;">Título <span style="color:var(--danger)">*</span></label>${inp('titulo',b.titulo,'Ex.: Cobertura fracionada – teste de gordura')}</div>
+        <div id="sens-ed-motivo"><label style="font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; display:block; margin-bottom:6px;">Motivo do teste <span style="color:var(--danger)">*</span></label>
+          <div role="group" aria-label="Motivo do teste" style="display:flex; flex-wrap:wrap; gap:7px;">${SENS_MOTIVOS.map(([id,nome])=>{ const on=b.motivo===id;
+            return `<button type="button" onclick="sensEdMotivo('${id}')" aria-pressed="${on}" style="font:inherit; font-size:12.5px; font-weight:600; height:32px; padding:0 13px; border-radius:99px; cursor:pointer; border:${on?'2px solid var(--blue-mid)':'1px solid var(--border)'}; background:${on?'color-mix(in srgb, var(--blue-mid) 12%, var(--bg3))':'var(--bg3)'}; color:${on?'var(--blue-mid)':'var(--text)'};">${on?'<i class="ti ti-check" style="margin-right:4px"></i>':''}${nome}</button>`; }).join('')}</div>
+          ${(b._motErr && !_sensMotivoNome(b.motivo))?'<div style="font-size:12px; color:var(--danger); margin-top:6px;"><i class="ti ti-alert-circle"></i> Escolha o motivo do teste</div>':''}
+        </div>
         <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
           <div><label style="font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; display:block; margin-bottom:5px;">Produto base</label>${inp('produtoBase',b.produtoBase,'Cobertura fracionada')}</div>
           <div><label style="font-size:11px; font-weight:700; color:var(--text3); text-transform:uppercase; display:block; margin-bottom:5px;">Tipo de teste</label><input value="${escapeAttr(b.tipoTeste)}" oninput="sensEdSet('tipoTeste',this.value)" placeholder="gordura / cacau / …" style="width:100%; box-sizing:border-box; background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:9px 11px; font-size:13px; color:var(--text); font-family:inherit;"></div>
@@ -36175,6 +36192,7 @@ const AI_TOOLS=[
         titulo:{type:'string'},
         produtoBase:{type:'string',description:'Produto avaliado (opcional)'},
         tipoTeste:{type:'string',description:'Ex.: farinha, gordura (opcional)'},
+        motivo:{type:'string',enum:['novo','fornecedor','ingrediente','formula','processo','embalagem','concorrente'],description:'Objetivo principal do teste: novo produto, troca de fornecedor, troca de ingrediente, ajuste de fórmula, processo, embalagem ou comparar com concorrente'},
         amostras:{type:'array',description:'Amostras a testar',items:{type:'object',properties:{codigo:{type:'string',description:'Código cego (ex.: 123)'},identidade:{type:'string',description:'Identidade real, oculta no teste (opcional)'}}}}
       },
       required:['titulo']
@@ -36308,7 +36326,7 @@ function _aiExecTool(toolName, input){
       }).filter(a=>a.codigo);
       const t={
         id:_sensId(), titulo:input.titulo, data:today,
-        produtoBase:input.produtoBase||'', tipoTeste:input.tipoTeste||'',
+        produtoBase:input.produtoBase||'', motivo:(_sensMotivoNome(input.motivo)?input.motivo:''), tipoTeste:input.tipoTeste||'',
         status:'aberto', revelado:false, criadoPor:CURRENT_USER_ID,
         amostras, perguntas:_sensPerguntasPadrao(), respostas:[], createdAt:today
       };
@@ -48999,8 +49017,8 @@ function importarDadosJSON(){
 <script src="hub-assets/hub-contagem-pcp1.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-organograma1.css">
 <script src="hub-assets/hub-organograma1.js"></script>
-<link rel="stylesheet" href="hub-assets/hub-sensorial9.css">
-<script src="hub-assets/hub-sensorial9.js"></script>
+<link rel="stylesheet" href="hub-assets/hub-sensorial10.css">
+<script src="hub-assets/hub-sensorial10.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-positivacao86.css">
 <script src="hub-assets/hub-positivacao86.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-loja3.css">

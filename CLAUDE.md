@@ -422,6 +422,34 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (w) — PC da Empresa — **Análise sensorial › abas com lista + MOTIVO obrigatório** (par `hub-sensorial10`, `sim5`)
+Depois de 10 mockups de categorização, o Diego pediu: "tornar obrigatório uma etiqueta, para falar qual o objetivo
+principal do teste […] encerrados por mês, com a opção de recolher, mas também recolher por ano. E também poder
+filtrar produto, motivo, período (a ideia de filtro da Campanha) […] Para avaliar, uma opção de agrupar por […]
+duas listas nesse formato de encerrados […] tiramos a opção de painel […] duas abas igual na print do financeiro".
+Ajustes no mockup: "não quero isso colorido demais" (etiquetas sem cor) e "Agrupar, quero dentro do filtro".
+Mockup aprovado ("Pode construir").
+- **Tela inicial (hub-sensorial10.js/.css):** abas "Para avaliar" / "Encerrados" (estilo `.fin-abas4`), tabela no
+  formato da Cobertura, linha inteira abre o teste (Enter também).
+  - Para avaliar: Teste · Produto · Motivo · Amostras · Avaliações · Criado · Você. Funil = **Agrupar por**
+    (Nenhum/Produto/Motivo; a coluna agrupada some) + filtros Produto e Motivo.
+  - Encerrados: Teste · Produto · Motivo · Resultado · Nota · Data, agrupado por **ano › mês**, os dois recolhem.
+    Abertos por padrão: o ano e o mês mais recentes; fechado mostra "N com vencedor · M empate". Funil = Produto,
+    Motivo e Período (mês do teste), várias escolhas, funil azul com o texto e X (cópia do jeito da Campanha).
+  - Filtrando/buscando, todos os grupos abrem (`S.ab` zera). Clique fora ou Esc fecha a caixinha; se o clique
+    abriu um teste, NÃO redesenha a lista por cima dele (checa `.sn-sec`).
+  - Estado só na memória (`S.aba`, `S.agrupar`, `fProd`/`fMot`/`fPer`). O par 9 (colunas) fica de histórico.
+  - Celular (≤640): funil + busca em cima das abas; somem as colunas `.m-o`; produto · motivo vão embaixo do título.
+- **MOTIVO (index.html):** `SENS_MOTIVOS` (novo, fornecedor, ingrediente, formula, processo, embalagem,
+  concorrente) + `_sensMotivoNome`. Campo "Motivo do teste *" no editor logo depois do título (botões; escolhido
+  em azul); "Salvar teste" sem motivo avisa embaixo e não salva. Chip do motivo no cabeçalho do teste. A IA
+  (`criar_sensorial`) aceita `motivo`. Teste antigo sem motivo = "Sem motivo" (grupo/opção própria) até alguém
+  editar — o editor exige ao salvar. ⚠️ Os ids ficam gravados: renomear o nome pode, trocar o id não.
+  ⚠️ A lista dos 7 motivos foi proposta minha; o Diego não mexeu nela ainda.
+- **sim5:** motivo em cada teste fictício + 3 testes do ano passado (para ver o grupo por ano).
+Testado com a simulação e com o teste de exemplo em 1280 e 375 (menu recolhido): agrupar, filtros, período
+"Out + Nov 2026", X, Esc, clique fora, recolher ano/mês, editor bloqueando sem motivo; console limpo.
+
 ### 2026-12-14 (v) — PC da Empresa — **Análise sensorial › tela inicial vira PAINEL** (par `hub-sensorial9`)
 Pedido (print da lista + print do painel de Projetos): "Vamos trazer aqui, no formato painel, igual aos
 projetos". Sobre coluna "em andamento": "fica por 5 a 10 min no máx, não vale a pena". Mockup aprovado
