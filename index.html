@@ -8873,6 +8873,26 @@ function _cpCSS(){ return `<style>
   .fin-fb span{max-width:240px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   .fin-fz{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:22px;height:22px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;cursor:pointer;background:transparent;color:var(--blue-mid);font-size:14px}
   .fin-fz:hover,.fin-fz:focus-visible{background:color-mix(in srgb,var(--blue-mid) 14%,transparent);outline:none}
+  /* a caixinha de filtros da Campanha (.psv-fp/.psv-dd), com as cores do HUB (14/12) */
+  .fin-fp{position:absolute;z-index:30;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:8px;width:270px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.14)}
+  .fin-dd{position:relative;width:100%}
+  .fin-dd-b{width:100%;height:36px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px 0 12px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+  .fin-dd-b span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .fin-dd-b i{font-size:15px;color:var(--text2);transition:transform .15s}
+  .fin-dd-b:hover{border-color:var(--blue-mid)}
+  .fin-dd.ab .fin-dd-b{border-color:var(--blue-mid);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue-mid) 16%,transparent)}
+  .fin-dd.ab .fin-dd-b i{transform:rotate(180deg)}
+  .fin-dd-l{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 6px);max-height:280px;overflow:auto;padding:5px;border-radius:12px;background:var(--card);border:1px solid var(--border);box-shadow:0 12px 32px rgba(0,0,0,.16)}
+  .fin-dd-o{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:500;text-align:left;cursor:pointer}
+  .fin-dd-o > span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .fin-dd-o.t{justify-content:space-between}
+  .fin-dd-o:hover{background:color-mix(in srgb,var(--blue-mid) 9%,transparent)}
+  .fin-dd-o.on{color:var(--blue-mid);font-weight:700}
+  .fin-dd-o i{font-size:15px}
+  .fin-dd-c{flex:none;width:16px;height:16px;display:grid;place-items:center;border-radius:4px;border:1.5px solid var(--border);background:var(--card);color:#fff}
+  .fin-dd-c i{font-size:12px}
+  .fin-dd-o.on .fin-dd-c{background:var(--blue-mid);border-color:var(--blue-mid)}
+  .fin-dd-sep{height:1px;margin:4px 6px;background:var(--border)}
   .fin-graf{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden}
   .fin-graf-head{display:flex;align-items:center;gap:9px;padding:10px 14px;font-size:11.5px;color:var(--text2);cursor:pointer;background:var(--bg2);border-bottom:1px solid var(--border)}
   .fin-graf-head:hover{background:color-mix(in srgb,var(--blue-mid) 9%,var(--bg2))}
@@ -16576,8 +16596,8 @@ function _finAba(v){ return FIN_MENU.find(x=>x[0]===v) || FIN_MENU[0]; }
 
 // Estado de TELA (a lente, nunca a conta): busca, faixa de vencimento, mês e filtros. Não grava nada.
 const _fin={
-  pagar:{busca:'', faixa:'todos', prox:'d7', mes:'', div:'', nat:'', filtros:false},
-  receber:{busca:'', faixa:'todos', prox:'d7', mes:'', vend:'', uf:'', filtros:false, visao:'titulo', aba4:'geral'},
+  pagar:{busca:'', faixa:'todos', prox:'d7', mes:'', divs:[], nats:[], filtros:false, ddAb:''},
+  receber:{busca:'', faixa:'todos', prox:'d7', mes:'', vends:[], clis:[], cids:[], conds:[], pers:[], filtros:false, ddAb:'', visao:'titulo', aba4:'geral'},
 };
 // ⚠️ NÃO existe coluna de "conta de pagamento" (o banco/carteira) nestas tabelas de propósito: no export
 // ela só vem preenchida DEPOIS da baixa — é por onde o dinheiro saiu ou entrou. Em título ainda em aberto
@@ -16691,13 +16711,8 @@ function _finTitulos(aba){
 function _finBase(aba){ return _finFiltra(aba, _finTitulos(aba)); }
 function _finFiltra(aba, L){
   const st=_fin[aba];
-  if(aba==='pagar'){
-    if(st.div) L=L.filter(t=>t.divCod===st.div);
-    if(st.nat) L=L.filter(t=>t.natCod===st.nat);
-  } else {
-    if(st.vend) L=L.filter(t=>t.vendCod===st.vend);
-    if(st.uf) L=L.filter(t=>t.uf===st.uf);
-  }
+  // (14/12) os filtros da caixinha são listas de várias escolhas (ver _FIN_FDIM)
+  _FIN_FDIM[aba].forEach(d=>{ const v=st[d.k]; if(v && v.length) L=L.filter(t=>v.indexOf(d.cod(t))>=0); });
   const q=_finN(st.busca).trim();
   if(q) L=L.filter(t=>_finN(t.nome).indexOf(q)>=0 || _finN(t.doc).indexOf(q)>=0 || _finN(t.cod).indexOf(q)>=0
     || _finN(t.nat||'').indexOf(q)>=0 || _finN(t.div||'').indexOf(q)>=0 || _finN(t.cid||'').indexOf(q)>=0 || _finN(t.vend||'').indexOf(q)>=0);
@@ -16771,14 +16786,13 @@ function _finSetAba4(a){ _finSt().aba4=a; _finRefresh(); }
 function _finAbrirCli(i){ const st=_finSt(), o=(window._finCliVis||[])[i]; if(!o) return; st.visao='titulo'; st.busca=o.nome; st.faixa='todos'; st.mes=''; renderFinanceiro(); }
 function _finSetProx(f){ const st=_finSt(); const era=st.prox; st.prox=f; if(st.faixa!=='todos' && st.faixa!=='vencido' && st.faixa===(era||'d7')){ st.faixa=f; renderFinanceiro(); return; } _finRefresh(); }
 function _finSetMes(ym){ const st=_finSt(); st.mes=(st.mes===ym)?'':ym; st.faixa='todos'; renderFinanceiro(); }
-function _finLimpar(){ const st=_finSt(); st.faixa='todos'; st.mes=''; st.busca=''; st.div=''; st.nat=''; st.vend=''; st.uf=''; renderFinanceiro(); }
+function _finLimpar(){ const st=_finSt(); st.busca=''; _finZeraFiltros(st); renderFinanceiro(); }
 // Os filtros vivem no cabeçalho (fora do #fin-body), então mexer neles pede render completo.
-function _finFiltrosToggle(){ const st=_finSt(); st.filtros=!st.filtros; renderFinanceiro(); }
-function _finSetFiltro(campo, val){ const st=_finSt(); st[campo]=(st[campo]===val)?'':val; st.filtros=false; renderFinanceiro(); }
+function _finFiltrosToggle(){ const st=_finSt(); st.filtros=!st.filtros; st.ddAb=''; renderFinanceiro(); }
 function _finCloseFiltros(e){
   if(e && e.target && e.target.closest && e.target.closest('.cp-pop-wrap')) return;
   let mudou=false;
-  Object.keys(_fin).forEach(k=>{ if(_fin[k].filtros){ _fin[k].filtros=false; mudou=true; } });
+  Object.keys(_fin).forEach(k=>{ if(_fin[k].filtros){ _fin[k].filtros=false; _fin[k].ddAb=''; mudou=true; } });
   if(mudou && typeof hubView!=='undefined' && hubView==='financeiro') renderFinanceiro();
 }
 
@@ -17058,53 +17072,89 @@ function _finAvisosHTML(aba){
 }
 
 // ───────────────────────── montagem ─────────────────────────
-// ⚠️ A contagem de cada opção sai dos títulos EM ABERTO, não dos agregados do histórico: o popover
-// dizendo "CAIXAS KLAIN 235" e a tela mostrando 2 títulos ao clicar seria mentira — 233 já foram pagos.
-// Ordenado pelo SALDO em aberto (o que pesa agora), não pela quantidade.
+// ⭐ (14/12) "Queria esse modelo que mandei acima, onde tem Adelmo ali. Precisamos trazer os filtros internos
+// ali, que são, no contas a receber, Representante, cliente, cidade, condicao de pagamento, e periodo": a
+// caixinha do funil agora é a da Campanha (.psv-fp / .psv-dd → .fin-fp / .fin-dd): uma lista que abre por
+// filtro, uma embaixo da outra, com "Todos" no topo e quadradinho para marcar VÁRIOS. O a pagar ganhou o
+// mesmo formato com os filtros que já tinha (Divisão, Natureza).
+// Período = mês de EMISSÃO (como o "Data Emissão" do BI); o mês clicado no gráfico é de vencimento.
+// As opções do a receber saem dos títulos em aberto + já recebidos (cliente só com título quitado também
+// aparece); as do a pagar, dos em aberto.
+const _finMesCurto=ym=>{ const p=String(ym).split('-'); return _CP_MESLONGO[(+p[1])-1].slice(0,3)+'/'+p[0].slice(2); };
+const _FIN_FDIM={
+  receber:[
+    {k:'vends', rot:'Representante', todos:'Todos os representantes', pl:'representantes', cod:t=>t.vendCod, nome:t=>_finVendP(t.vend).nome},
+    {k:'clis',  rot:'Cliente', todos:'Todos os clientes', pl:'clientes', cod:t=>t.cod, nome:t=>t.nome},
+    {k:'cids',  rot:'Cidade', todos:'Todas as cidades', pl:'cidades', cod:t=>t.cid+' · '+t.uf, nome:t=>t.cid+' · '+t.uf},
+    {k:'conds', rot:'Condição de pagamento', todos:'Todas as condições', pl:'condições', pref:'Condição ', cod:t=>t.cond||'—', nome:t=>t.cond||'—', ordem:n=>(/x de |^acordo/i.test(n)?'b ':'a ')+n},
+    {k:'pers',  rot:'Período', todos:'Todo o período', pl:'meses', cod:t=>t.emi.slice(0,7), nome:t=>_finMesLbl(t.emi.slice(0,7)), desc:1, curto:_finMesCurto},
+  ],
+  pagar:[
+    {k:'divs', rot:'Divisão', todos:'Todas as divisões', pl:'divisões', cod:t=>t.divCod, nome:t=>_finNome(t.div)},
+    {k:'nats', rot:'Natureza', todos:'Todas as naturezas', pl:'naturezas', cod:t=>t.natCod, nome:t=>_finNome(_finNat(t.nat))},
+  ],
+};
+// as opções de um filtro: [{cod, nome}] sem repetir, em ordem de nome (período: do mais novo para o mais velho)
+function _finDdOpcoes(aba, d){
+  const m={}, L=(aba==='receber')?_finTitulos(aba).concat(_finRecebidos()):_finTitulos(aba);
+  L.forEach(t=>{ const c=d.cod(t); if(c==null||c==='') return; if(!m[c]) m[c]=d.nome(t); });
+  const a=Object.keys(m).map(c=>({cod:c, nome:m[c]}));
+  return d.desc ? a.sort((x,y)=>x.cod<y.cod?1:-1) : a.sort((x,y)=>{ const f=d.ordem||(n=>n); return String(f(x.nome)).localeCompare(String(f(y.nome)),'pt-BR',{numeric:true}); });   // condições: prazos antes de parcelamento e acordo
+}
+// o texto de um filtro: 1 → o nome · 2 → "A e B" · 3+ → "5 clientes" (período: "Out/26 + Nov/26")
+function _finDdRot(aba, d){
+  const v=_fin[aba][d.k]||[]; if(!v.length) return '';
+  if(v.length>2) return v.length+' '+d.pl;
+  const op=_finDdOpcoes(aba, d), nm=c=>{ const o=op.find(x=>x.cod===c); return o?o.nome:c; };
+  if(d.curto) return v.length===1 ? nm(v[0]) : v.slice().sort().map(d.curto).join(' + ');
+  return (d.pref||'')+v.map(nm).join(' e ');
+}
 function _finFiltroPopHTML(aba){
   const st=_fin[aba];
-  const grupo=(rot,itens)=>`<div style="padding:7px 10px 3px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text3)">${rot}</div>${itens}`;
-  const item=(campo,val,rot,n)=>`<button class="cp-perit${st[campo]===val?' on':''}" onclick="_finSetFiltro('${campo}','${_cpJs(val)}')" title="${escapeAttr(rot)}">${escapeHTML(rot)}${n!=null?`<span class="n">${_cpNum(n,0)}</span>`:''}</button>`;
-  const porCampo=(cod,nome,alvo,rot,max,fmt)=>{
-    const m={};
-    _finTitulos(aba).forEach(t=>{ const c=t[cod]; if(!c) return;
-      if(!m[c]) m[c]={n:0, v:0, nome:t[nome]||c};
-      m[c].n++; m[c].v+=t.sd; });
-    const arr=Object.keys(m).map(k=>({cod:k, n:m[k].n, v:m[k].v, nome:m[k].nome})).sort((a,b)=>b.v-a.v).slice(0,max||10);
-    if(!arr.length) return '';
-    return grupo(rot, arr.map(o=>item(alvo, o.cod, (fmt?fmt(o.nome):o.nome), o.n)).join(''));
+  window._finDdOps={};
+  const dd=d=>{
+    const op=_finDdOpcoes(aba, d), v=st[d.k]||[], ab=st.ddAb===d.k;
+    window._finDdOps[d.k]=op;
+    const rot=_finDdRot(aba, d)||d.todos;
+    return `<div class="fin-dd${ab?' ab':''}"><button type="button" class="fin-dd-b" onclick="_finDdAbre('${d.k}')" aria-haspopup="listbox" aria-expanded="${ab}" aria-label="${escapeAttr(d.rot+': '+rot)}" title="${escapeAttr(d.rot)}">`
+      +`<span>${escapeHTML(rot)}</span><i class="ti ti-chevron-down"></i></button>`
+      +(ab?`<div class="fin-dd-l" role="listbox" aria-multiselectable="true" aria-label="${escapeAttr(d.rot)}">`
+        +`<button type="button" role="option" class="fin-dd-o t${v.length?'':' on'}" aria-selected="${!v.length}" onclick="_finDdTodos('${d.k}')"><span>${escapeHTML(d.todos)}</span>${v.length?'':'<i class="ti ti-check"></i>'}</button>`
+        +`<div class="fin-dd-sep"></div>`
+        +op.map((o,i)=>{ const on=v.indexOf(o.cod)>=0;
+          return `<button type="button" role="option" class="fin-dd-o${on?' on':''}" aria-selected="${on}" onclick="_finDdTog('${d.k}',${i})" title="${escapeAttr(o.nome)}"><span class="fin-dd-c">${on?'<i class="ti ti-check"></i>':''}</span><span>${escapeHTML(o.nome)}</span></button>`; }).join('')
+        +`</div>`:'')+`</div>`;
   };
-  let html='';
-  if(aba==='pagar'){
-    html+=porCampo('divCod','div','div','Divisão (a mesma de Compras)',10);
-    html+=porCampo('natCod','nat','nat','Natureza da despesa',10,_finNat);
-  } else {
-    html+=porCampo('uf','uf','uf','Estado',12);
-    html+=porCampo('vendCod','vend','vend','Vendedor',10,s=>{ const p=_finVendP(s); return p.tag?(p.tag+' · '+p.nome):p.nome; });
-  }
-  const ativos=_finFiltrosAtivos(aba);
-  return `<div class="cp-pop lista" style="min-width:280px">${html}
-    ${ativos?`<div style="border-top:1px solid var(--border);margin-top:4px"><button class="cp-perit" onclick="_finLimpar()"><i class="ti ti-x"></i> Limpar os filtros</button></div>`:''}</div>`;
+  return `<div class="fin-fp" role="group" aria-label="Filtros">${_FIN_FDIM[aba].map(dd).join('')}</div>`;
 }
-// O que o botão do funil escreve quando há filtro (na ordem: caixinha · faixa · mês).
+// re-render completo (os cartões, a tabela e o texto do funil mudam) guardando a rolagem da lista aberta
+function _finDdRender(){
+  const el=document.querySelector('.fin-dd.ab .fin-dd-l'), sc=el?el.scrollTop:0;
+  renderFinanceiro();
+  const n=document.querySelector('.fin-dd.ab .fin-dd-l'); if(n) n.scrollTop=sc;
+}
+function _finDdAbre(k){ const st=_finSt(); st.ddAb=(st.ddAb===k)?'':k; _finDdRender(); }
+function _finDdTodos(k){ const st=_finSt(); st[k]=[]; st.ddAb=''; _finDdRender(); }
+function _finDdTog(k, i){
+  const st=_finSt(), o=((window._finDdOps||{})[k]||[])[i]; if(!o) return;
+  const v=(st[k]||[]).slice(), j=v.indexOf(o.cod);
+  if(j>=0) v.splice(j,1); else v.push(o.cod);
+  st[k]=v; _finDdRender();
+}
+// O que o botão do funil escreve quando há filtro (na ordem: caixinha · faixa · mês do gráfico).
 function _finFiltroRotulos(aba){
-  const st=_fin[aba], out=[], L=_finTitulos(aba);
-  const nome=(cod,campo)=>{ const t=L.find(x=>x[cod]===st[campo]); return t?t[campo]:st[campo]; };
-  if(aba==='pagar'){
-    if(st.div) out.push(_finNome(nome('divCod','div')));
-    if(st.nat) out.push(_finNome(_finNat(nome('natCod','nat'))));
-  } else {
-    if(st.uf) out.push(st.uf);
-    if(st.vend){ const t=L.find(x=>x.vendCod===st.vend); out.push(t?_finVendP(t.vend).nome:st.vend); }
-  }
+  const st=_fin[aba], out=[];
+  _FIN_FDIM[aba].forEach(d=>{ const r=_finDdRot(aba, d); if(r) out.push(r); });
   if(st.faixa && st.faixa!=='todos'){ const fx=_FIN_FAIXAS.find(x=>x[0]===st.faixa); if(fx) out.push(fx[1]); }
-  if(st.mes) out.push(_finMesLbl(st.mes));
+  if(st.mes) out.push('vence '+_finMesLbl(st.mes));
   return out;
 }
-function _finLimparFiltros(){ const st=_finSt(); st.faixa='todos'; st.mes=''; st.div=''; st.nat=''; st.vend=''; st.uf=''; st.filtros=false; renderFinanceiro(); }
+function _finZeraFiltros(st){ st.faixa='todos'; st.mes=''; st.ddAb='';
+  _FIN_FDIM[st===_fin.pagar?'pagar':'receber'].forEach(d=>{ st[d.k]=[]; }); }
+function _finLimparFiltros(){ const st=_finSt(); _finZeraFiltros(st); st.filtros=false; renderFinanceiro(); }
 function _finFiltrosAtivos(aba){
   const st=_fin[aba];
-  return (aba==='pagar') ? ((st.div?1:0)+(st.nat?1:0)) : ((st.vend?1:0)+(st.uf?1:0));
+  return _FIN_FDIM[aba].filter(d=>(st[d.k]||[]).length).length;
 }
 function _finAcoesHTML(aba){
   const st=_fin[aba];

@@ -422,6 +422,22 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (k) — PC da Empresa — Financeiro: **caixinha de filtros igual à da Campanha**
+"Queria esse modelo que mandei acima, onde tem Adelmo ali. Precisamos trazer os filtros internos ali, que
+são, no contas a receber, Representante, cliente, cidade, condicao de pagamento, e periodo" → a caixinha do
+funil virou a da Campanha (`.psv-fp`/`.psv-dd` copiados como `.fin-fp`/`.fin-dd`, cores do HUB): uma lista
+por filtro, uma embaixo da outra, "Todos…" no topo e quadradinho para marcar VÁRIOS.
+- Filtros em `_FIN_FDIM`: a receber = Representante (`vends`) · Cliente (`clis`) · Cidade (`cids`, "Cidade ·
+  UF") · Condição de pagamento (`conds`; prazos antes, parcelamento e acordo no fim) · Período (`pers`).
+  A pagar = Divisão (`divs`) · Natureza (`nats`), os que já tinha, no mesmo formato.
+- ⚠️ **Período = mês de EMISSÃO** (como o "Data Emissão" do BI) — decisão minha. O mês clicado no gráfico
+  continua sendo de vencimento; no funil ele aparece como "vence <mês>" para não confundir.
+- Opções do a receber saem dos em aberto + já recebidos. O ESTADO saiu do a receber (ele não listou).
+- O funil escreve: 1 escolha → o nome; 2 → "A e B"; 3+ → "3 clientes"; período "Ago/26 + Set/26";
+  condição "Condição 28 e 30". Marcar/desmarcar refaz a tela e mantém a lista aberta e a rolagem dela.
+- Os estados antigos (`vend`, `uf`, `div`, `nat`) e `_finSetFiltro` saíram.
+Testado a pagar e a receber em 1900 e 1280; clique fora fecha; console limpo.
+
 ### 2026-12-14 (j) — PC da Empresa — Financeiro: **filtro visível no funil** (como na Campanha)
 "Quando tivermos um filtro aplicado, vamos usar a mesma ideia que na campanha, que esse filtro fique visivel"
 (print do botão da Campanha "Adelmo · Out + Nov 2026 ×") → com filtro valendo, o funil do cabeçalho fica
