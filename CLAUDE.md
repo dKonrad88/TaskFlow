@@ -422,6 +422,19 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (r) — PC da Empresa — **Análise sensorial › Resultados mais leves** (substitui parte da (q))
+Pedido (print dos Resultados da (q)): "ta tudo muito gigante, chato de olhar, deixe mais leve. E nao tem
+porque ter aquelas barras embaixo da pontuacao e muito menos o fundo na pontuacao. Ta chamativo demais. E
+o titulo por atributo, coloca dentro do card".
+- ❌ **Saíram de vez**: as barras (cartões do ranking e tabela), a escala "1 … 5", o fundo verde/vermelho
+  atrás das notas, o degradê e a largura maior do 1º. Não voltar a oferecer.
+- Cartões menores (nota 22px, 1º só com aro verde e "1º" em verde, sem bolinha cheia); o "−0,63" ficou.
+- Tabela: nota só na cor da letra (verde maior / vermelho menor, regra de 04/12); linhas mais baixas;
+  nome da amostra no cabeçalho sem maiúsculas. "Por atributo" agora é título DENTRO do cartão da tabela.
+- Prévia do celular: `_tmp-celular.html` (NÃO versionado; apagar depois) mostra o app num iframe de 375px
+  com botões Preencher/Resultado. Usa um clone do teste de exemplo só em memória e troca
+  `saveSensorial_db`/`sensEnviarRespostas` por nada dentro do iframe: não grava.
+
 ### 2026-12-14 (q) — PC da Empresa — **Análise sensorial › dentro do teste**: sem a folha grande · Resultados com acabamento novo
 Pedido (print dos Resultados): "Essa tela to achando sem graça, podemos melhorar ela?". Mockup aprovado
 ("Pode ser, ficou legal"), com uma condição: "nao queria esse card gigante no fundo de tudo, vamos segui
