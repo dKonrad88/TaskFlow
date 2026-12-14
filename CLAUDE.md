@@ -422,6 +422,20 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (f) — PC da Empresa — Financeiro: **a receber com prazo simples × pelo valor** + **ordem lógica das colunas**
+1. "No contas a receber, tbm poderiamos ter o prazo médio a receber por peso de valor" → o cartão "Prazo
+   médio de recebimento" (emissão→vencimento) virou o mesmo par do a pagar, sobre a CONDIÇÃO dada ao
+   cliente: **Prazo médio** (simples) e **Prazo médio pelo valor**, com (i) e exemplo. Fora: parcelamento,
+   acordo e o título > 540 dias. Aqui o sinal inverte: pelo valor ACIMA do simples fica âmbar (o dinheiro
+   grande demora mais a entrar). `condDias` agora é calculado nas duas abas. Amostra: RC-2025 (90 dias)
+   foi a R$ 10.000 → 41 × 55 dias.
+2. "Coloque a ordem das colunas, tanto em receber como a pagar, em uma ordem que faça mais lógica" →
+   a pagar: Fornecedor · Documento · Título/Parcela · Emissão · Condição · Vencimento · Situação · Natureza ·
+   Divisão · Valor · Saldo. A receber: Cliente · Cidade · Vendedor · Documento · Título/Parcela · Emissão ·
+   Condição · Vencimento · Situação · Valor · Juros e multa · Saldo. A tabela segue ordenada pelo
+   vencimento. A chave da ordem salva virou `fin_cols2_*` (a ordem arrastada antes não vale mais).
+Testado em 1900; console limpo.
+
 ### 2026-12-14 (e) — PC da Empresa — Financeiro › Contas a pagar: amostra com **prazo pelo valor em 27 dias**
 "Simule um prazo médio pelo valor mais baixo, para que fique mais evidente a importancia, ou seja, deixe
 algo em 27 dias" → os 4 títulos de 7 dias (PG-1006/1007/1010/1011) passaram a R$ 12.800 · 9.500 · 4.100 ·
