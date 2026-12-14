@@ -422,6 +422,22 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (c) — PC da Empresa — Financeiro: **prazo médio refeito** + cartão único **A vencer**
+1. "O prazo médio de pagamento que quero, não é da emissao ao vencimento, e sim […] a média do que ganhamos
+   de prazo […] 1. Uma o prazo médio de tudo que ganhamos 2. E outro, por peso" → no a pagar o cartão virou
+   **dois**: **Prazo médio** (média simples do prazo da CONDIÇÃO, cada título conta igual) e **Prazo médio
+   pelo valor** (pesado pelo R$; fica âmbar quando é menor que o simples). `_finCondDias`: "28/35/42" → 35 ·
+   "Nx de D dias" → D·(N+1)/2 · "à vista" → 0 · acordo → média emissão→vencimento das parcelas do documento.
+   ⚠️ **Parcelamento ("12x de 30 dias") e acordo ficam FORA** das duas médias (financiamento, não prazo de
+   compra; na amostra levavam a mais de 70 dias) — o title do cartão diz quantas parcelas saíram.
+   Amostra: PG-1006/1007/1010/1011 passaram a "7" dias (emissão = vencimento − 7). Hoje: 39 × 37 dias.
+   O a receber continua com o PMR "da emissão ao vencimento" (ele não pediu a mudança lá).
+2. "Trasnforma isso em um card só […] mini botoes, para alterar a informação entre esses periodos" → nas
+   duas abas, Vencido fica sozinho e as 4 faixas a vencer viram **um cartão** (`.fin-prox`) com os botões
+   7 dias · 8–30 · 31–90 · +90 (`.fin-seg`, estado `_fin[aba].prox`, abre em 7 dias, `_finSetProx`).
+   Clicar no cartão filtra a tabela pela faixa mostrada; trocar de faixa com o filtro ligado leva o filtro.
+Testado em 1900/1280 (pagar e receber); console limpo.
+
 ### 2026-12-14 (b) — PC da Empresa — Financeiro › Contas a receber: **PMR, PMA, juros** + colunas que **ordenam e mudam de lugar** (a pagar e a receber)
 "No contas a receber tbm, quero o indicador de prazo médio de recebimento, tbm o PMA (prazo médio de
 atraso), indicador de juros pagos, e uma coluna tbm, de juros e multa pago, tbm quero uma coluna do formato
