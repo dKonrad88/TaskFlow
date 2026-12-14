@@ -422,6 +422,22 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (v) — PC da Empresa — **Análise sensorial › tela inicial vira PAINEL** (par `hub-sensorial9`)
+Pedido (print da lista + print do painel de Projetos): "Vamos trazer aqui, no formato painel, igual aos
+projetos". Sobre coluna "em andamento": "fica por 5 a 10 min no máx, não vale a pena". Mockup aprovado
+("Pode construir"); no meio da construção, sobre os filtros Todos/Para avaliar/Encerrados: **"Isso não precisa"**.
+- **Duas colunas sempre à vista:** "Para avaliar" (tudo o que não foi encerrado, na ordem de antes: quem
+  ainda tem de avaliar no topo; rascunhos dela no fim) e "Encerrados" (8 mais recentes + "Ver mais N").
+  Cartão = `<button class="sn-card">`: ícone (frasco/troféu/lápis), título, produto, contagem (aberto,
+  sem parcial: teste cego) ou resultado (encerrado), data e "Sua vez" / "✓ Você avaliou".
+- ❌ **Filtros Todos/Para avaliar/Encerrados SAÍRAM** (não voltar a oferecer). A busca ficou e vale para as
+  duas colunas. `S.filtro` fica fixo em 'todos'; `linhaHTML` ficou no arquivo sem uso.
+- Abaixo de 760px as colunas ficam uma embaixo da outra.
+- ⚠️ No celular simulado do painel do navegador o MENU LATERAL do app aparece aberto e espreme a tela (vem
+  do app, não desta tela; a tela de dentro do teste não sofre porque é folha de tela cheia). Não mexi.
+- Testado com a simulação (8 + 17, "Ver mais 9", busca "wafer" → 1/3, busca sem achado) e com o teste de
+  exemplo (o cartão abre o teste). 1600 e 1280 sem corte.
+
 ### 2026-12-14 (u) — PC da Empresa — **Análise sensorial › "Por atributo" no formato da tabela da Cobertura**
 Pedido (print da tabela no cartão + print da Cobertura): "Não quero o card no fundo, e sim nesse formato".
 - Saiu o `.sens-bloco` em volta: a própria tabela é a caixa (`.sens-tw`, borda + cantos, sem margem por
