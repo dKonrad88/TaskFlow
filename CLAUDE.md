@@ -422,6 +422,15 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (m) — PC da Empresa — Contas a receber: cartão **"A receber"**
+"Esse seria o valor a receber? Se sim, muda o nome, para A receber" → sim (é o saldo em aberto, o mesmo
+total da coluna A receber da visão por cliente). O cartão "Total em aberto" se chama **A receber** só no
+a receber; no a pagar continua "Total em aberto".
+- PENDENTE (resposta dele): o cartão Inadimplência confundiu ("qual é do valor e qual é dos clientes").
+  Propus: rótulo "Inadimplentes", em cima "25,0%" + "dos clientes" pequeno ao lado, embaixo
+  "6 de 24 · 1,02% do valor". Ainda sem resposta — não mexi.
+Testado no localhost; console limpo.
+
 ### 2026-12-14 (l) — PC da Empresa — Contas a pagar: filtros **Fornecedor · Prazo · Natureza · Divisão** + cartão **Fornecedores**
 "Tbm precisamos dos filtros, no mesmo formato. 1. Fornecedores 2. Prazos 3. Natureza 4. Divisao" → em
 `_FIN_FDIM.pagar`, nessa ordem: `forns` · `prazos` (a condição; prazos antes, parcelamento e acordo no fim;
