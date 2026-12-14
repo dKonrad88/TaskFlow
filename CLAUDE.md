@@ -422,6 +422,27 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (q) — PC da Empresa — **Análise sensorial › dentro do teste**: sem a folha grande · Resultados com acabamento novo
+Pedido (print dos Resultados): "Essa tela to achando sem graça, podemos melhorar ela?". Mockup aprovado
+("Pode ser, ficou legal"), com uma condição: "nao queria esse card gigante no fundo de tudo, vamos segui
+a ideia que viemos fazendo nos demais projetos".
+- **Sem a `.sens-folha` visível no computador**: título, etiquetas e engrenagem ficam direto na página
+  (como a tela inicial). Cada parte tem cartão próprio de fundo `--sn-sup`: etiquetas `.sens-chip`
+  (amostras · avaliações · data · ✓ você já avaliou), abas `.sens-abas` (botões, não mais sublinhado),
+  formulário do Responder e tabela em `.sens-bloco`, cartões do ranking `.sens-rc`.
+  ⚠️ A `.sens-folha` continua no HTML: no **celular** ela ainda é a folha de tela cheia (agora com
+  `background` explícito na regra do `@media`), e é nela que mora o `--sens-verm`. Lá o `.sens-bloco`
+  fica liso, sem borda.
+- **Ranking:** barra na escala 1–5 em cada cartão, "−0,63" (quanto falta para o 1º, some se < 0,005),
+  1º mais largo com fundo verde suave e "1º" em bolinha verde. Revelado: código pequeno + nome; cego: só o código.
+- **Por atributo:** a maior nota da linha numa etiqueta verde e a menor numa vermelha (mesma regra de 04/12,
+  agora em `.sens-v.alto/.baixo`) + barrinha embaixo; cabeçalho código em cima, nome embaixo; linha
+  **Geral** no rodapé (média dos cartões, a maior em verde). Linhas em % sem mudança.
+- Títulos de seção ("Aceitação geral, de 1 a 5", "Por atributo") direto na página em `--text` cheio, como o título.
+- Tudo no `_SENS_TELA_CSS` do index.html: **não** precisou de par novo em hub-assets.
+- Testado no local: claro e escuro, 1900, 1280 e celular; Responder (comparação) com teste temporário em memória.
+  ⚠️ Tema escuro + véu claro forçado deixa o título ilegível — igual à tela inicial, não é novo.
+
 ### ⭐ 2026-12-14 (p) — PC da Empresa — **Análise sensorial**: "Apresentar" na tela inicial · Sensorial de hoje (escolher e ordenar) · passa sozinho de teste em teste
 Pedido: "Crie umas 05 simulações. […] A Tamires […] vai criando já os testes […] nem todos são feitos no
 mesmo dia […] no dia que tera sensorial, ela precisa ter a opcao, de selecionar quais ela vai apresentar

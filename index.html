@@ -20491,7 +20491,51 @@ function _sensEstreito(){ return !!(window.matchMedia && window.matchMedia(_SENS
 // girou o aparelho (ou a janela cruzou os 640px): redesenha, porque o modo do Responder muda
 if(window.matchMedia){ try{ window.matchMedia(_SENS_MQ_ESTREITO).addEventListener('change', ()=>{ if(document.getElementById('sens-tab-body')) renderTesteSensorial(); }); }catch(e){} }
 const _SENS_TELA_CSS=`<style>
-.sens-folha{ background:var(--sn-sup,var(--card)); border:1px solid var(--sn-fio,rgba(122,132,150,.38)); border-radius:14px; padding:20px 22px 26px; box-shadow:0 1px 2px rgba(15,23,42,.06); }
+/* (14/12/2026) SEM a folha grande em volta de tudo (pedido do Diego: "nao queria esse card gigante no
+   fundo de tudo"). Mesmo jeito da tela inicial: titulo direto na pagina, o resto em cartoes proprios
+   (.sens-bloco, .sens-rc, .sens-chip, .sens-abas), cada um com fundo --sn-sup. A .sens-folha ficou so
+   como invólucro: no celular ela ainda vira a folha de tela cheia. */
+.sens-folha{ }
+.sens-bloco{ background:var(--sn-sup,var(--card)); border:1px solid var(--sn-fio,rgba(122,132,150,.38)); border-radius:14px; padding:18px 20px 22px; box-shadow:0 1px 2px rgba(15,23,42,.06),0 6px 20px rgba(15,23,42,.05); }
+.sens-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.sens-chip{ display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px; background:var(--sn-sup,var(--card)); border:1px solid var(--sn-fio,rgba(122,132,150,.38)); color:var(--text); font-size:12px; font-weight:500; }
+.sens-chip i{ font-size:13px; color:var(--sn-sub,var(--text2)); }
+.sens-chip.ok, .sens-chip.ok i{ color:var(--sn-verde,var(--success)); font-weight:700; }
+.sens-abas{ display:inline-flex; gap:2px; padding:3px; margin:18px 0 16px; background:var(--sn-sup,var(--card)); border:1px solid var(--sn-lin,#7a8496); border-radius:10px; }
+.sens-aba{ background:none; border:0; border-radius:7px; padding:7px 16px; font:inherit; font-size:13px; font-weight:600; color:var(--sn-sub,var(--text2)); cursor:pointer; }
+.sens-aba.on{ background:var(--blue-mid); color:var(--bg); font-weight:700; }
+.sens-sep{ height:20px; }
+.sens-sec{ font-size:13px; font-weight:700; color:var(--text); margin:0 0 10px; }
+.sens-rank{ display:flex; gap:12px; flex-wrap:wrap; }
+.sens-rc{ flex:1 1 150px; min-width:150px; background:var(--sn-sup,var(--card)); border:1px solid var(--sn-lin,#7a8496); border-radius:14px; padding:14px 16px 15px; box-shadow:0 1px 2px rgba(15,23,42,.06); }
+.sens-rc.v1{ flex-grow:1.35; border:1.5px solid var(--sn-verde,var(--success)); background:linear-gradient(180deg, color-mix(in srgb, var(--sn-verde,#15803d) 10%, var(--sn-sup,var(--card))) 0, var(--sn-sup,var(--card)) 75%); }
+.sens-rc-l1{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.sens-rc-cod{ font-size:12px; font-weight:800; color:var(--sn-sub,var(--text2)); letter-spacing:.3px; }
+.sens-rc-nome{ font-size:15px; font-weight:800; color:var(--text); overflow-wrap:anywhere; }
+.sens-rc-pos{ flex-shrink:0; font-size:11.5px; font-weight:800; color:var(--sn-sub,var(--text2)); background:color-mix(in srgb, var(--text) 8%, transparent); border-radius:999px; padding:2px 8px; }
+.sens-rc.v1 .sens-rc-pos{ background:var(--sn-verde,var(--success)); color:var(--bg); }
+.sens-rc-nota{ display:flex; align-items:baseline; gap:8px; margin-top:8px; font-size:30px; font-weight:800; line-height:1; color:var(--text); }
+.sens-rc.v1 .sens-rc-nota{ font-size:38px; color:var(--sn-verde,var(--success)); }
+.sens-rc-dif{ font-size:12px; font-weight:600; color:var(--sn-sub,var(--text2)); }
+.sens-trk{ position:relative; height:6px; margin-top:12px; border-radius:999px; background:color-mix(in srgb, var(--sn-lin,#7a8496) 22%, transparent); }
+.sens-trk>span{ position:absolute; left:0; top:0; bottom:0; border-radius:999px; background:var(--sn-lin,#7a8496); }
+.sens-rc.v1 .sens-trk>span{ background:var(--sn-verde,var(--success)); }
+.sens-esc{ display:flex; justify-content:space-between; margin-top:4px; font-size:10px; color:var(--sn-sub,var(--text2)); }
+.sens-at{ width:100%; border-collapse:separate; border-spacing:0; }
+.sens-at thead th{ border-bottom:2px solid var(--sn-fio,rgba(122,132,150,.38)); vertical-align:bottom; }
+.sens-hc{ font-size:13px; font-weight:800; color:var(--blue-mid); }
+.sens-hn{ font-size:11.5px; font-weight:600; color:var(--sn-sub,var(--text2)); margin-top:1px; }
+.sens-at tbody tr:hover td{ background:color-mix(in srgb, var(--blue-mid) 6%, transparent); }
+.sens-cel{ display:flex; flex-direction:column; align-items:center; gap:5px; }
+.sens-v{ min-width:48px; padding:2px 9px; border-radius:7px; text-align:center; font-weight:700; color:var(--text); }
+.sens-v.alto{ color:var(--sn-verde,var(--success)); background:color-mix(in srgb, var(--sn-verde,#15803d) 13%, transparent); }
+.sens-v.baixo{ color:var(--sens-verm,var(--danger)); background:color-mix(in srgb, var(--sens-verm,#b91c1c) 12%, transparent); }
+.sens-mb{ position:relative; width:70%; max-width:110px; height:4px; border-radius:999px; background:color-mix(in srgb, var(--sn-lin,#7a8496) 22%, transparent); }
+.sens-mb>span{ position:absolute; left:0; top:0; bottom:0; border-radius:999px; background:color-mix(in srgb, var(--sn-lin,#7a8496) 75%, transparent); }
+.sens-v.alto+.sens-mb>span{ background:var(--sn-verde,var(--success)); }
+.sens-v.baixo+.sens-mb>span{ background:var(--sens-verm,var(--danger)); }
+.sens-at tfoot td{ padding:10px 8px; border-top:2px solid var(--sn-fio,rgba(122,132,150,.38)); font-size:13px; font-weight:800; text-align:center; color:var(--text); }
+.sens-at tfoot td:first-child{ text-align:left; }
 /* (04/12/2026) vermelho da MENOR nota na tabela "Por atributo". Cor propria, clara/escura como o
    --sn-verde: o --danger do app dava 2,9 de contraste em alguns temas. Medido nos 23 temas contra a
    folha: 5,8 ou mais nos claros, 5,2 ou mais nos escuros. (Sem crase aqui: isto e uma template string.) */
@@ -20510,7 +20554,7 @@ body.dark .sens-folha{ --sens-verm:#fb8a8a; }
 @media (max-width:640px){
   html:has(.sens-folha), body:has(.sens-folha){ overflow:hidden !important; }
   body:has(.sens-folha) #toasts{ z-index:1200 !important; }
-  .sens-folha{ position:fixed; inset:0; width:100vw; height:100dvh; box-sizing:border-box; z-index:1100; border:0; border-radius:0; box-shadow:none; padding:8px 16px 0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  .sens-folha{ position:fixed; inset:0; width:100vw; height:100dvh; box-sizing:border-box; z-index:1100; background:var(--sn-sup,var(--card)); border:0; border-radius:0; box-shadow:none; padding:8px 16px 0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   .sens-folha:not(:has(.sens-rodape)){ padding-bottom:24px; }
   .sens-cab{ grid-template-areas:"vol aco" "tit tit"; align-items:center; row-gap:6px; }
   .sens-volta{ display:inline-flex; }
@@ -20520,6 +20564,8 @@ body.dark .sens-folha{ --sens-verm:#fb8a8a; }
   .sens-folha .sens-ta{ font-size:16px !important; }
   .sens-rodape, .sens-rodape.centro{ position:sticky; bottom:0; z-index:2; margin:18px -16px 0; padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); background:var(--sn-sup,var(--card)); border-top:1px solid var(--sn-fio,rgba(122,132,150,.38)); }
   .sens-rodape button{ width:100%; min-height:48px; font-size:15.5px; }
+  .sens-bloco{ background:none; border:0; border-radius:0; box-shadow:none; padding:0; }
+  .sens-rc{ min-width:130px; }
 }
 </style>`;
 function renderTesteSensorial(){
@@ -20551,10 +20597,10 @@ function renderTesteSensorial(){
   const _doisLados = _podeResponder && _podeVerRes;
   if(!_podeVerRes) sensorialTab='responder'; else if(!_podeResponder) sensorialTab='resultados';
   const _fio='var(--sn-fio,rgba(122,132,150,.38))';
-  const tabBtn=(id,label)=>{ const on=sensorialTab===id; return `<button type="button" role="tab" aria-selected="${on}" onclick="setSensTab('${id}')" style="background:none; border:none; border-bottom:2px solid ${on?'var(--blue-mid)':'transparent'}; border-radius:0; margin:0 22px -1px 0; color:${on?'var(--text)':'var(--sn-sub,var(--text2))'}; padding:8px 2px; font-size:13.5px; font-weight:${on?700:600}; cursor:pointer; font-family:inherit;">${label}</button>`; };
+  const tabBtn=(id,label)=>{ const on=sensorialTab===id; return `<button type="button" role="tab" aria-selected="${on}" onclick="setSensTab('${id}')" class="sens-aba${on?' on':''}">${label}</button>`; };
   const _abas = _doisLados
-    ? `<div role="tablist" style="display:flex; margin:16px 0 18px; border-bottom:1px solid ${_fio};">${tabBtn('responder','Responder')}${tabBtn('resultados','Resultados')}</div>`
-    : `<div style="height:1px; margin:16px 0 18px; background:${_fio};"></div>`;
+    ? `<div><div role="tablist" class="sens-abas">${tabBtn('responder','Responder')}${tabBtn('resultados','Resultados')}</div></div>`
+    : `<div class="sens-sep"></div>`;
   // os controles: [ícone, rótulo, ação, fio antes?]
   const _nPart = new Set((t.respostas||[]).map(r=>r.avaliador)).size;
   const _sib = t.meetingId ? (sensorialTestes||[]).filter(x=>x.meetingId===t.meetingId) : [];
@@ -20574,7 +20620,8 @@ function renderTesteSensorial(){
         </div>`;
   // só as partes que existem: sem produto, a linha não começa com um "·" solto
   const _nR=(t.respostas||[]).length;
-  const _meta = [t.produtoBase ? escapeHTML(t.produtoBase) : '', `${(t.amostras||[]).length} amostras`, `${_nR} ${_nR===1?'avaliação':'avaliações'}`, formatDate(t.data), _eu ? 'você já avaliou' : ''].filter(Boolean).join(' · ');
+  const _ch=(ic,txt,cl)=>`<span class="sens-chip${cl?' '+cl:''}"><i class="ti ti-${ic}"></i>${txt}</span>`;
+  const _meta = [t.produtoBase ? _ch('package',escapeHTML(t.produtoBase)) : '', _ch('flask',`${(t.amostras||[]).length} amostras`), _ch('users',`${_nR} ${_nR===1?'avaliação':'avaliações'}`), _ch('calendar',formatDate(t.data)), _eu ? _ch('check','você já avaliou','ok') : ''].filter(Boolean).join('');
   main.innerHTML = `${_SENS_TELA_CSS}
     <div class="sn" style="padding:20px 4px 60px; max-width:1180px;">
       ${hubBreadcrumb([{label:'Qualidade', onclick:"setQualidadeView('sensorial')"},{label:'Análise sensorial', onclick:"sensVoltarLista()"},{label:t.titulo||'Teste'}])}
@@ -20583,7 +20630,7 @@ function renderTesteSensorial(){
         <button type="button" class="sens-volta" onclick="sensVoltarLista()"><i class="ti ti-arrow-left"></i> Análise sensorial</button>
         <div class="sens-cab-t">
           <h1 class="sens-tit">${escapeHTML(t.titulo||'Teste')}</h1>
-          <div style="font-size:12.5px; color:var(--sn-sub,var(--text2)); margin-top:3px;">${_meta}</div>
+          <div class="sens-chips">${_meta}</div>
           ${(()=>{ const m=t.meetingId?(meetings||[]).find(x=>x.id===t.meetingId):null; return m?`<div style="margin-top:7px"><button onclick="_sensAbrirReuniao('${m.id}')" style="display:inline-flex; align-items:center; gap:6px; background:var(--bg2); border:1px solid var(--border); border-radius:99px; padding:4px 11px; font-size:12px; font-weight:600; color:var(--text2); cursor:pointer; font-family:inherit;" onmouseover="this.style.borderColor='var(--blue-mid)';this.style.color='var(--blue-mid)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'"><i class="ti ti-speakerphone" style="color:var(--orange)"></i> Reunião: ${escapeHTML(m.title||'Reunião')} · ${formatDate(m.date)}${m.date===t.data?' · mesmo dia':''}</button></div>`:''; })()}
         </div>
         ${_acoes}
@@ -20595,7 +20642,7 @@ function renderTesteSensorial(){
   const body=document.getElementById('sens-tab-body');
   body.innerHTML = sensorialTab==='responder' ? _sensResponderHTML(t)
     : (_podeVerRes ? _sensResultadosHTML(t)
-      : `<div style="text-align:center; padding:50px 0; color:var(--text2);"><i class="ti ti-lock" style="font-size:36px; display:block; margin-bottom:10px; opacity:.5;"></i>O resultado aparece quando o teste for encerrado.</div>`);
+      : `<div class="sens-bloco" style="text-align:center; padding:50px 20px; color:var(--sn-sub,var(--text2));"><i class="ti ti-lock" style="font-size:36px; display:block; margin-bottom:10px; opacity:.5;"></i>O resultado aparece quando o teste for encerrado.</div>`);
 }
 
 // ─── Aba Responder ───
@@ -20625,7 +20672,7 @@ function _sensResponderHTML(t){
   // ⭐ No CELULAR só existe o Foco, e sem o seletor de modo: a matriz não cabe (ver _SENS_TELA_CSS)
   const estreito=_sensEstreito();
   const header = estreito ? '' : `<div style="display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-bottom:16px; flex-wrap:wrap;">${modoToggle}</div>`;
-  return header + ((estreito || sensRespModo==='foco') ? _sensFocoHTML(t) : _sensMatrizHTML(t));
+  return header + `<div class="sens-bloco">${(estreito || sensRespModo==='foco') ? _sensFocoHTML(t) : _sensMatrizHTML(t)}</div>`;
 }
 // Comparação: matriz (atributos × códigos) numa tela só
 function _sensMatrizHTML(t){
@@ -20844,7 +20891,7 @@ function _sensDist(t, amostraId, perguntaId){
 }
 function _sensResultadosHTML(t){
   const nResp=(t.respostas||[]).length;
-  if(nResp===0) return `<div style="text-align:center; padding:50px 0; color:var(--sn-sub,var(--text2));"><i class="ti ti-clipboard-off" style="font-size:36px; display:block; margin-bottom:10px; opacity:.5;"></i>Nenhuma avaliação ainda.</div>`;
+  if(nResp===0) return `<div class="sens-bloco" style="text-align:center; padding:50px 20px; color:var(--sn-sub,var(--text2));"><i class="ti ti-clipboard-off" style="font-size:36px; display:block; margin-bottom:10px; opacity:.5;"></i>Nenhuma avaliação ainda.</div>`;
   const rev=!!t.revelado;
   const nomeAmostra=(a)=> rev? `${escapeHTML(a.codigo)} · ${escapeHTML(a.identidadeReal||'—')}` : escapeHTML(a.codigo);
 
@@ -20854,19 +20901,25 @@ function _sensResultadosHTML(t){
   // ⚠️ Sem "/5" nem "aceitação geral" em cada cartão: era a mesma informação repetida em todos.
   //    A escala é dita UMA vez, em cima. A posição se lê pela ordem e pelo "1º"; o primeiro
   //    lugar ganha o aro e a nota em verde (as medalhas douradas davam 1,9 de contraste).
-  const rankCards = rank.map((r,i)=>`
-    <div style="flex:1; min-width:150px; border:${i===0?'1.5px solid var(--sn-verde,var(--success))':'1px solid var(--sn-lin,#7a8496)'}; border-radius:12px; padding:13px 15px;">
-      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;">
-        <div style="font-size:15px; font-weight:800; color:var(--text); overflow-wrap:anywhere;">${nomeAmostra(r.a)}</div>
-        <div style="font-size:11.5px; font-weight:800; color:var(--sn-sub,var(--text2));">${i+1}º</div>
-      </div>
-      <div style="font-size:26px; font-weight:800; color:${i===0?'var(--sn-verde,var(--success))':'var(--text)'}; margin-top:4px;">${r.score? r.score.toFixed(2).replace('.',','):'—'}</div>
-    </div>`).join('');
+  // ⭐ (14/12/2026) Acabamento novo ("essa tela to achando sem graça"): cada cartão tem uma barra na
+  //    escala 1–5 e, do 2º em diante, quanto falta para o 1º. Revelado: código pequeno em cima e o
+  //    nome embaixo; cego: só o código, grande.
+  const _f2=v=>v.toFixed(2).replace('.',',');
+  const _pct=v=>Math.max(0,Math.min(100,(v-1)/4*100)).toFixed(1)+'%';
+  const _lider=rank.length?rank[0].score:0;
+  const _rot=a=> rev ? `<div class="sens-rc-cod">${escapeHTML(a.codigo)}</div><div class="sens-rc-nome">${escapeHTML(a.identidadeReal||'—')}</div>` : `<div class="sens-rc-nome">${escapeHTML(a.codigo)}</div>`;
+  const rankCards = rank.map((r,i)=>{
+    const dif=(i>0 && r.score && _lider-r.score>=0.005) ? `<span class="sens-rc-dif">−${_f2(_lider-r.score)}</span>` : '';
+    return `<div class="sens-rc${i===0?' v1':''}">
+      <div class="sens-rc-l1"><div style="min-width:0;">${_rot(r.a)}</div><span class="sens-rc-pos">${i+1}º</span></div>
+      <div class="sens-rc-nota">${r.score?_f2(r.score):'—'}${dif}</div>
+      <div class="sens-trk"><span style="width:${r.score?_pct(r.score):'0%'}"></span></div>${i===0?'<div class="sens-esc"><span>1</span><span>5</span></div>':''}
+    </div>`; }).join('');
 
   // Por atributo: um bloco por PERGUNTA (todas, na ordem), cada uma com seu resultado.
   // Escala 1–5 → média; intenção → % que compraria; demais (dulçor/textura/personalizada) → distribuição %.
   // Tabela única e discreta: cada pergunta é uma linha (nota = média) ou um grupo (opções = distribuição %).
-  const _amHead = t.amostras.map(a=>`<th style="padding:7px 8px; color:var(--blue-mid); text-align:center; font-size:11.5px; font-weight:800;">${escapeHTML(nomeAmostra(a))}</th>`).join('');
+  const _amHead = t.amostras.map(a=>`<th style="padding:9px 8px; text-align:center;"><div class="sens-hc">${escapeHTML(a.codigo)}</div>${rev?`<div class="sens-hn">${escapeHTML(a.identidadeReal||'—')}</div>`:''}</th>`).join('');
   const _sensAtribTabela=()=>{
     const linhas=(t.perguntas||[]).map(p=>{
       const esc=_sensEsc(p);
@@ -20883,16 +20936,21 @@ function _sensResultadosHTML(t){
         //    (definido em _SENS_TELA_CSS); o `--danger` do app é fraco em vários temas.
         const notas=t.amostras.map(a=>{ const m=_sensMediaPergunta(t,a.id,p); return m?m.media.toFixed(2):null; });
         const nums=notas.filter(v=>v!=null).map(Number), maior=nums.length?Math.max(...nums):null, menor=nums.length?Math.min(...nums):null;
-        const cels=notas.map(v=>{ const n=v==null?null:+v; const cor=n==null?'var(--sn-sub,var(--text2))':maior===menor?'var(--text)':n===maior?'var(--sn-verde,var(--success))':n===menor?'var(--sens-verm,var(--danger))':'var(--text)'; return `<td style="text-align:center; font-weight:700; color:${cor}; padding:7px 8px; font-size:12.5px;">${v!=null?v.replace('.',','):'—'}</td>`; }).join('');
-        return `<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:7px 8px; color:var(--text); font-size:12.5px; font-weight:600;">${escapeHTML(p.texto)}</td>${cels}</tr>`;
+        const cels=notas.map(v=>{ const n=v==null?null:+v; const cor=n==null?'var(--sn-sub,var(--text2))':maior===menor?'var(--text)':n===maior?'var(--sn-verde,var(--success))':n===menor?'var(--sens-verm,var(--danger))':'var(--text)'; const cl=(n==null||maior===menor)?'':n===maior?'alto':n===menor?'baixo':''; return v==null ? `<td style="text-align:center; color:${cor}; padding:9px 8px; font-size:13px;">—</td>` : `<td style="padding:9px 8px; font-size:13px;"><div class="sens-cel"><span class="sens-v ${cl}">${v.replace('.',',')}</span><div class="sens-mb"><span style="width:${_pct(n)}"></span></div></div></td>`; }).join('');
+        return `<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:9px 8px; color:var(--text); font-size:13px; font-weight:600;">${escapeHTML(p.texto)}</td>${cels}</tr>`;
       }
       const head=`<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:8px 8px 2px; color:var(--text); font-size:12.5px; font-weight:600;">${escapeHTML(p.texto)} <span style="font-size:10px; color:var(--sn-sub,var(--text2)); font-weight:500;">· %</span></td>${t.amostras.map(()=>'<td></td>').join('')}</tr>`;
       const ops=esc.opcoes.map(op=>{ const cels=t.amostras.map(a=>{ const {out,n}=_sensDist(t,a.id,p.id); const c=out[op]||0; const pct=n?Math.round(c/n*100):0; return `<td style="text-align:center; padding:3px 8px; font-size:12px; color:${c?'var(--text)':'var(--sn-sub,var(--text2))'}; font-weight:${c?'600':'400'};">${c?pct+'%':'·'}</td>`; }).join(''); return `<tr><td style="padding:3px 8px 3px 20px; color:var(--text2); font-size:11.5px;">${escapeHTML(op)}</td>${cels}</tr>`; }).join('');
       return head+ops;
     }).filter(Boolean).join('');
-    return linhas ? `<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; min-width:${200+t.amostras.length*70}px;">
-        <thead><tr style="border-bottom:2px solid var(--sn-fio,rgba(122,132,150,.38));"><th style="text-align:left; padding:7px 8px; font-size:10.5px; color:var(--sn-sub,var(--text2)); text-transform:uppercase; letter-spacing:.4px;">Atributo</th>${_amHead}</tr></thead>
-        <tbody>${linhas}</tbody>
+    // linha Geral: a mesma média dos cartões; a maior em verde
+    const _ger=t.amostras.map(a=>{ const m=_sensMediaGeral(t,a.id); return m?m.media:null; });
+    const _gMax=Math.max(...(_ger.filter(v=>v!=null).map(v=>+v.toFixed(2))), -1);
+    const _temNota=(t.perguntas||[]).some(p=>_sensEsc(p).tipo==='nota');
+    const _pe=_temNota ? `<tfoot><tr><td>Geral</td>${_ger.map(g=>`<td style="${g!=null && +g.toFixed(2)===_gMax?'color:var(--sn-verde,var(--success));':''}">${g!=null?_f2(g):'—'}</td>`).join('')}</tr></tfoot>` : '';
+    return linhas ? `<div style="overflow-x:auto;"><table class="sens-at" style="min-width:${200+t.amostras.length*80}px;">
+        <thead><tr><th style="text-align:left; padding:7px 8px; font-size:10.5px; color:var(--sn-sub,var(--text2)); text-transform:uppercase; letter-spacing:.4px;">Atributo</th>${_amHead}</tr></thead>
+        <tbody>${linhas}</tbody>${_pe}
       </table></div>` : `<div style="text-align:center; color:var(--sn-sub,var(--text2)); padding:30px;">Nenhuma pergunta para mostrar.</div>`;
   };
 
@@ -20900,9 +20958,10 @@ function _sensResultadosHTML(t){
   //    Pedido do Diego: "pode tirar insights e daí deixa ranking e por atributo numa tela só".
   //    As frases automáticas ("123 foi a preferida…", "superou a fórmula atual…") saíram de
   //    vez: `_sensInsights` foi APAGADA, não escondida. Se voltarem, está no histórico do git.
-  const rot=(txt,topo)=>`<div style="font-size:12px; font-weight:600; color:var(--sn-sub,var(--text2)); margin:${topo}px 0 9px;">${txt}</div>`;
-  return `${rot('Aceitação geral, de 1 a 5',0)}<div style="display:flex; gap:10px; flex-wrap:wrap;">${rankCards}</div>
-    ${rot('Por atributo',26)}${_sensAtribTabela()}`;
+  // (14/12/2026) sem folha em volta: os títulos de seção ficam direto na página em --text cheio
+  //    (como o título do teste); cartões e tabela levam fundo próprio.
+  return `<div class="sens-sec">Aceitação geral, de 1 a 5</div><div class="sens-rank">${rankCards}</div>
+    <div class="sens-sec" style="margin-top:26px;">Por atributo</div><div class="sens-bloco">${_sensAtribTabela()}</div>`;
 }
 function _sensAbrirParticipantes(testeId){
   const t=_sensTeste(testeId); if(!t) return;
