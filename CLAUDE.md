@@ -422,6 +422,16 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (d) — PC da Empresa — Financeiro: **(i) com exemplo** nos cartões de prazo e juros
+"Como é feito esse calculo? Coloca um i de informações, e usa a mesma ideia que usamos nas campanhas.
+Porém aqui, use tbm um exemplo de valor para entender" → `_finInfo(id, partes)` + `opts.info` no
+`_cpKPI` (com `info` o cartão perde o title). Dica branca com o título de cada tópico em azul, como a da
+Campanha (`.cp-inf`/`.cp-dica`/`.cp-dica-b`/`.cp-dica-p`); segundo clique ou Esc fecha (marca `fx`); os
+dois últimos cartões abrem a dica para a esquerda. Em: Prazo médio e Prazo médio pelo valor (a pagar);
+Prazo médio de recebimento, Prazo médio de atraso e Juros e multa pagos (a receber). Cada um com
+"Como é feito / De onde vem" · "Exemplo" (conta com valores) · "Para que serve" ou "Fora da conta".
+Testado em 1900; console limpo.
+
 ### 2026-12-14 (c) — PC da Empresa — Financeiro: **prazo médio refeito** + cartão único **A vencer**
 1. "O prazo médio de pagamento que quero, não é da emissao ao vencimento, e sim […] a média do que ganhamos
    de prazo […] 1. Uma o prazo médio de tudo que ganhamos 2. E outro, por peso" → no a pagar o cartão virou

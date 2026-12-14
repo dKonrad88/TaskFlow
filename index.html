@@ -8847,6 +8847,21 @@ function _cpCSS(){ return `<style>
   /* (14/12) Financeiro: com os prazos e os juros sao 7 (a pagar) e 9 (a receber) cartoes. Em tela larga
      cabem numa linha so, dividindo a largura; abaixo disso voltam a quebrar como antes. */
   @media (min-width:1500px){ #fin-kpis .cp-inds{flex-wrap:nowrap} #fin-kpis .cp-ind{flex:1 1 0;min-width:0} }
+  /* o (i) dos cartões (Financeiro, 14/12): o mesmo da Campanha — ícone cinza que fica azul, dica branca
+     com o título de cada tópico em azul. Os dois últimos cartões abrem a dica para a esquerda. */
+  .cp-ind .lab.cp-rot-i{position:relative;display:flex;align-items:center;gap:4px}
+  .cp-inf{appearance:none;display:inline-grid;place-items:center;width:20px;height:20px;margin:-5px 0 -5px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--text3);font-size:14px;line-height:1;cursor:help}
+  .cp-inf:hover,.cp-inf:focus{color:var(--blue-mid);background:color-mix(in srgb,var(--blue-mid) 14%,transparent);outline:none}
+  .cp-inf:focus-visible{outline:2px solid var(--blue-mid);outline-offset:1px}
+  .cp-dica{display:none;position:absolute;left:0;top:100%;z-index:40;width:290px;padding-top:7px;text-transform:none;letter-spacing:0;font-weight:400}
+  .cp-inf:focus + .cp-dica{display:block}
+  @media (hover:hover){ .cp-inf:hover + .cp-dica, .cp-dica:hover{display:block} }
+  .cp-inf.fx:not(:focus) + .cp-dica{display:none}
+  .cp-dica-b{display:flex;flex-direction:column;gap:8px;padding:11px 13px;border-radius:9px;background:var(--card);color:var(--text);border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.14);font-size:12.5px;line-height:1.45;font-weight:400}
+  .cp-dica-p{display:block}
+  .cp-dica-p > b:first-child{display:block;margin-bottom:1px;font-size:11.5px;font-weight:700;color:var(--blue-mid)}
+  .cp-dica-p b{font-weight:700}
+  #fin-kpis .cp-ind:nth-last-child(-n+2) .cp-dica{left:auto;right:0}
   /* o cartão A VENCER com os mini botões de período (Diego, 14/12) */
   .fin-prox{min-width:230px}
   @media (min-width:1500px){ #fin-kpis .fin-prox{flex:1.4 1 0;min-width:230px} }
@@ -8999,8 +9014,8 @@ function _cpTela(titulo, sub, corpo, larg, acao, voltar){
 // é o padrão da Cobertura, onde cada indicador é um recorte da lista que está logo abaixo.
 const _cpKPI=(lab,val,cor,opts)=>{ opts=opts||{};
   const t=opts.onclick?'button':'div';
-  return `<${t} class="cp-ind${opts.onclick?' clic':''}${opts.on?' on':''}"${opts.onclick?` onclick="${opts.onclick}"`:''}${opts.tit?` title="${escapeAttr(opts.tit)}"`:''}>`
-    +`<span class="lab">${lab}</span><span class="val"${cor?` style="color:${cor}"`:''}>${val}</span>${opts.sub?`<span class="sub">${opts.sub}</span>`:''}</${t}>`; };
+  return `<${t} class="cp-ind${opts.onclick?' clic':''}${opts.on?' on':''}"${opts.onclick?` onclick="${opts.onclick}"`:''}${(opts.tit&&!opts.info)?` title="${escapeAttr(opts.tit)}"`:''}>`
+    +`<span class="lab${opts.info?' cp-rot-i':''}">${lab}${opts.info||''}</span><span class="val"${cor?` style="color:${cor}"`:''}>${val}</span>${opts.sub?`<span class="sub">${opts.sub}</span>`:''}</${t}>`; };
 // (ago/2026, Diego) Cada indicador em CARD separado — padrão de KPI de TODA a área de Compras.
 // Monte a linha com _cpKPIcards([_cpKPI(rótulo, valor, cor?), ...]).
 const _cpKPIcards=arr=>`<div class="cp-inds">${arr.join('')}</div>`;
@@ -16594,6 +16609,16 @@ function _finCondDias(t, L){
   if(/^acordo/.test(c)){ const P=L.filter(x=>x.doc===t.doc); return P.reduce((a,x)=>a+x.prazo,0)/P.length; }
   return null;
 }
+// ⭐ (14/12) "Como é feito esse calculo? Coloca um i de informações, e usa a mesma ideia que usamos nas
+// campanhas. Porém aqui, use tbm um exemplo de valor para entender": o (i) dos cartões de prazo e de juros.
+// Segundo clique ou Esc fecha (a marca `fx`, como na Campanha).
+function _finInfo(id, partes){
+  const corpo=partes.map(x=>`<span class="cp-dica-p"><b>${x[0]}</b> ${x[1]}</span>`).join('');
+  return `<button type="button" class="cp-inf" aria-label="Como é feito este cálculo" aria-describedby="fin-inf-${id}"`
+    +` onmousedown="this._f=(document.activeElement===this)" onclick="event.stopPropagation();if(this._f){this.classList.add('fx');this.blur()}else{this.focus()}"`
+    +` onkeydown="if(event.key==='Escape'){this.classList.add('fx');this.blur()}" onfocus="this.classList.remove('fx')" onmouseleave="this.classList.remove('fx')">`
+    +`<i class="ti ti-info-circle" aria-hidden="true"></i></button><span class="cp-dica" id="fin-inf-${id}" role="tooltip"><span class="cp-dica-b">${corpo}</span></span>`;
+}
 // Normaliza os títulos em aberto. Memoizado: o dado é constante, e a tabela + os cartões + a curva
 // percorrem a mesma lista 3× por render.
 let _finCache={};
@@ -16730,10 +16755,14 @@ function _finKPIsHTML(aba){
     const peso=pv>0 ? Q.reduce((a,t)=>a+t.val*t.condDias,0)/pv : 0;
     cards.push(_cpKPI('Prazo médio', Q.length ? _cpNum(simples,0)+' dias' : '—', '', {
       sub:'média das condições',
-      tit:'Média simples do prazo que os fornecedores nos deram, cada título contando igual: '+_cpNum(simples,1)+' dias. O prazo de uma condição em parcelas é a média delas (28/35/42 = 35).'+(nF?' Fora da conta: '+nF+' parcela(s) de parcelamento ou acordo.':'')}));
+      info:_finInfo('pm', [['Como é feito', 'Soma o prazo da condição de cada título e divide pelo número de títulos. Condição em parcelas vale a média delas (28/35/42 = 35 dias).'],
+        ['Exemplo', '3 títulos: R$ 10.000 em 7 dias, R$ 1.000 em 30 e R$ 1.000 em 60 → (7 + 30 + 60) ÷ 3 = <b>32 dias</b>.'],
+        ['Fora da conta', 'Parcelamentos e acordos'+(nF?' ('+nF+(nF===1?' parcela hoje)':' parcelas hoje)'):'')+': são financiamento, não o prazo da compra.']])}));
     cards.push(_cpKPI('Prazo médio pelo valor', Q.length ? _cpNum(peso,0)+' dias' : '—', (Q.length && peso<simples)?'var(--amber)':'', {
       sub:'pesado pelo R$ de cada título',
-      tit:'O mesmo prazo, mas pesado pelo valor: '+_cpNum(peso,1)+' dias. Abaixo do prazo médio = o maior volume é pago em prazo mais curto.'+(nF?' Parcelamentos e acordos ficam fora.':'')}));
+      info:_finInfo('pv', [['Como é feito', 'Cada prazo pesa o valor do título: soma (valor × prazo) de todos e divide pela soma dos valores.'],
+        ['Exemplo', 'Os mesmos 3 títulos: (10.000 × 7 + 1.000 × 30 + 1.000 × 60) ÷ 12.000 = <b>13 dias</b>. O prazo médio dá 32, mas o grosso do dinheiro sai em 7.'],
+        ['Para que serve', 'Ver em que prazo sai o maior volume. Em amarelo quando fica abaixo do prazo médio: o dinheiro grande sai antes.']])}));
   }
   // ⭐ (14/12) a receber: prazo médio de recebimento, prazo médio de atraso (PMA) e juros e multa pagos
   if(aba==='receber'){
@@ -16741,15 +16770,21 @@ function _finKPIsHTML(aba){
     const P=L.filter(t=>t.dias<=540), pv=P.reduce((a,t)=>a+t.val,0), pmr=pv>0 ? P.reduce((a,t)=>a+t.val*t.prazo,0)/pv : 0;
     cards.push(_cpKPI('Prazo médio de recebimento', P.length ? _cpNum(pmr,0)+' dias' : '—', '', {
       sub:'da emissão ao vencimento',
-      tit:'Média dos dias entre a emissão e o vencimento de cada título em aberto, pesada pelo valor: '+_cpNum(pmr,1)+' dias. Quanto menor, mais rápido o dinheiro entra.'}));
+      info:_finInfo('pmr', [['Como é feito', 'Dias da emissão ao vencimento de cada título em aberto, pesados pelo valor.'],
+        ['Exemplo', 'R$ 5.000 com 28 dias e R$ 1.000 com 90 → (5.000 × 28 + 1.000 × 90) ÷ 6.000 = <b>38 dias</b>.'],
+        ['Para que serve', 'Saber em quanto tempo, em média, o dinheiro das vendas entra.']])}));
     const V=L.filter(t=>t.dias<0), vs=_finSoma(V), pma=vs>0 ? V.reduce((a,t)=>a+t.sd*(-t.dias),0)/vs : 0;
     cards.push(_cpKPI('Prazo médio de atraso', V.length ? _cpNum(pma,0)+' dias' : '—', V.length?'var(--danger)':'', {
       sub:_cpNum(V.length,0)+(V.length===1?' título vencido':' títulos vencidos'),
-      tit:'PMA: média dos dias de atraso dos títulos vencidos e ainda em aberto, pesada pelo saldo: '+_cpNum(pma,1)+' dias.'}));
+      info:_finInfo('pma', [['Como é feito', 'Só os títulos vencidos e ainda em aberto: os dias de atraso de cada um, pesados pelo saldo.'],
+        ['Exemplo', 'R$ 2.000 com 10 dias de atraso e R$ 500 com 40 → (2.000 × 10 + 500 × 40) ÷ 2.500 = <b>16 dias</b>.'],
+        ['Para que serve', 'Medir quanto os clientes estão atrasando.']])}));
     const J=L.filter(t=>t.jm>0), js=J.reduce((a,t)=>a+t.jm,0);
     cards.push(_cpKPI('Juros e multa pagos', _finRS(js), '', {
       sub:_cpNum(J.length,0)+(J.length===1?' título':' títulos'),
-      tit:'Juros e multa que os clientes pagaram nas baixas (parciais) destes títulos: '+_finRS(js)+'.'}));
+      info:_finInfo('jm', [['De onde vem', 'Juros e multa que os clientes pagaram junto nas baixas destes títulos.'],
+        ['Exemplo', 'Título de R$ 1.000 pago com 10 dias de atraso: multa de 2% (R$ 20,00) + juros de 1% ao mês (R$ 3,33) = <b>R$ 23,33</b>.'],
+        ['Para que serve', 'Ver quanto o atraso dos clientes rendeu.']])}));
   }
   return _cpKPIcards(cards);
 }
