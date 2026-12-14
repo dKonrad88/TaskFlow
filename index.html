@@ -20562,13 +20562,12 @@ function renderTesteSensorial(){
     _souDono && ['pencil','Configurar teste',`editarTesteSensorial('${t.id}')`],
     _souDono && [t.revelado?'eye-off':'eye', t.revelado?'Ocultar identidade':'Revelar identidade', `sensToggleRevelar('${t.id}')`],
     (_podeVerRes && _nPart>0) && ['users',`Participantes (${_nPart})`,`_sensAbrirParticipantes('${t.id}')`],
-    (_souDono && _sib.length>1) && ['layout-grid',`Sessão do dia (${_sib.length})`,`sensApresentarSessao('${t.meetingId}')`],
     _souDono && [t.status==='encerrado'?'lock-open':'flag-check', t.status==='encerrado'?'Reabrir teste':'Encerrar teste', `sensToggleEncerrado('${t.id}')`, true]
   ].filter(Boolean);
   const _mi=(x)=>`${x[3]?`<div style="height:1px; margin:5px 8px; background:${_fio};"></div>`:''}<button type="button" role="menuitem" onclick="${x[2]}" style="display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:none; border:none; color:var(--text); font-size:13px; font-weight:500; padding:9px 11px; border-radius:7px; cursor:pointer; font-family:inherit; white-space:nowrap;" onmouseover="this.style.background='color-mix(in srgb, var(--blue-mid) 13%, transparent)'" onmouseout="this.style.background='none'"><i class="ti ti-${x[0]}" style="font-size:16px; flex-shrink:0;"></i>${x[1]}</button>`;
   // com um controle só (quem não criou o teste vê apenas "Participantes"), ele vai direto, sem menu
   const _acoes = `<div class="sens-cab-a">
-          ${_souDono ? `<button type="button" class="sn-bt pri" onclick="sensApresentar('${t.id}')"><i class="ti ti-presentation"></i> Apresentar</button>` : ''}
+          ${''/* (14/12) "o apresentar nao fica mais dentro do teste": vive na tela inicial (hub-sensorial7, sensApresentarLista) */}
           ${_lst.length===1 ? `<button type="button" class="sn-bt" onclick="${_lst[0][2]}"><i class="ti ti-${_lst[0][0]}"></i> ${_lst[0][1]}</button>` : ''}
           ${_lst.length>1 ? `<button type="button" class="sn-bt" onclick="sensMenuToggle(event)" title="Controles do teste" aria-label="Controles do teste" aria-haspopup="menu" aria-expanded="false" style="width:40px; min-height:40px; padding:0; font-size:18px;"><i class="ti ti-settings"></i></button>
           <div id="sens-menu" role="menu" style="display:none; position:absolute; right:0; top:calc(100% + 6px); z-index:60; min-width:230px; background:var(--sn-sup,var(--card)); border:1px solid var(--sn-lin,#7a8496); border-radius:11px; padding:5px; box-shadow:0 10px 30px rgba(15,23,42,.22);">${_lst.map(_mi).join('')}</div>` : ''}
@@ -21231,10 +21230,17 @@ function sensApresentarSessao(meetingId){
   if(!testes.length){ toast('Nenhum teste vinculado a esta reunião'); return; }
   _sensPresStart(testes, testes.length>1);
 }
+// ⭐ (14/12/2026) A "Sensorial de hoje": a Tamires escolhe na tela inicial (hub-sensorial7) quais
+//    testes vão e a ordem. O "Próximo" no Resultado de um teste abre a capa do seguinte, e depois do
+//    último vem o "Resumo de hoje" (P.mode='fim'). Sem o menu de produtos do meio.
+function sensApresentarLista(testes){
+  const L=(testes||[]).filter(Boolean); if(!L.length){ toast('Escolha pelo menos um teste'); return; }
+  _sensPresStart(L, false);
+}
 function _sensPresStart(testes, comMenu){
   // `passo` = quantos itens da página atual já apareceram (páginas que revelam um por vez).
   // `animar` = o último movimento foi para a frente (só aí o item que entra faz a entrada suave).
-  _sensPres={ testes, pi:0, si:0, mode: comMenu?'menu':'slides', feitos:new Set(), passo:0, animar:false };
+  _sensPres={ testes, pi:0, si:0, mode: comMenu?'menu':'slides', menu:!!comMenu, feitos:new Set(), passo:0, animar:false };
   if(!document.getElementById('sens-pres')){ const ov=document.createElement('div'); ov.id='sens-pres'; document.body.appendChild(ov); }
   document.addEventListener('keydown', _sensPresKey);
   _sensPresRender();
@@ -21244,10 +21250,11 @@ function _sensPresMenu(){ if(_sensPres){ _sensPres.mode='menu'; _sensPresRender(
 function _sensPresKey(e){
   if(!_sensPres) return;
   if(e.key==='Escape'){ e.preventDefault(); _sensPresClose(); return; }
+  if(_sensPres.mode==='fim'){ if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); _sensPresNav(-1); } return; }
   if(_sensPres.mode!=='slides') return;
   if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); _sensPresNav(1); }
   else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); _sensPresNav(-1); }
-  else if((e.key==='m'||e.key==='M') && _sensPres.testes.length>1){ e.preventDefault(); _sensPresMenu(); }
+  else if((e.key==='m'||e.key==='M') && _sensPres.menu){ e.preventDefault(); _sensPresMenu(); }
 }
 function _sensPresSlides(t){ return ['capa','observar','codigos','revelacao','resultado']; }
 function _sensPresAbrirProduto(i){ _sensPres.pi=i; _sensPres.si=0; _sensPres.passo=0; _sensPres.animar=false; _sensPres.mode='slides'; _sensPresRender(); }
@@ -21259,7 +21266,10 @@ function _sensPresPassos(t, key){
   return Math.max(1, (t.ideiaTeste?1:0)+(t.oQueMudou?1:0)+(temAvaliar?1:0));
 }
 function _sensPresNav(dir){
-  const P=_sensPres; if(!P) return; const t=P.testes[P.pi]; const slides=_sensPresSlides(t);
+  const P=_sensPres; if(!P) return;
+  // do "Resumo de hoje", voltar = o Resultado do último teste
+  if(P.mode==='fim'){ if(dir<0){ P.mode='slides'; P.si=_sensPresSlides(P.testes[P.pi]).length-1; P.passo=0; _sensPresRender(); } return; }
+  const t=P.testes[P.pi]; const slides=_sensPresSlides(t);
   // ⭐ (03/12/2026) Antes de trocar de página, anda DENTRO dela: "Próximo" mostra o item seguinte
   //    e "Anterior" esconde o último. Pedido do Diego: "cada passada aparece um".
   const passos=_sensPresPassos(t, slides[P.si]);
@@ -21268,7 +21278,12 @@ function _sensPresNav(dir){
   if(dir<0 && P.passo>0){ P.passo--; _sensPresRender(); return; }
   let si=P.si+dir;
   if(si>=slides.length){
-    if(P.testes.length>1){ P.feitos.add(P.pi); P.mode='menu'; P.passo=0; _sensPresRender(); return; }
+    if(P.testes.length>1 && P.menu){ P.feitos.add(P.pi); P.mode='menu'; P.passo=0; _sensPresRender(); return; }
+    // (14/12) sensorial de hoje: segue sozinho para o próximo teste; depois do último, o resumo
+    if(P.testes.length>1){ P.feitos.add(P.pi);
+      if(P.pi<P.testes.length-1){ P.pi++; P.si=0; P.passo=0; }
+      else P.mode='fim';
+      _sensPresRender(); return; }
     P.si=slides.length-1;
   } else if(si<0){
     if(P.pi>0){ P.pi--; const sl=_sensPresSlides(P.testes[P.pi]); P.si=sl.length-1; P.passo=_sensPresPassos(P.testes[P.pi], sl[P.si])-1; } else P.si=0;
@@ -21368,6 +21383,43 @@ function _sensPresSlideHTML(t, key){
       <div style="display:flex; flex-direction:column; gap:12px;">${rows}</div>
     </div>`;
 }
+// (14/12) o quadro "A seguir" no Resultado e o "Resumo de hoje" depois do último teste
+function _sensPresSeguirHTML(){
+  const P=_sensPres; if(!P || P.menu || P.pi>=P.testes.length-1) return '';
+  const n=P.testes[P.pi+1];
+  return `<button type="button" onclick="_sensPresNav(1)" style="max-width:820px; width:calc(100% - 56px); margin:0 auto 26px; box-sizing:border-box; display:flex; align-items:center; gap:14px; text-align:left; background:var(--card); border:1.5px dashed var(--blue-mid); border-radius:14px; padding:13px 20px; cursor:pointer; font-family:inherit; color:var(--text);">
+      <span style="flex:1; min-width:0;"><span style="display:block; font-size:11px; font-weight:800; color:var(--blue-mid); letter-spacing:.06em; text-transform:uppercase;">A seguir · teste ${P.pi+2} de ${P.testes.length}</span>
+      <span style="display:block; font-size:17px; font-weight:700; margin-top:2px;">${escapeHTML(n.titulo||'Teste')}</span></span>
+      <i class="ti ti-arrow-right" style="font-size:22px; color:var(--blue-mid);"></i></button>`;
+}
+function _sensPresFimHTML(){
+  const P=_sensPres;
+  const dt=(()=>{ try{ return new Date((typeof today!=='undefined'&&today?today:new Date().toISOString().slice(0,10))+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long'}); }catch(e){ return ''; } })();
+  const cards=P.testes.map((t,i)=>{
+    const notas=(t.amostras||[]).map(a=>({a, m:(_sensMediaGeral(t,a.id)||{}).media||0})).sort((x,y)=>y.m-x.m);
+    const top=notas[0], seg=notas[1], emp=top && seg && top.m>0 && top.m-seg.m<0.05;
+    const corpo=(!top || !(top.m>0)) ? `<div style="font-size:14px; color:var(--text3);">Sem avaliações</div>`
+      : `<div style="display:flex; align-items:center; gap:12px;">
+          <div style="background:var(--blue-mid); color:#fff; border-radius:10px; min-width:52px; padding:8px; text-align:center; font-size:19px; font-weight:800;">${escapeHTML(top.a.codigo)}</div>
+          <div style="flex:1; min-width:0;"><div style="font-size:15px; font-weight:700;">${escapeHTML(top.a.identidadeReal||'—')}</div><div style="font-size:12px; color:var(--text3);">${emp?'empatou com '+escapeHTML(seg.a.codigo):'preferida'}</div></div>
+          <div style="font-size:26px; font-weight:800; color:var(--success);">${top.m.toFixed(2).replace('.',',')}</div></div>`;
+    return `<div style="background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px;">
+        <div style="font-size:11px; font-weight:800; color:var(--text3); letter-spacing:.05em;">TESTE ${i+1}</div>
+        <div style="font-size:17px; font-weight:800; margin:3px 0 12px;">${escapeHTML(t.titulo||'Teste')}</div>${corpo}</div>`; }).join('');
+  return `<div style="max-width:1000px; margin:auto; width:100%; padding:40px 28px;">
+      <div style="text-align:center; margin-bottom:24px;"><div style="font-size:13px; font-weight:800; color:var(--success); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;"><i class="ti ti-flag"></i> Fim da sensorial</div>
+      <h1 style="font-size:clamp(24px,4vw,38px); font-weight:800; color:var(--text); margin-bottom:6px;">Resumo de hoje</h1>
+      <div style="font-size:13px; color:var(--text3);">${P.testes.length} testes${dt?' · '+dt:''}</div></div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px;">${cards}</div>
+    </div>`;
+}
+// a barra de baixo diz em que teste está (só na sensorial com mais de um, sem o menu)
+function _sensPresTestesHTML(){
+  const P=_sensPres; if(!P || P.menu || P.testes.length<2) return '';
+  return `<div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center; max-width:100%;">${P.testes.map((t,i)=>{
+    const on=P.mode!=='fim' && i===P.pi, ok=P.mode==='fim' || i<P.pi;
+    return `<span style="font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:99px; white-space:nowrap; background:${on?'var(--blue-mid)':'var(--card)'}; color:${on?'#fff':(ok?'var(--success)':'var(--text3)')}; border:1px solid ${on?'var(--blue-mid)':'var(--border)'};">${ok?'<i class="ti ti-check"></i> ':''}${i+1} · ${escapeHTML(t.titulo||'Teste')}</span>`; }).join('')}</div>`;
+}
 // a entrada suave do item que acabou de aparecer (só no avanço, e só para quem aceita movimento)
 const _SENS_PRES_CSS='<style>@keyframes sensPresSurge{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}.sens-pres-surge{animation:sensPresSurge .35s ease-out}@media (prefers-reduced-motion:reduce){.sens-pres-surge{animation:none}}</style>';
 function _sensPresRender(){
@@ -21375,18 +21427,27 @@ function _sensPresRender(){
   const btnClose=`<button onclick="_sensPresClose()" title="Sair (Esc)" style="position:absolute; top:18px; right:20px; z-index:5; background:var(--bg2); border:1px solid var(--border); color:var(--text2); border-radius:50%; width:42px; height:42px; cursor:pointer; font-size:18px; font-family:inherit;"><i class="ti ti-x"></i></button>`;
   const wrap=(inner, footer='')=>`<div style="position:fixed; inset:0; z-index:99999; background:var(--bg); color:var(--text); display:flex; flex-direction:column; font-family:inherit;"><div style="flex:1; overflow:auto; display:flex; flex-direction:column; justify-content:center; position:relative;">${inner}</div>${footer}</div>`;
   if(P.mode==='menu'){ ov.innerHTML=wrap(btnClose+_sensPresMenuHTML()); return; }
+  if(P.mode==='fim'){
+    ov.innerHTML=wrap(btnClose+_sensPresFimHTML(), `<div style="flex-shrink:0; border-top:1px solid var(--border); background:var(--bg2); padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+      <button onclick="_sensPresNav(-1)" style="background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 20px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:8px;"><i class="ti ti-chevron-left"></i> Anterior</button>
+      ${_sensPresTestesHTML()}
+      <button onclick="_sensPresClose()" style="background:var(--blue-mid); border:1px solid var(--blue-mid); color:#fff; border-radius:10px; padding:11px 20px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit;">Encerrar</button></div>`);
+    return; }
   const t=P.testes[P.pi]; const slides=_sensPresSlides(t); const key=slides[P.si];
   const passos=_sensPresPassos(t, key);
   const labels={capa:'Capa', observar:'O que avaliar', codigos:'Amostras', revelacao:'Revelação', resultado:'Resultado'};
   const dots=slides.map((s,i)=>`<span style="width:9px; height:9px; border-radius:50%; background:${i===P.si?'var(--blue-mid)':'var(--border)'}; display:inline-block;"></span>`).join('');
   const navBtn=(dir,label)=>`<button onclick="_sensPresNav(${dir})" style="background:var(--card); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:11px 20px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:8px;">${dir<0?`<i class="ti ti-chevron-left"></i> ${label}`:`${label} <i class="ti ti-chevron-right"></i>`}</button>`;
-  const topLeft = P.testes.length>1 ? `<button onclick="_sensPresMenu()" title="Voltar aos produtos (M)" style="position:absolute; top:18px; left:20px; z-index:5; background:var(--bg2); border:1px solid var(--border); color:var(--text2); border-radius:10px; padding:9px 14px; cursor:pointer; font-size:13px; font-weight:600; font-family:inherit; display:inline-flex; align-items:center; gap:7px;"><i class="ti ti-layout-grid"></i> Produtos</button>` : '';
+  const topLeft = P.menu ? `<button onclick="_sensPresMenu()" title="Voltar aos produtos (M)" style="position:absolute; top:18px; left:20px; z-index:5; background:var(--bg2); border:1px solid var(--border); color:var(--text2); border-radius:10px; padding:9px 14px; cursor:pointer; font-size:13px; font-weight:600; font-family:inherit; display:inline-flex; align-items:center; gap:7px;"><i class="ti ti-layout-grid"></i> Produtos</button>` : '';
   const footer=`<div style="flex-shrink:0; border-top:1px solid var(--border); background:var(--bg2); padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
       ${navBtn(-1,'Anterior')}
-      <div style="display:flex; flex-direction:column; align-items:center; gap:7px;"><div style="display:flex; gap:8px; align-items:center;">${dots}</div><div style="font-size:11.5px; color:var(--text3);">${P.testes.length>1?`Produto ${P.pi+1}/${P.testes.length} · `:''}${labels[key]||''}${passos>1?` · ${(P.passo||0)+1} de ${passos}`:''}</div></div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:7px; min-width:0;">${_sensPresTestesHTML()}<div style="display:flex; gap:8px; align-items:center;">${dots}</div><div style="font-size:11.5px; color:var(--text3);">${P.testes.length>1?`Teste ${P.pi+1} de ${P.testes.length} · `:''}${labels[key]||''}${passos>1?` · ${(P.passo||0)+1} de ${passos}`:''}</div></div>
       ${navBtn(1,'Próximo')}
     </div>`;
-  ov.innerHTML=wrap(btnClose+topLeft+_SENS_PRES_CSS+_sensPresSlideHTML(t,key), footer);
+  // o último Próximo do último teste leva ao resumo; o do meio, ao teste seguinte
+  const ult=P.pi===P.testes.length-1 && P.si===slides.length-1;
+  const prox=(P.testes.length>1 && !P.menu && P.si===slides.length-1) ? navBtn(1, ult?'Resumo':'Próximo teste') : navBtn(1,'Próximo');
+  ov.innerHTML=wrap(btnClose+topLeft+_SENS_PRES_CSS+(key==='resultado' && _sensPresSeguirHTML() ? `<div style="margin:auto; width:100%;">${_sensPresSlideHTML(t,key)}${_sensPresSeguirHTML()}</div>` : _sensPresSlideHTML(t,key)), footer.replace(navBtn(1,'Próximo'), prox));
 }
 
 // ─── Lista de produtos (mockup lista-1-a: tabela agrupada por LINHA, cabeçalhos recolhíveis) ───
@@ -48765,8 +48826,8 @@ function importarDadosJSON(){
 <script src="hub-assets/hub-contagem-pcp1.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-organograma1.css">
 <script src="hub-assets/hub-organograma1.js"></script>
-<link rel="stylesheet" href="hub-assets/hub-sensorial6.css">
-<script src="hub-assets/hub-sensorial6.js"></script>
+<link rel="stylesheet" href="hub-assets/hub-sensorial7.css">
+<script src="hub-assets/hub-sensorial7.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-positivacao86.css">
 <script src="hub-assets/hub-positivacao86.js"></script>
 <link rel="stylesheet" href="hub-assets/hub-loja3.css">

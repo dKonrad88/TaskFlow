@@ -422,6 +422,37 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### ⭐ 2026-12-14 (p) — PC da Empresa — **Análise sensorial**: "Apresentar" na tela inicial · Sensorial de hoje (escolher e ordenar) · passa sozinho de teste em teste
+Pedido: "Crie umas 05 simulações. […] A Tamires […] vai criando já os testes […] nem todos são feitos no
+mesmo dia […] no dia que tera sensorial, ela precisa ter a opcao, de selecionar quais ela vai apresentar
+naquele momento, e a ordem, e com isso, quando chegarmos no final, ou seja, no resultado,
+automaticamente, ela vai para o teste dois. Com isso, o apresentar nao fica mais dentro do teste".
+Mockup (4 telas) aprovado: "Pode construir".
+- **Par novo `hub-sensorial7.js` + `.css`** e **`hub-sensorial-sim3.js`** (regra do número; 6 e sim2
+  ficaram no repo). No `index.html`: as duas tags e o bloco da apresentação.
+- **Tela inicial:** botão **Apresentar** (só aparece se houver teste em andamento) → painel lateral
+  **"Sensorial de hoje"** (`S.painel={ids}`, `painelHTML`/`ligarPainel`). Abre vazio; a ordem é a
+  ordem dos cliques; setinhas, arrastar e X para tirar; o resto fica em "Fica para outro dia".
+  Começar → `sensApresentarLista(testes)`. Esc/Cancelar/clique fora fecham. Funciona na simulação
+  (apresenta os objetos de mentira, só na memória).
+- **Apresentação (`index.html`):** `sensApresentarLista` → `_sensPresStart(L,false)` com
+  `P.menu=false`. No último slide (Resultado) o "Próximo teste" abre a CAPA do seguinte; depois do
+  último, `P.mode='fim'` = **Resumo de hoje** (`_sensPresFimHTML`: vencedor + nota de cada teste;
+  empate < 0,05 diz "empatou com"). No Resultado, quadro clicável **"A seguir · teste N de M"**
+  (`_sensPresSeguirHTML`), logo abaixo das notas. Barra de baixo com os testes (`_sensPresTestesHTML`):
+  atual azul, feitos com ✓. Do resumo, ← volta ao Resultado do último; botão Encerrar fecha.
+  O modo antigo com menu (`sensApresentarSessao`) continua no código, sem botão que chame.
+- **Dentro do teste:** saíram o botão Apresentar e o item "Sessão do dia" do menu de controles.
+- **sim3:** os 5 testes esperando avaliação foram criados em dias diferentes (−8, −5, −3, −1, hoje) e
+  têm ideia do teste / o que mudou / o que vamos avaliar (`CONTEXTO`), para a apresentação ficar
+  completa. Tudo inventado.
+- ✅ Conferido (localhost, simulação, véu cinza): painel acima da barra do topo, ordem por clique e
+  setinha, 3 testes passando sozinhos 1→2→3 (inclusive pelo clique no "A seguir"), resumo, voltar do
+  resumo, Esc, teste por dentro sem Apresentar, `taskflow_sensorial` só com o teste de exemplo,
+  console limpo.
+- ⚠️ EM ABERTO: não vi com os testes reais da Tamires; arrastar só testei o código, não com o mouse
+  de verdade. As 4 decisões de "bancada técnica × comum" de 2026-12-03 (b) continuam sem resposta.
+
 ### 2026-12-14 (o) — PC da Empresa — Contas a receber: visão **Por mês** (histórico do atraso + inadimplência mês a mês)
 "Se Eu quiser olhar, quanto valor foi atrasado, um histórico, onde olho? Incluindo, quanto foi pago para nós,
 até hoje em multa e juros" + "E da mesma forma, a evolução mes a mes da inadimplencia" → mockup aprovado
