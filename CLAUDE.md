@@ -428,8 +428,9 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 no funil "Prazo 7") · `nats` · `divs`. "Tbm queria alguns indicadores a mais, como quantidade de
 fornecedores. E outros que possa me sugerir" → cartão **Fornecedores** (depois do Total em aberto):
 quantos têm título em aberto com os filtros e "N com vencido". Hoje: 10 · 6 com vencido.
-- PENDENTE (decisão dele): os outros indicadores sugeridos na conversa — concentração nos 3 maiores
+- ❌ RECUSADOS ("Nenhum desses"): os 4 indicadores que sugeri para o a pagar — concentração nos 3 maiores
   fornecedores, parcelamentos e acordos em aberto, prazo médio de atraso nos pagamentos, maior título.
+  Não voltar a oferecer.
 Testado em 1900 e 1280; console limpo.
 
 ### 2026-12-14 (k) — PC da Empresa — Financeiro: **caixinha de filtros igual à da Campanha**
