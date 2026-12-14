@@ -433,6 +433,8 @@ projetos". Sobre coluna "em andamento": "fica por 5 a 10 min no máx, não vale 
 - ❌ **Filtros Todos/Para avaliar/Encerrados SAÍRAM** (não voltar a oferecer). A busca ficou e vale para as
   duas colunas. `S.filtro` fica fixo em 'todos'; `linhaHTML` ficou no arquivo sem uso.
 - Abaixo de 760px as colunas ficam uma embaixo da outra.
+- BotÃ£o "Novo teste" do cabeÃ§alho igualado aos do lado ("estÃ¡ maior que os botÃµes demais, deixe tudo igual"):
+  mesma letra 13px/600 e folga de 14px; sÃ³ a cor de destaque fica (`.sn-bt.pri[data-novo]`).
 - ⚠️ No celular simulado do painel do navegador o MENU LATERAL do app aparece aberto e espreme a tela (vem
   do app, não desta tela; a tela de dentro do teste não sofre porque é folha de tela cheia). Não mexi.
 - Testado com a simulação (8 + 17, "Ver mais 9", busca "wafer" → 1/3, busca sem achado) e com o teste de
