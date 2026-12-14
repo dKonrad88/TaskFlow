@@ -422,6 +422,24 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (o) — PC da Empresa — Contas a receber: visão **Por mês** (histórico do atraso + inadimplência mês a mês)
+"Se Eu quiser olhar, quanto valor foi atrasado, um histórico, onde olho? Incluindo, quanto foi pago para nós,
+até hoje em multa e juros" + "E da mesma forma, a evolução mes a mes da inadimplencia" → mockup aprovado
+("Pode fazer", com os nomes de aba trocados) → 3º botão **Por título | Por cliente | Por mês** (só a receber).
+- `_finMeses()` junta em aberto (`_finBase`) + recebidos (`_finRecebidos` com `_finFiltra`) por **mês de
+  EMISSÃO** (como o BI dele). Busca e caixinha valem. `_finMesesHTML()`: linha do ano (clica e recolhe,
+  `st.anosF`) + meses + Total.
+- Aba **Dias de atraso** (`abaM:'dias'`): +360 · 360 · 180 · 60 · 30 · 20 · 10 · 5 d (`_FIN_MFX`, limite de
+  baixo 361/181/61/31/21/11/6/1) · Atrasado · Emitido · **Juros e multa** (aberto + recebido; total = o
+  "quanto já pagaram até hoje").
+- Aba **Inadimplência mês a mês** (`abaM:'evol'`): Atrasado · Emitido · % = atrasado ÷ emitido · barrinha ·
+  evolução em p.p. vs. mês anterior (▲ vermelho piora, ▼ verde melhora). O % do BI dele parece ser
+  Evolução ÷ Faturamento (por isso dá negativo); expliquei e fiz o direto.
+- Clicar num cartão de faixa em Por mês volta para Por título (como já fazia em Por cliente).
+- LIMITE: "atrasado" é o que continua atrasado HOJE; "quanto atrasou e depois foi pago" precisa da data da
+  baixa no export do ERP (pendência 4).
+Conferido: totais iguais à visão por cliente (568.065 · 5.780 · 1.475,02). 1900 e 1280 sem rolagem; console limpo.
+
 ### 2026-12-14 (n) — PC da Empresa — Contas a receber: rótulos **com parênteses** (substitui a (m))
 "Na vdd faz assim […] Deixa total em aberto e entre ( ) coloca a receber. E nesse da print, deixa Vencido e
 coloca entre ( ) atrasados" → no a receber os cartões são **"Total em aberto (a receber)"** e **"Vencido

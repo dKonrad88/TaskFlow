@@ -8912,6 +8912,10 @@ function _cpCSS(){ return `<style>
   .fin-abas4 .n{margin-left:6px;font-size:10.5px;font-weight:700;color:var(--text3)}
   .fin-cli-card{border-top-left-radius:0}
   .fin-cli-tr{cursor:pointer}
+  .fin-mes-ano td{background:var(--bg2);font-weight:700;cursor:pointer}
+  .fin-mes-ano td:first-child i{font-size:13px;color:var(--text3);margin-right:4px;vertical-align:-1px}
+  .fin-mes-m td:first-child{padding-left:30px;color:var(--text2)}
+  .fin-mes-sep{border-left:1px solid var(--border)}
   .fin-bar{display:flex;align-items:center;gap:8px}
   .fin-bar .trk{flex:1 1 auto;min-width:34px;height:11px}
   .fin-bar .trk i{display:block;height:100%;border-radius:3px}
@@ -16597,7 +16601,7 @@ function _finAba(v){ return FIN_MENU.find(x=>x[0]===v) || FIN_MENU[0]; }
 // Estado de TELA (a lente, nunca a conta): busca, faixa de vencimento, mês e filtros. Não grava nada.
 const _fin={
   pagar:{busca:'', faixa:'todos', prox:'d7', mes:'', forns:[], prazos:[], nats:[], divs:[], filtros:false, ddAb:''},
-  receber:{busca:'', faixa:'todos', prox:'d7', mes:'', vends:[], clis:[], cids:[], conds:[], pers:[], filtros:false, ddAb:'', visao:'titulo', aba4:'geral'},
+  receber:{busca:'', faixa:'todos', prox:'d7', mes:'', vends:[], clis:[], cids:[], conds:[], pers:[], filtros:false, ddAb:'', visao:'titulo', aba4:'geral', abaM:'dias', anosF:{}},
 };
 // ⚠️ NÃO existe coluna de "conta de pagamento" (o banco/carteira) nestas tabelas de propósito: no export
 // ela só vem preenchida DEPOIS da baixa — é por onde o dinheiro saiu ou entrou. Em título ainda em aberto
@@ -16776,8 +16780,8 @@ function _finRefresh(){
 }
 function _finBuscaInput(el){ _finSt().busca=el?el.value:''; _finRefresh(); }
 function _finSetFaixa(f){ const st=_finSt(); st.faixa=(st.faixa===f)?'todos':f; st.mes='';
-  if(st.visao!=='cliente'){ renderFinanceiro(); return; }   // o funil do cabeçalho escreve a faixa
-  if(st.visao==='cliente'){ st.visao='titulo'; if(st.faixa==='todos') st.faixa=f; renderFinanceiro(); return; }   // o cartão mostra TÍTULOS
+  if(st.visao==='titulo'){ renderFinanceiro(); return; }   // o funil do cabeçalho escreve a faixa
+  { st.visao='titulo'; if(st.faixa==='todos') st.faixa=f; renderFinanceiro(); return; }   // o cartão mostra TÍTULOS
   _finRefresh(); }
 // Por título × Por cliente (só no a receber). O botão fica no cabeçalho → render completo.
 function _finSetVisao(v){ const st=_finSt(); st.visao=v; renderFinanceiro(); }
@@ -17181,11 +17185,12 @@ function _finAcoesHTML(aba){
       +`<button type="button" class="fin-fz" onclick="event.stopPropagation();_finLimparFiltros()" aria-label="Limpar filtros" title="Limpar filtros"><i class="ti ti-x"></i></button>`
     : _cpIcoBtn('_finFiltrosToggle()','Filtros','filter', st.filtros, '');
   const vis=(aba==='receber')?`<span class="fin-visao" role="group" aria-label="Ver por">`
-    +[['titulo','Por título'],['cliente','Por cliente']].map(v=>`<button type="button" class="${st.visao===v[0]?'on':''}" onclick="_finSetVisao('${v[0]}')">${v[1]}</button>`).join('')+`</span>`:'';
+    +[['titulo','Por título'],['cliente','Por cliente'],['mes','Por mês']].map(v=>`<button type="button" class="${st.visao===v[0]?'on':''}" onclick="_finSetVisao('${v[0]}')">${v[1]}</button>`).join('')+`</span>`:'';
   return _cpAcoes(vis, busca, _cpPopWrap(btn, st.filtros?_finFiltroPopHTML(aba):''));
 }
 function _finCorpoHTML(aba){
   if(aba==='receber' && _fin.receber.visao==='cliente') return _finClientesHTML();
+  if(aba==='receber' && _fin.receber.visao==='mes') return _finMesesHTML();
   return _finAvisosHTML(aba)+_finCurvaHTML(aba)+_finTabelaHTML(aba);
 }
 // As 4 abas do BI: Geral (todos) · Recebido · A receber · Atrasado. Cada aba é um recorte da mesma tabela,
@@ -17225,6 +17230,58 @@ function _finClientesHTML(){
     <div class="cp-card fin-cli-card" style="overflow:auto;max-height:calc(100vh - 290px)">
     <table class="cp-tbl"><thead>${head}</thead><tbody>
       ${L.length?L.map(linha).join(''):`<tr><td colspan="9">${_cpVazio('Nenhum cliente para esse filtro.')}</td></tr>`}
+    </tbody>${foot}</table></div>`;
+}
+// ⭐ (14/12) "Se Eu quiser olhar, quanto valor foi atrasado, um histórico, onde olho? Incluindo, quanto foi pago
+// para nós, até hoje em multa e juros" + "E da mesma forma, a evolução mes a mes da inadimplencia" → visão
+// POR MÊS do a receber (as 2 tabelas do BI dele). Linha = mês de EMISSÃO (como o BI). Conta títulos em aberto
+// + já recebidos, com busca e filtros da caixinha. Atrasado = saldo dos vencidos HOJE, por dias de atraso.
+// % inadimplência = atrasado ÷ emitido do mês (o BI dele divide a "Evolução"; expliquei na conversa).
+const _FIN_MFX=[['+360 d',361],['360 d',181],['180 d',61],['60 d',31],['30 d',21],['20 d',11],['10 d',6],['5 d',1]];
+function _finMeses(){
+  const m={}, novo=k=>m[k]||(m[k]={ym:k, emit:0, atr:0, jm:0, fx:_FIN_MFX.map(()=>0)});
+  _finBase('receber').forEach(t=>{ const o=novo(t.emi.slice(0,7)); o.emit+=t.val; o.jm+=t.jm||0;
+    if(t.dias<0 && t.sd>0.005){ const d=-t.dias, i=_FIN_MFX.findIndex(f=>d>=f[1]); o.atr+=t.sd; o.fx[i]+=t.sd; } });
+  _finFiltra('receber', _finRecebidos()).forEach(t=>{ const o=novo(t.emi.slice(0,7)); o.emit+=t.val; o.jm+=t.jm||0; });
+  return Object.keys(m).sort().reverse().map(k=>m[k]);
+}
+function _finSetAbaM(a){ _finSt().abaM=a; _finRefresh(); }
+function _finAnoTog(a){ const F=_finSt().anosF; F[a]=!F[a]; _finRefresh(); }
+const _FIN_MESES_NOME=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function _finMesesHTML(){
+  const st=_fin.receber, M=_finMeses(), dias=st.abaM!=='evol';
+  const abas=[['dias','Dias de atraso'],['evol','Inadimplência mês a mês']].map(a=>
+    `<button type="button" class="${(a[0]==='dias')===dias?'on':''}" onclick="_finSetAbaM('${a[0]}')">${a[1]}</button>`).join('');
+  const traco='<span style="color:var(--text3)">—</span>';
+  const N=v=>v>0.005?_cpNum(v,2):traco, R=v=>v>0.005?`<span style="color:var(--danger);font-weight:600">${_cpNum(v,2)}</span>`:traco;
+  const P=(a,e)=>e>0.005?_cpNum(a/e*100,2)+'%':traco;
+  const soma=L=>{ const o={emit:0,atr:0,jm:0,fx:_FIN_MFX.map(()=>0)}; L.forEach(x=>{ o.emit+=x.emit; o.atr+=x.atr; o.jm+=x.jm; x.fx.forEach((v,i)=>o.fx[i]+=v); }); return o; };
+  const anos=[...new Set(M.map(x=>x.ym.slice(0,4)))];
+  const mx=M.reduce((a,x)=>Math.max(a, x.emit>0.005?x.atr/x.emit:0),0)||1;
+  const verm='color-mix(in srgb,var(--danger) 28%,transparent)';
+  // evolução = diferença, em pontos percentuais, para o mês anterior da lista
+  const ev=(x,i)=>{ const a=M[i+1]; if(!a || !(a.emit>0.005) || !(x.emit>0.005)) return traco;
+    const d=(x.atr/x.emit - a.atr/a.emit)*100;
+    if(Math.abs(d)<0.005) return '<span style="color:var(--text3)">igual</span>';
+    return d>0 ? `<span style="color:var(--danger);font-weight:600">▲ ${_cpNum(d,2)} p.p.</span>` : `<span style="color:#2f8a55;font-weight:600">▼ ${_cpNum(-d,2)} p.p.</span>`; };
+  const celulas=(o,tot,i)=> dias
+    ? o.fx.map(v=>`<td class="cp-n">${N(v)}</td>`).join('')+`<td class="cp-n fin-mes-sep">${R(o.atr)}</td><td class="cp-n">${N(o.emit)}</td>`
+      +`<td class="cp-n fin-mes-sep">${o.jm>0.005?(tot?`<span style="color:#2f8a55">${_cpNum(o.jm,2)}</span>`:_cpNum(o.jm,2)):traco}</td>`
+    : `<td class="cp-n">${R(o.atr)}</td><td class="cp-n">${N(o.emit)}</td><td class="cp-n fin-mes-sep">${P(o.atr,o.emit)}</td>`
+      +`<td style="width:22%">${tot?'':`<span class="fin-bar"><span class="trk"><i style="width:${o.emit>0.005?Math.min(100,o.atr/o.emit/mx*100).toFixed(1):0}%;background:${verm}"></i></span></span>`}</td>`
+      +`<td class="cp-n fin-mes-sep">${tot?'':ev(o,i)}</td>`;
+  let corpo='';
+  anos.forEach(a=>{ const L=M.filter(x=>x.ym.slice(0,4)===a), fe=!!st.anosF[a], t=soma(L);
+    corpo+=`<tr class="fin-mes-ano" onclick="_finAnoTog('${a}')" title="${fe?'Abrir os meses':'Fechar os meses'}"><td><i class="ti ti-chevron-${fe?'right':'down'}"></i>${a}</td>${celulas(t,1)}</tr>`;
+    if(!fe) L.forEach(x=>{ corpo+=`<tr class="fin-mes-m"><td>${_FIN_MESES_NOME[+x.ym.slice(5,7)-1]}</td>${celulas(x,0,M.indexOf(x))}</tr>`; }); });
+  const head=dias
+    ? `<tr><th>Ano / mês de emissão</th>${_FIN_MFX.map(f=>`<th class="cp-n">${f[0]}</th>`).join('')}<th class="cp-n fin-mes-sep">Atrasado</th><th class="cp-n">Emitido</th><th class="cp-n fin-mes-sep">Juros e multa</th></tr>`
+    : `<tr><th>Ano / mês de emissão</th><th class="cp-n">Atrasado</th><th class="cp-n">Emitido</th><th class="cp-n fin-mes-sep">% inadimplência</th><th></th><th class="cp-n fin-mes-sep">Evolução vs. mês anterior</th></tr>`;
+  const foot=M.length?`<tfoot><tr style="background:var(--bg2);font-weight:700"><td>Total</td>${celulas(soma(M),1)}</tr></tfoot>`:'';
+  return `<div class="fin-abas4" role="tablist">${abas}</div>
+    <div class="cp-card fin-cli-card" style="overflow:auto;max-height:calc(100vh - 290px)">
+    <table class="cp-tbl"><thead>${head}</thead><tbody>
+      ${M.length?corpo:`<tr><td colspan="${dias?12:6}">${_cpVazio('Nenhum título para esse filtro.')}</td></tr>`}
     </tbody>${foot}</table></div>`;
 }
 
