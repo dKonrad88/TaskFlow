@@ -422,6 +422,12 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (t) — PC da Empresa — **Análise sensorial › Foco**: tela de códigos sem cartão de fundo
+Pedido (print da tela "Escolha um código para avaliar"): "Esse card no fundo, tira".
+- Só a tela de CÓDIGOS do Foco ficou sem `.sens-bloco` (os cartões dos códigos já têm fundo). A amostra
+  aberta no Foco e a Comparação continuam no cartão: as bolinhas e as opções precisam de fundo conhecido.
+- Os textos dessa tela, que agora caem sobre o véu, passaram de `--sn-sub` para `--text` cheio.
+
 ### 2026-12-14 (s) — PC da Empresa — **Análise sensorial**: compra Sim/Não · Comparação no celular · botão "Celular"
 Pedidos: "Essa parte de você compraria esse produto, teria que ter somente a opção SIM e NÃO. E não
 trouxe a ideia de responder no formato comparação" (mockup de 4 celulares aprovado: "Pode construir") e
