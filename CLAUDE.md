@@ -422,6 +422,12 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (g) — PC da Empresa — Financeiro: coluna **Situação sem fundo**
+"A coluna situação está chamativa demais, deixa somente a fonte de uma cor, sem fundo" → `_finPillVenc`
+não usa mais a pílula `cp-pill` (fundo + borda arredondada): agora é só o texto colorido, em peso 600
+(vermelho vencido/hoje, âmbar até 7 d, cinza escuro até 30 d, cinza claro depois). Vale para a pagar e
+a receber. A classe `.cp-pill` segue no CSS. Testado em 1900 e 1280; console limpo.
+
 ### 2026-12-14 (f) — PC da Empresa — Financeiro: **a receber com prazo simples × pelo valor** + **ordem lógica das colunas**
 1. "No contas a receber, tbm poderiamos ter o prazo médio a receber por peso de valor" → o cartão "Prazo
    médio de recebimento" (emissão→vencimento) virou o mesmo par do a pagar, sobre a CONDIÇÃO dada ao
