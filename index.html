@@ -20531,18 +20531,29 @@ const _SENS_TELA_CSS=`<style>
 .sens-rc-nota{ display:flex; align-items:baseline; gap:8px; margin-top:6px; font-size:22px; font-weight:800; line-height:1; color:var(--text); }
 .sens-rc.v1 .sens-rc-nota{ color:var(--sn-verde,var(--success)); }
 .sens-rc-dif{ font-size:12px; font-weight:600; color:var(--sn-sub,var(--text2)); }
-.sens-at{ width:100%; border-collapse:separate; border-spacing:0; }
-.sens-at thead th{ border-bottom:2px solid var(--sn-fio,rgba(122,132,150,.38)); vertical-align:bottom; }
-.sens-hc{ font-size:13px; font-weight:800; color:var(--blue-mid); }
+/* (14/12) tabela "Por atributo" no formato da Cobertura (_ddvCSS): a tabela é a caixa */
+.sens-tw{ background:var(--sn-sup,var(--card)); border:1px solid var(--sn-fio,rgba(122,132,150,.38)); border-radius:12px; overflow:hidden; box-shadow:0 1px 2px rgba(15,23,42,.05); }
+.sens-tb{ width:100%; border-collapse:separate; border-spacing:0; font-size:12.5px; }
+.sens-tb th{ font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--sn-sub,var(--text2)); text-align:center; padding:8px 12px; white-space:nowrap; vertical-align:bottom; background:color-mix(in srgb, var(--blue-mid) 5%, var(--sn-sup,var(--card))); border-bottom:1px solid var(--sn-fio,rgba(122,132,150,.38)); }
+.sens-tb th:first-child, .sens-tb td:first-child{ text-align:left; padding-left:16px; }
+.sens-tb tr.g th.tj{ color:var(--blue-mid) !important; }
+.sens-tb tr.g th{ padding:7px 12px 6px; color:var(--blue-mid); font-size:10.5px; letter-spacing:.07em; }
+.sens-tb .s1{ border-left:1px solid var(--sn-fio,rgba(122,132,150,.38)); }
+.sens-tb td{ padding:10px 12px; text-align:center; color:var(--text); font-variant-numeric:tabular-nums; border-bottom:1px solid color-mix(in srgb, var(--text) 8%, transparent); }
+.sens-tb tr.at td:first-child{ font-weight:600; }
+.sens-tb tbody tr.at:hover td, .sens-tb tbody tr.op:hover td{ background:color-mix(in srgb, var(--text) 4%, transparent); }
+.sens-tb tr.grp td{ padding:9px 16px; text-align:left; background:color-mix(in srgb, var(--blue-mid) 6%, var(--sn-sup,var(--card))); color:var(--blue-mid); font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid color-mix(in srgb, var(--blue-mid) 28%, transparent); }
+.sens-tb tr.op td{ padding:8px 12px; font-size:12px; }
+.sens-tb tr.op td:first-child{ padding-left:30px; color:var(--sn-sub,var(--text2)); }
+.sens-tb tfoot td{ font-weight:800; font-size:13px; border-bottom:0; background:color-mix(in srgb, var(--text) 4%, transparent); border-top:1px solid var(--sn-fio,rgba(122,132,150,.38)); }
+.sens-cnt{ display:inline-block; margin-left:8px; padding:1px 8px; border-radius:999px; font-size:10.5px; font-weight:700; letter-spacing:0; background:color-mix(in srgb, var(--blue-mid) 14%, transparent); color:var(--blue-mid); }
+.sens-un{ font-size:10.5px; font-weight:500; color:var(--sn-sub,var(--text2)); }
+.sens-nd{ color:var(--sn-sub,var(--text2)); font-weight:400; }
+.sens-hc{ font-size:13px; font-weight:800; color:var(--blue-mid); letter-spacing:0; }
 .sens-hn{ font-size:11.5px; font-weight:600; color:var(--sn-sub,var(--text2)); margin-top:1px; text-transform:none; letter-spacing:0; }
-.sens-at tbody tr:hover td{ background:color-mix(in srgb, var(--blue-mid) 6%, transparent); }
-.sens-cel{ display:flex; flex-direction:column; align-items:center; gap:5px; }
 .sens-v{ font-weight:700; color:var(--text); }
 .sens-v.alto{ color:var(--sn-verde,var(--success)); }
 .sens-v.baixo{ color:var(--sens-verm,var(--danger)); }
-.sens-bloco .sens-sec{ margin-bottom:6px; }
-.sens-at tfoot td{ padding:10px 8px; border-top:2px solid var(--sn-fio,rgba(122,132,150,.38)); font-size:13px; font-weight:800; text-align:center; color:var(--text); }
-.sens-at tfoot td:first-child{ text-align:left; }
 /* (04/12/2026) vermelho da MENOR nota na tabela "Por atributo". Cor propria, clara/escura como o
    --sn-verde: o --danger do app dava 2,9 de contraste em alguns temas. Medido nos 23 temas contra a
    folha: 5,8 ou mais nos claros, 5,2 ou mais nos escuros. (Sem crase aqui: isto e uma template string.) */
@@ -20579,6 +20590,11 @@ body.dark .sens-folha{ --sens-verm:#fb8a8a; }
   .sens-modo > div > button{ flex:1; justify-content:center; }
   .sens-gcab{ position:sticky; top:0; z-index:3; background:var(--sn-sup,var(--card)); padding-top:6px; }
   .sens-glin .sens-cel{ min-height:42px !important; }
+  .sens-tb{ min-width:min(100%, 520px) !important; font-size:12px; }
+  .sens-tb th, .sens-tb td{ padding-left:5px; padding-right:5px; }
+  .sens-tb th:first-child, .sens-tb td:first-child{ padding-left:10px; white-space:normal; }
+  .sens-tb tr.op td:first-child{ padding-left:18px; }
+  .sens-tb tr.grp td{ padding-left:10px; }
   .sens-rc{ min-width:130px; }
 }
 </style>`;
@@ -21007,46 +21023,49 @@ function _sensResultadosHTML(t){
   // Por atributo: um bloco por PERGUNTA (todas, na ordem), cada uma com seu resultado.
   // Escala 1–5 → média; intenção → % que compraria; demais (dulçor/textura/personalizada) → distribuição %.
   // Tabela única e discreta: cada pergunta é uma linha (nota = média) ou um grupo (opções = distribuição %).
-  const _amHead = t.amostras.map(a=>`<th style="padding:7px 8px; text-align:center;"><div class="sens-hc">${escapeHTML(a.codigo)}</div>${rev?`<div class="sens-hn">${escapeHTML(a.identidadeReal||'—')}</div>`:''}</th>`).join('');
+  // ⭐ (14/12/2026) "Por atributo" no MESMO formato da tabela da Cobertura (pedido do Diego, com print
+  //    das duas: "não quero o card no fundo, e sim nesse formato"): a própria tabela é a caixa, sem
+  //    margem por dentro; cabeçalho em faixa, com a tarja "Amostras" em cima dos códigos; linhas de
+  //    40px com fio; pergunta de opções (%) vira uma linha de GRUPO (azul, maiúsculas, contagem),
+  //    como as "Linha …" da Cobertura, com as opções embaixo.
+  const _amHead = t.amostras.map((a,i)=>`<th class="${i===0?'s1':''}"><div class="sens-hc">${escapeHTML(a.codigo)}</div>${rev?`<div class="sens-hn">${escapeHTML(a.identidadeReal||'—')}</div>`:''}</th>`).join('');
+  const _cor3=(vals)=>{ const vs=vals.filter(v=>v!=null), mx=vs.length?Math.max(...vs):null, mn=vs.length?Math.min(...vs):null; return v=>(v==null||mx===mn)?'':v===mx?'alto':v===mn?'baixo':''; };
+  const _td=(i,html)=>`<td class="${i===0?'s1':''}">${html}</td>`;
   const _sensAtribTabela=()=>{
     const linhas=(t.perguntas||[]).map(p=>{
       const esc=_sensEsc(p);
       if(esc.tipo==='texto') return '';
       if(esc.tipo==='nota'){
-        // ⭐ (04/12/2026) TRÊS cores, comparando as amostras DENTRO do atributo (a linha) — pedido
-        //    do Diego: "Verde a maior nota do atributo, vermelho a menor e preto, normal, os
-        //    demais". Antes a cor vinha de faixas fixas (4 ou mais verde, 3 ou mais âmbar, abaixo
-        //    vermelho) e a linha podia sair toda de uma cor só.
-        //    · compara a nota como ela APARECE (duas casas): número igual na tela, cor igual;
-        //    · empate na maior = todas verdes; empate na menor = todas vermelhas;
-        //    · todas iguais (ou uma amostra só com nota) = nenhuma cor: não há maior nem menor.
-        //    Cores: verde `--sn-verde` (o mesmo do 1º lugar dos cartões) e vermelho `--sens-verm`
-        //    (definido em _SENS_TELA_CSS); o `--danger` do app é fraco em vários temas.
-        const notas=t.amostras.map(a=>{ const m=_sensMediaPergunta(t,a.id,p); return m?m.media.toFixed(2):null; });
-        const nums=notas.filter(v=>v!=null).map(Number), maior=nums.length?Math.max(...nums):null, menor=nums.length?Math.min(...nums):null;
-        const cels=notas.map(v=>{ const n=v==null?null:+v; const cor=n==null?'var(--sn-sub,var(--text2))':maior===menor?'var(--text)':n===maior?'var(--sn-verde,var(--success))':n===menor?'var(--sens-verm,var(--danger))':'var(--text)'; const cl=(n==null||maior===menor)?'':n===maior?'alto':n===menor?'baixo':''; return v==null ? `<td style="text-align:center; color:${cor}; padding:9px 8px; font-size:13px;">—</td>` : `<td style="text-align:center; padding:7px 8px; font-size:13px;"><span class="sens-v ${cl}">${v.replace('.',',')}</span></td>`; }).join('');
-        return `<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:7px 8px; color:var(--text); font-size:13px; font-weight:600;">${escapeHTML(p.texto)}</td>${cels}</tr>`;
+        // ⭐ (04/12/2026) TRÊS cores, comparando as amostras DENTRO do atributo (a linha): verde a
+        //    maior, vermelho a menor, o resto normal. Compara a nota como ela APARECE (duas casas);
+        //    empate na maior = todas verdes; todas iguais = nenhuma cor.
+        const notas=t.amostras.map(a=>{ const m=_sensMediaPergunta(t,a.id,p); return m?+m.media.toFixed(2):null; });
+        const cl=_cor3(notas);
+        return `<tr class="at"><td>${escapeHTML(p.texto)}</td>${notas.map((v,i)=>_td(i, v==null?'<span class="sens-nd">—</span>':`<span class="sens-v ${cl(v)}">${_f2(v)}</span>`)).join('')}</tr>`;
       }
       if(esc.tipo==='simnao'){
-        // % que disse Sim; mesma regra de cor das notas (maior verde, menor vermelho, todas iguais sem cor)
+        // % que disse Sim; mesma regra de cor das notas
         const pcts=t.amostras.map(a=>{ const {out,n}=_sensDist(t,a.id,p.id); return n?Math.round((out[esc.opcoes[0]]||0)/n*100):null; });
-        const vs=pcts.filter(v=>v!=null), mx=vs.length?Math.max(...vs):null, mn=vs.length?Math.min(...vs):null;
-        const cels=pcts.map(v=>{ const cl=(v==null||mx===mn)?'':v===mx?'alto':v===mn?'baixo':''; return `<td style="text-align:center; padding:7px 8px; font-size:13px;">${v==null?'<span style="color:var(--sn-sub,var(--text2))">—</span>':`<span class="sens-v ${cl}">${v}%</span>`}</td>`; }).join('');
-        return `<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:7px 8px; color:var(--text); font-size:13px; font-weight:600;">${escapeHTML(p.texto)} <span style="font-size:10.5px; color:var(--sn-sub,var(--text2)); font-weight:500;">· % sim</span></td>${cels}</tr>`;
+        const cl=_cor3(pcts);
+        return `<tr class="at"><td>${escapeHTML(p.texto)} <span class="sens-un">% sim</span></td>${pcts.map((v,i)=>_td(i, v==null?'<span class="sens-nd">—</span>':`<span class="sens-v ${cl(v)}">${v}%</span>`)).join('')}</tr>`;
       }
-      const head=`<tr style="border-top:1px solid var(--sn-fio,rgba(122,132,150,.38));"><td style="padding:8px 8px 2px; color:var(--text); font-size:12.5px; font-weight:600;">${escapeHTML(p.texto)} <span style="font-size:10px; color:var(--sn-sub,var(--text2)); font-weight:500;">· %</span></td>${t.amostras.map(()=>'<td></td>').join('')}</tr>`;
-      const ops=esc.opcoes.map(op=>{ const cels=t.amostras.map(a=>{ const {out,n}=_sensDist(t,a.id,p.id); const c=out[op]||0; const pct=n?Math.round(c/n*100):0; return `<td style="text-align:center; padding:3px 8px; font-size:12px; color:${c?'var(--text)':'var(--sn-sub,var(--text2))'}; font-weight:${c?'600':'400'};">${c?pct+'%':'·'}</td>`; }).join(''); return `<tr><td style="padding:3px 8px 3px 20px; color:var(--text2); font-size:11.5px;">${escapeHTML(op)}</td>${cels}</tr>`; }).join('');
+      // opções em %: linha de grupo + uma linha por opção
+      const head=`<tr class="grp"><td colspan="${t.amostras.length+1}">${escapeHTML(p.texto)}<span class="sens-cnt">%</span></td></tr>`;
+      const ops=esc.opcoes.map(op=>`<tr class="op"><td>${escapeHTML(op)}</td>${t.amostras.map((a,i)=>{ const {out,n}=_sensDist(t,a.id,p.id); const c=out[op]||0; return _td(i, c?`${n?Math.round(c/n*100):0}%`:'<span class="sens-nd">·</span>'); }).join('')}</tr>`).join('');
       return head+ops;
     }).filter(Boolean).join('');
     // linha Geral: a mesma média dos cartões; a maior em verde
-    const _ger=t.amostras.map(a=>{ const m=_sensMediaGeral(t,a.id); return m?m.media:null; });
-    const _gMax=Math.max(...(_ger.filter(v=>v!=null).map(v=>+v.toFixed(2))), -1);
+    const _ger=t.amostras.map(a=>{ const m=_sensMediaGeral(t,a.id); return m?+m.media.toFixed(2):null; });
+    const _gMax=Math.max(...(_ger.filter(v=>v!=null)), -1);
     const _temNota=(t.perguntas||[]).some(p=>_sensEsc(p).tipo==='nota');
-    const _pe=_temNota ? `<tfoot><tr><td>Geral</td>${_ger.map(g=>`<td style="${g!=null && +g.toFixed(2)===_gMax?'color:var(--sn-verde,var(--success));':''}">${g!=null?_f2(g):'—'}</td>`).join('')}</tr></tfoot>` : '';
-    return linhas ? `<div style="overflow-x:auto;"><table class="sens-at" style="min-width:${200+t.amostras.length*80}px;">
-        <thead><tr><th style="text-align:left; padding:7px 8px; font-size:10.5px; color:var(--sn-sub,var(--text2)); text-transform:uppercase; letter-spacing:.4px;">Atributo</th>${_amHead}</tr></thead>
+    const _pe=_temNota ? `<tfoot><tr><td>Geral</td>${_ger.map((g,i)=>`<td class="${i===0?'s1':''}"${g!=null && g===_gMax?' style="color:var(--sn-verde,var(--success));"':''}>${g!=null?_f2(g):'—'}</td>`).join('')}</tr></tfoot>` : '';
+    return linhas ? `<div class="sens-tw"><div style="overflow-x:auto;"><table class="sens-tb" style="min-width:${200+t.amostras.length*84}px;">
+        <thead>
+          <tr class="g"><th></th><th class="s1 tj" colspan="${t.amostras.length}">Amostras</th></tr>
+          <tr><th>Atributo</th>${_amHead}</tr>
+        </thead>
         <tbody>${linhas}</tbody>${_pe}
-      </table></div>` : `<div style="text-align:center; color:var(--sn-sub,var(--text2)); padding:30px;">Nenhuma pergunta para mostrar.</div>`;
+      </table></div></div>` : `<div class="sens-bloco" style="text-align:center; color:var(--sn-sub,var(--text2)); padding:30px;">Nenhuma pergunta para mostrar.</div>`;
   };
 
   // ⭐ (03/12/2026) Ranking e Por atributo numa tela SÓ, sem sub-abas, e sem os Insights.
@@ -21056,7 +21075,7 @@ function _sensResultadosHTML(t){
   // (14/12/2026) sem folha em volta: os títulos de seção ficam direto na página em --text cheio
   //    (como o título do teste); cartões e tabela levam fundo próprio.
   return `<div class="sens-sec">Aceitação geral, de 1 a 5</div><div class="sens-rank">${rankCards}</div>
-    <div class="sens-bloco" style="margin-top:20px;"><div class="sens-sec">Por atributo</div>${_sensAtribTabela()}</div>`;
+    <div class="sens-sec" style="margin-top:22px;">Por atributo</div>${_sensAtribTabela()}`;
 }
 function _sensAbrirParticipantes(testeId){
   const t=_sensTeste(testeId); if(!t) return;

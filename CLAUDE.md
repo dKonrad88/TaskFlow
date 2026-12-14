@@ -422,6 +422,17 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (u) — PC da Empresa — **Análise sensorial › "Por atributo" no formato da tabela da Cobertura**
+Pedido (print da tabela no cartão + print da Cobertura): "Não quero o card no fundo, e sim nesse formato".
+- Saiu o `.sens-bloco` em volta: a própria tabela é a caixa (`.sens-tw`, borda + cantos, sem margem por
+  dentro), como o `.ddv-grp` da Cobertura. "Por atributo" voltou a ser título na página (`.sens-sec`).
+- Tabela `.sens-tb` (a `.sens-at` foi APAGADA): cabeçalho em faixa, tarja **"Amostras"** em cima dos
+  códigos (azul, com `!important`: uma regra geral de `th` do app ganhava), fio vertical antes da 1ª
+  amostra (`.s1`), linhas com fio e hover. Pergunta de opções (%) vira **linha de grupo** (`tr.grp`,
+  azul, maiúsculas, pílula "%"), como as "Linha …" da Cobertura, com as opções embaixo (`tr.op`).
+  Linha Geral no rodapé com fundo leve. Cores das notas iguais (`.sens-v.alto/.baixo`).
+- Celular: a tabela cabe sem rolar de lado (min-width cai para a largura da tela; rótulos quebram linha).
+
 ### 2026-12-14 (t) — PC da Empresa — **Análise sensorial › Foco**: tela de códigos sem cartão de fundo
 Pedido (print da tela "Escolha um código para avaliar"): "Esse card no fundo, tira".
 - Só a tela de CÓDIGOS do Foco ficou sem `.sens-bloco` (os cartões dos códigos já têm fundo). A amostra
