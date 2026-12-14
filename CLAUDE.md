@@ -422,6 +422,34 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (h) — PC da Empresa — Contas a receber: **Por cliente**, **Inadimplência** e as **4 abas** do BI
+Ele mostrou o BI de contas a receber (Power BI, dado REAL — nada dele entrou no repo) e pediu: "coloca
+valor atrasado tbm", "esses indicadores, que quero colocar" (Clientes títulos · Nº inadimplentes ·
+Inadimplência nº clientes · Inadimplência R$) e "de ter as 04 abas" (Geral · Recebido · A receber ·
+Atrasado). Mockup mostrado (arquivo no scratchpad, fictício) → "Pode construir".
+1. **Botão "Por título | Por cliente"** no cabeçalho, só no a receber (`_fin.receber.visao`). Por título = a
+   tela de antes. Por cliente = `_finClientesHTML`: Cliente · Cidade · Vendedor (o mais frequente) · Títulos ·
+   Emitido · Recebido (barra verde) · A receber · **Atrasado** (barra vermelha) · Maior atraso, com Total.
+   Sem curva nem aviso nessa visão (como no mockup). Emitido − Recebido = A receber, como no BI.
+2. **4 abas** em cima da tabela por cliente (`_fin.receber.aba4`, `_FIN_ABAS4`): Geral = todos (ordenado
+   pelo Atrasado), Recebido / A receber / Atrasado = só quem tem valor ali, ordenado pela coluna. Cada aba
+   guarda a sua ordenação (`fin-cli-<aba>`). Colunas ordenam no clique, mas NÃO se arrastam (só a tabela
+   por título tem isso).
+3. Clicar num cliente → volta para Por título com a busca = nome dele. Clicar num cartão de faixa
+   (Vencido / A vencer) na visão por cliente também volta para Por título com a faixa.
+4. **Cartão Inadimplência** (a receber, depois do Total em aberto), com (i): "25,0% dos clientes" ·
+   "6 de 24 · 1,02% do valor". Inadimplente = tem título vencido em aberto; % do valor = atrasado ÷ emitido.
+   Um cartão só para a linha não passar de 8.
+5. **Amostra:** `_FIN_RCB` = 111 títulos JÁ RECEBIDOS fictícios (gerador `scratchpad/fin_cli.pl`, semente
+   fixa) e 14 clientes novos em `_FIN_CL` (C11–C24, só com título quitado). `_finFiltra` saiu de `_finBase`
+   para filtrar os recebidos com a mesma busca e filtros.
+6. **Juros e multa pagos** agora soma também os recebidos (estava só nos 3 em aberto com baixa parcial):
+   R$ 1.475,02 em 15 títulos.
+⚠️ Com dado real, Emitido / Recebido / Inadimplência exigem que o export traga os títulos BAIXADOS (hoje
+só vem o que está em aberto) — mesmo pendente da data da baixa.
+Testado em 1900 e 1280; console limpo. Em 1280 a tabela por cliente rola um pouco na horizontal (a por
+título já rolava mais).
+
 ### 2026-12-14 (g) — PC da Empresa — Financeiro: coluna **Situação sem fundo**
 "A coluna situação está chamativa demais, deixa somente a fonte de uma cor, sem fundo" → `_finPillVenc`
 não usa mais a pílula `cp-pill` (fundo + borda arredondada): agora é só o texto colorido, em peso 600
