@@ -16803,7 +16803,7 @@ function _finKPIsHTML(aba){
   const kpiFaixa=f=>{
     const sub=L.filter(t=>t.faixa===f[0]);
     const v=_finSoma(sub);
-    return _cpKPI(f[1], _finAb(v), f[3]||'', {
+    return _cpKPI((aba==='receber' && f[0]==='vencido') ? 'Vencido (atrasados)' : f[1], _finAb(v), f[3]||'', {   // (14/12) "deixa Vencido e coloca entre ( ) atrasados"
       onclick:`_finSetFaixa('${f[0]}')`, on:(st.faixa===f[0]),
       sub:_cpNum(sub.length,0)+(sub.length===1?' título':' títulos'),
       tit:f[1]+' — '+_finRS(v)+' em '+_cpNum(sub.length,0)+' título(s) '+qual+'. Clique para ver só estes.'});
@@ -16824,8 +16824,8 @@ function _finKPIsHTML(aba){
       +`<span class="lab">${cur[1]}</span>`
       +`<span class="val">${_finAb(v)}</span><span class="sub">${_cpNum(sub.length,0)+(sub.length===1?' título':' títulos')}</span><span class="fin-seg">${seg}</span></div>`);
   }
-  // (14/12) "Esse seria o valor a receber? Se sim, muda o nome, para A receber" — só no a receber
-  cards.push(_cpKPI(aba==='receber'?'A receber':'Total em aberto', _finAb(tot), '', {
+  // (14/12) "Deixa total em aberto e entre ( ) coloca a receber" — só no a receber
+  cards.push(_cpKPI(aba==='receber'?'Total em aberto (a receber)':'Total em aberto', _finAb(tot), '', {
     sub:_cpNum(L.length,0)+(L.length===1?' título':' títulos'),
     tit:'Soma do saldo de todos os títulos em aberto que passam pelos filtros: '+_finRS(tot)+'. Não filtra — é a referência dos cartões ao lado.'}));
   // ⭐ (14/12) "queria alguns indicadores a mais, como quantidade de fornecedores": quantos fornecedores têm

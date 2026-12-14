@@ -422,6 +422,12 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (n) — PC da Empresa — Contas a receber: rótulos **com parênteses** (substitui a (m))
+"Na vdd faz assim […] Deixa total em aberto e entre ( ) coloca a receber. E nesse da print, deixa Vencido e
+coloca entre ( ) atrasados" → no a receber os cartões são **"Total em aberto (a receber)"** e **"Vencido
+(atrasados)"**. No a pagar seguem "Total em aberto" e "Vencido". O texto do funil continua "Vencido".
+O pendente do cartão Inadimplência (entrada m) segue sem resposta. Testado em 1280; cabe numa linha.
+
 ### 2026-12-14 (m) — PC da Empresa — Contas a receber: cartão **"A receber"**
 "Esse seria o valor a receber? Se sim, muda o nome, para A receber" → sim (é o saldo em aberto, o mesmo
 total da coluna A receber da visão por cliente). O cartão "Total em aberto" se chama **A receber** só no
