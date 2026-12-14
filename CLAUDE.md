@@ -422,6 +422,19 @@ Histórico) filtrando as tarefas da cadeia — parecido com o que `reunTarefasHT
 
 ## Log de handoff (mais recente no topo)
 
+### 2026-12-14 (j) — PC da Empresa — Financeiro: **filtro visível no funil** (como na Campanha)
+"Quando tivermos um filtro aplicado, vamos usar a mesma ideia que na campanha, que esse filtro fique visivel"
+(print do botão da Campanha "Adelmo · Out + Nov 2026 ×") → com filtro valendo, o funil do cabeçalho fica
+azul, escreve o que filtra e ganha um X na ponta (`.fin-fb` + `.fin-fz`, cópia de `.psv-fb`/`.psv-fz`).
+- Entra no texto (`_finFiltroRotulos`): os filtros da caixinha (a pagar: Divisão · Natureza; a receber:
+  Estado · Vendedor), o cartão de faixa escolhido (Vencido, Vence em 7 dias…) e o mês clicado no gráfico.
+  A busca NÃO entra (já aparece no campo) e o X (`_finLimparFiltros`) não mexe nela.
+- Sem filtro, o funil volta a ser só o ícone. Clicar no texto abre a caixinha, como antes.
+- Faixa, mini botão com a faixa ligada e mês agora fazem render completo (o botão fica no cabeçalho, fora do
+  #fin-body). A busca continua só com `_finRefresh` (a regra do foco, ver o aviso em `_finRefresh`).
+- Texto do funil limitado a 240px com reticências (em 1280 apertava o subtítulo da tela).
+Testado a pagar e a receber em 1900 e 1280; console limpo.
+
 ### 2026-12-14 (i) — PC da Empresa — Financeiro: **cartões sem "carnaval"** + gráfico **recolhe e expande**
 1. "Ta um carnaval esses indicadores. cores, tamanhos, textos grandes. Melhore" → mesmo formato, acabamento:
    - subtítulo igual em todos (`#fin-kpis .cp-ind .sub`: 11,5px, cinza, uma linha). O cartão-botão

@@ -8868,6 +8868,11 @@ function _cpCSS(){ return `<style>
   .fin-seg{display:flex;gap:3px;margin:6px 0 0}
   /* (14/12) "Ta um carnaval esses indicadores. cores, tamanhos, textos grandes": no Financeiro o subtítulo tem o
      mesmo tamanho e cor em todos os cartões (o cartão-botão herdava 13px e o cartão-div 15px) e fica numa linha. */
+  /* o funil que escreve o filtro + o X na ponta (o mesmo da Campanha, 14/12) */
+  .fin-fb{padding-right:32px!important}
+  .fin-fb span{max-width:240px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .fin-fz{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:22px;height:22px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;cursor:pointer;background:transparent;color:var(--blue-mid);font-size:14px}
+  .fin-fz:hover,.fin-fz:focus-visible{background:color-mix(in srgb,var(--blue-mid) 14%,transparent);outline:none}
   .fin-graf{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden}
   .fin-graf-head{display:flex;align-items:center;gap:9px;padding:10px 14px;font-size:11.5px;color:var(--text2);cursor:pointer;background:var(--bg2);border-bottom:1px solid var(--border)}
   .fin-graf-head:hover{background:color-mix(in srgb,var(--blue-mid) 9%,var(--bg2))}
@@ -16756,6 +16761,7 @@ function _finRefresh(){
 }
 function _finBuscaInput(el){ _finSt().busca=el?el.value:''; _finRefresh(); }
 function _finSetFaixa(f){ const st=_finSt(); st.faixa=(st.faixa===f)?'todos':f; st.mes='';
+  if(st.visao!=='cliente'){ renderFinanceiro(); return; }   // o funil do cabeçalho escreve a faixa
   if(st.visao==='cliente'){ st.visao='titulo'; if(st.faixa==='todos') st.faixa=f; renderFinanceiro(); return; }   // o cartão mostra TÍTULOS
   _finRefresh(); }
 // Por título × Por cliente (só no a receber). O botão fica no cabeçalho → render completo.
@@ -16763,8 +16769,8 @@ function _finSetVisao(v){ const st=_finSt(); st.visao=v; renderFinanceiro(); }
 function _finSetAba4(a){ _finSt().aba4=a; _finRefresh(); }
 // clicar num cliente abre os títulos dele (a busca recebe o nome)
 function _finAbrirCli(i){ const st=_finSt(), o=(window._finCliVis||[])[i]; if(!o) return; st.visao='titulo'; st.busca=o.nome; st.faixa='todos'; st.mes=''; renderFinanceiro(); }
-function _finSetProx(f){ const st=_finSt(); const era=st.prox; st.prox=f; if(st.faixa!=='todos' && st.faixa!=='vencido' && st.faixa===(era||'d7')) st.faixa=f; _finRefresh(); }
-function _finSetMes(ym){ const st=_finSt(); st.mes=(st.mes===ym)?'':ym; st.faixa='todos'; _finRefresh(); }
+function _finSetProx(f){ const st=_finSt(); const era=st.prox; st.prox=f; if(st.faixa!=='todos' && st.faixa!=='vencido' && st.faixa===(era||'d7')){ st.faixa=f; renderFinanceiro(); return; } _finRefresh(); }
+function _finSetMes(ym){ const st=_finSt(); st.mes=(st.mes===ym)?'':ym; st.faixa='todos'; renderFinanceiro(); }
 function _finLimpar(){ const st=_finSt(); st.faixa='todos'; st.mes=''; st.busca=''; st.div=''; st.nat=''; st.vend=''; st.uf=''; renderFinanceiro(); }
 // Os filtros vivem no cabeçalho (fora do #fin-body), então mexer neles pede render completo.
 function _finFiltrosToggle(){ const st=_finSt(); st.filtros=!st.filtros; renderFinanceiro(); }
@@ -17080,6 +17086,22 @@ function _finFiltroPopHTML(aba){
   return `<div class="cp-pop lista" style="min-width:280px">${html}
     ${ativos?`<div style="border-top:1px solid var(--border);margin-top:4px"><button class="cp-perit" onclick="_finLimpar()"><i class="ti ti-x"></i> Limpar os filtros</button></div>`:''}</div>`;
 }
+// O que o botão do funil escreve quando há filtro (na ordem: caixinha · faixa · mês).
+function _finFiltroRotulos(aba){
+  const st=_fin[aba], out=[], L=_finTitulos(aba);
+  const nome=(cod,campo)=>{ const t=L.find(x=>x[cod]===st[campo]); return t?t[campo]:st[campo]; };
+  if(aba==='pagar'){
+    if(st.div) out.push(_finNome(nome('divCod','div')));
+    if(st.nat) out.push(_finNome(_finNat(nome('natCod','nat'))));
+  } else {
+    if(st.uf) out.push(st.uf);
+    if(st.vend){ const t=L.find(x=>x.vendCod===st.vend); out.push(t?_finVendP(t.vend).nome:st.vend); }
+  }
+  if(st.faixa && st.faixa!=='todos'){ const fx=_FIN_FAIXAS.find(x=>x[0]===st.faixa); if(fx) out.push(fx[1]); }
+  if(st.mes) out.push(_finMesLbl(st.mes));
+  return out;
+}
+function _finLimparFiltros(){ const st=_finSt(); st.faixa='todos'; st.mes=''; st.div=''; st.nat=''; st.vend=''; st.uf=''; st.filtros=false; renderFinanceiro(); }
 function _finFiltrosAtivos(aba){
   const st=_fin[aba];
   return (aba==='pagar') ? ((st.div?1:0)+(st.nat?1:0)) : ((st.vend?1:0)+(st.uf?1:0));
@@ -17087,7 +17109,15 @@ function _finFiltrosAtivos(aba){
 function _finAcoesHTML(aba){
   const st=_fin[aba];
   const busca=_cpBuscaCampo(st.busca,'_finBuscaInput','fin-busca-'+aba, aba==='pagar'?'Buscar fornecedor, documento…':'Buscar cliente, documento, cidade…');
-  const btn=_cpIcoBtn('_finFiltrosToggle()','Filtros','filter', st.filtros||_finFiltrosAtivos(aba)>0, _finFiltrosAtivos(aba)||'');
+  // ⭐ (14/12) "Quando tivermos um filtro aplicado, vamos usar a mesma ideia que na campanha, que esse filtro
+  // fique visivel": com filtro valendo, o funil fica azul, ESCREVE o que está filtrando (filtros da caixinha,
+  // o cartão de faixa escolhido e o mês do gráfico) e ganha um X na ponta que limpa tudo isso. A busca não
+  // entra: ela já aparece no próprio campo e o X não mexe nela.
+  const rot=_finFiltroRotulos(aba);
+  const btn=rot.length
+    ? `<button class="cp-abtn txt fin-fb on" onclick="_finFiltrosToggle()" title="${escapeAttr('Filtros: '+rot.join(', '))}"><i class="ti ti-filter"></i><span>${escapeHTML(rot.join(' · '))}</span></button>`
+      +`<button type="button" class="fin-fz" onclick="event.stopPropagation();_finLimparFiltros()" aria-label="Limpar filtros" title="Limpar filtros"><i class="ti ti-x"></i></button>`
+    : _cpIcoBtn('_finFiltrosToggle()','Filtros','filter', st.filtros, '');
   const vis=(aba==='receber')?`<span class="fin-visao" role="group" aria-label="Ver por">`
     +[['titulo','Por título'],['cliente','Por cliente']].map(v=>`<button type="button" class="${st.visao===v[0]?'on':''}" onclick="_finSetVisao('${v[0]}')">${v[1]}</button>`).join('')+`</span>`:'';
   return _cpAcoes(vis, busca, _cpPopWrap(btn, st.filtros?_finFiltroPopHTML(aba):''));
